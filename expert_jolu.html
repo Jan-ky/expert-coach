@@ -1,0 +1,2128 @@
+<title>Expert-ке жол</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Unbounded:wght@500;600;700&display=swap">
+<style>
+/* Layout: "Бүгін" is a cockpit — rating ladder (where I am vs the plan) → today's mission → small support cards.
+   The other four tabs are quieter reference views. Codeforces rank colours are the only loud colour system. */
+:root {
+  --bg: #edf0f5;
+  --surface: #ffffff;
+  --surface-2: #f5f7fb;
+  --sunken: #e4e8f0;
+  --ink: #121826;
+  --muted: #586276;
+  --faint: #8790a3;
+  --line: #dce1ea;
+  --accent: #2b4fd6;
+  --accent-soft: #e8edfc;
+  --accent-ink: #ffffff;
+  --newbie: #7b8491;
+  --pupil: #1d8a3b;
+  --specialist: #03998f;
+  --expert: #2b4fd6;
+  --ok: #1d8a3b; --ok-bg: #e3f3e7;
+  --warn: #a5680d; --warn-bg: #fbefd9;
+  --bad: #c7372c; --bad-bg: #fbe8e6;
+  --heat-0: #e3e7ef; --heat-1: #c5d0fb; --heat-2: #8da0f2; --heat-3: #4d68e2; --heat-4: #2639a8;
+  --shadow: 0 1px 2px rgba(18, 24, 38, .05), 0 6px 20px rgba(18, 24, 38, .05);
+  /* the hero is always a night-blue panel, in both themes */
+  --hero-bg: #121a33;
+  --hero-bg-2: #1a2547;
+  --hero-ink: #eef2ff;
+  --hero-muted: #a3aed0;
+  --hero-line: rgba(255, 255, 255, .12);
+  --h-newbie: #a9b1bd; --h-pupil: #5fd37f; --h-specialist: #45d8cb; --h-expert: #93a8ff;
+  --f-display: "Unbounded", "Inter", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r: 14px;
+  --r-sm: 9px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a0e17; --surface: #121927; --surface-2: #172031; --sunken: #0e141f;
+    --ink: #e7ebf3; --muted: #9ba5b8; --faint: #6c7689; --line: #243044;
+    --accent: #7d95ff; --accent-soft: #1b2548; --accent-ink: #0a0e17;
+    --newbie: #a3abb7; --pupil: #52c870; --specialist: #3cd3c6; --expert: #7d95ff;
+    --ok: #52c870; --ok-bg: #16301e; --warn: #e2b05a; --warn-bg: #362a14; --bad: #f0746b; --bad-bg: #3a1a18;
+    --heat-0: #1b2333; --heat-1: #283766; --heat-2: #3a51a4; --heat-3: #5b74e0; --heat-4: #9cb0ff;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+    --hero-bg: #141d38; --hero-bg-2: #1c2852;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0a0e17; --surface: #121927; --surface-2: #172031; --sunken: #0e141f;
+  --ink: #e7ebf3; --muted: #9ba5b8; --faint: #6c7689; --line: #243044;
+  --accent: #7d95ff; --accent-soft: #1b2548; --accent-ink: #0a0e17;
+  --newbie: #a3abb7; --pupil: #52c870; --specialist: #3cd3c6; --expert: #7d95ff;
+  --ok: #52c870; --ok-bg: #16301e; --warn: #e2b05a; --warn-bg: #362a14; --bad: #f0746b; --bad-bg: #3a1a18;
+  --heat-0: #1b2333; --heat-1: #283766; --heat-2: #3a51a4; --heat-3: #5b74e0; --heat-4: #9cb0ff;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+  --hero-bg: #141d38; --hero-bg-2: #1c2852;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+a { color: var(--accent); text-underline-offset: 2px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+h2 { font-family: var(--f-display); font-weight: 600; font-size: 1.02rem; letter-spacing: .005em; }
+h3 { font-size: .95rem; font-weight: 600; }
+p { margin: 0; }
+button { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num, .mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* ---------- top bar ---------- */
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 6; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
+.top-in { display: flex; align-items: center; gap: 10px 16px; padding-block: 10px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; margin-right: auto; }
+.brand svg { flex: none; }
+.brand b { font-family: var(--f-display); font-weight: 700; font-size: 1.02rem; display: block; line-height: 1.2; }
+.brand span { font-size: .76rem; color: var(--muted); display: block; }
+.live { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.pill .dotc { width: 8px; height: 8px; border-radius: 50%; }
+.pill svg { width: 14px; height: 14px; }
+.sync-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: .8rem; font-weight: 600; color: var(--ink); }
+.sync-btn:hover { border-color: var(--accent); color: var(--accent); }
+.sync-btn[disabled] { opacity: .6; cursor: progress; }
+.sync-btn svg { width: 14px; height: 14px; }
+.sync-btn.spin svg { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.save-state { font-size: .74rem; color: var(--muted); display: flex; align-items: center; gap: 6px; max-width: 220px; }
+.save-state span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--newbie); flex: none; }
+.dot.cloud { background: var(--ok); } .dot.local { background: var(--warn); } .dot.err { background: var(--bad); }
+nav.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+nav.tabs::-webkit-scrollbar { display: none; }
+nav.tabs button { position: relative; font-size: .88rem; font-weight: 600; color: var(--muted); background: none; border: 0; padding: 8px 14px 11px; cursor: pointer; white-space: nowrap; }
+nav.tabs button:hover { color: var(--ink); }
+nav.tabs button[aria-selected="true"] { color: var(--ink); }
+nav.tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--accent); }
+nav.tabs .badge { display: inline-block; min-width: 18px; margin-left: 4px; padding: 0 5px; border-radius: 99px; background: var(--accent); color: var(--accent-ink); font-size: .68rem; line-height: 18px; text-align: center; }
+@media (max-width: 640px) { .save-state span:last-child { display: none; } .brand span { display: none; } }
+@media (max-width: 560px) {
+  .top-in { gap: 8px; }
+  .live .pill:nth-child(3) { display: none; }
+  .sync-btn span { display: none; }
+  .sync-btn { width: 30px; padding: 0; justify-content: center; }
+  .brand { flex: 1 1 100%; }
+  .hero { padding: 18px 16px 14px; }
+  .hstat .s { max-width: 100%; }
+}
+
+main { padding-block: 20px 72px; }
+.view { display: grid; gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; box-shadow: var(--shadow); min-width: 0; }
+.card-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.card-h .sub { font-size: .82rem; color: var(--muted); margin-top: 2px; }
+.eyebrow { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: .74rem; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: var(--surface-2); color: var(--muted); white-space: nowrap; border: 1px solid var(--line); }
+.chip.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+.chip.warn { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+.chip.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.chip.acc { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid transparent; background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: .9rem; cursor: pointer; text-decoration: none; }
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.btn.ghost:hover { border-color: var(--accent); color: var(--accent); filter: none; }
+.btn.sm { height: 32px; padding: 0 12px; font-size: .82rem; border-radius: 8px; }
+.bar { height: 8px; background: var(--sunken); border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.empty { color: var(--muted); font-size: .88rem; padding: 6px 0; }
+.r-newbie { color: var(--newbie); } .r-pupil { color: var(--pupil); } .r-specialist { color: var(--specialist); } .r-expert { color: var(--expert); }
+input[type=number], input[type=date], input[type=text], select, textarea { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; min-width: 0; }
+textarea { width: 100%; min-height: 70px; resize: vertical; }
+.field { display: grid; gap: 4px; min-width: 0; }
+.field label { font-size: .76rem; color: var(--muted); font-weight: 600; }
+form.inline { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.msg { font-size: .84rem; color: var(--ok); min-height: 1.2em; margin-top: 6px; }
+.msg.err { color: var(--bad); }
+details > summary { cursor: pointer; color: var(--muted); font-size: .84rem; font-weight: 600; list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: "▸ "; }
+details[open] > summary::before { content: "▾ "; }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--faint); font-weight: 700; }
+.table-wrap { overflow-x: auto; }
+
+/* ---------- hero: rating ladder ---------- */
+.hero { background: radial-gradient(120% 140% at 100% 0%, var(--hero-bg-2), var(--hero-bg) 60%); color: var(--hero-ink); border-radius: calc(var(--r) + 4px); padding: 22px 22px 18px; display: grid; gap: 22px; overflow: hidden; }
+.hero-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: end; }
+.hero .eyebrow { color: var(--hero-muted); }
+.big-rating { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+.big-rating .v { font-family: var(--f-display); font-weight: 700; font-size: clamp(2.6rem, 7vw, 3.6rem); line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.big-rating .rk { font-weight: 700; font-size: 1rem; }
+.big-rating .to { color: var(--hero-muted); font-size: .95rem; }
+.big-rating .to b { color: var(--h-expert); font-family: var(--f-display); }
+.hero-stats { display: grid; grid-template-columns: repeat(3, minmax(110px, auto)); gap: 4px 22px; }
+.hstat { display: grid; gap: 1px; min-width: 0; }
+.hstat .k { font-size: .7rem; letter-spacing: .07em; text-transform: uppercase; color: var(--hero-muted); font-weight: 700; }
+.hstat .v { font-family: var(--f-display); font-weight: 600; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.hstat .s { font-size: .76rem; color: var(--hero-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+.hstat .st-on { color: var(--h-pupil); } .hstat .st-behind { color: #ffc46b; } .hstat .st-ahead { color: var(--h-specialist); }
+.ladder { position: relative; padding: 30px 0 34px; }
+.ladder .track { position: relative; height: 12px; border-radius: 99px; overflow: hidden; display: flex; background: var(--hero-line); }
+.ladder .band { height: 100%; }
+.ladder .cp { position: absolute; top: 30px; height: 12px; width: 2px; background: rgba(255, 255, 255, .55); transform: translateX(-1px); }
+.ladder .cpl { position: absolute; top: 48px; transform: translateX(-50%); font-size: .7rem; color: var(--hero-muted); text-align: center; line-height: 1.25; white-space: nowrap; }
+.ladder .cpl b { display: block; color: var(--hero-ink); font-family: var(--f-mono); font-weight: 600; }
+.ladder .cpl.end b { color: var(--h-expert); }
+.ladder .me { position: absolute; top: 24px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; background: var(--hero-ink); border: 5px solid var(--hero-bg); box-shadow: 0 0 0 2px var(--hero-ink); }
+.ladder .mel { position: absolute; top: 0; transform: translateX(-50%); font-size: .72rem; font-weight: 700; white-space: nowrap; color: var(--hero-ink); }
+.ladder .tg { position: absolute; top: 25px; width: 0; height: 0; margin-left: -6px; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid #ffc46b; }
+.ladder .mel.left { transform: none; } .ladder .mel.right { transform: translateX(-100%); }
+.hero-foot { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .78rem; color: var(--hero-muted); border-top: 1px solid var(--hero-line); padding-top: 12px; }
+.hero-foot i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+@media (max-width: 760px) {
+  .hero-top { grid-template-columns: 1fr; }
+  .hero-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 12px; }
+  .hstat .v { font-size: 1.05rem; }
+  .ladder .cpl span { display: none; }
+}
+
+/* ---------- today ---------- */
+/* two independent columns, so a tall card on one side never leaves a hole on the other */
+.today-cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.today-cols .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+@media (max-width: 900px) {
+  .today-cols { grid-template-columns: 1fr; }
+  .today-cols .col { display: contents; }
+  .o1 { order: 1; } .o2 { order: 2; } .o3 { order: 3; } .o4 { order: 4; } .o5 { order: 5; } .o6 { order: 6; } .o7 { order: 7; }
+}
+
+.count-big { font-family: var(--f-display); font-weight: 700; font-size: 1.6rem; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.count-big small { font-size: .9rem; color: var(--faint); font-weight: 600; }
+.segs { display: flex; gap: 4px; margin: -4px 0 14px; }
+.segs i { flex: 1; height: 6px; border-radius: 99px; background: var(--sunken); }
+.segs i.ok { background: var(--ok); } .segs i.bad { background: var(--bad); }
+.plist { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.prow { display: grid; grid-template-columns: 26px 64px minmax(0, 1fr) auto 16px; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); text-decoration: none; color: var(--ink); transition: border-color .15s, transform .15s; }
+.prow:hover { border-color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) { .prow:hover { transform: translateX(2px); } }
+.prow .ic { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: .72rem; font-weight: 700; color: var(--faint); background: var(--surface); }
+.prow.ok { background: var(--ok-bg); border-color: transparent; }
+.prow.ok .ic { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+.prow.bad .ic { border-color: var(--bad); color: var(--bad); }
+.prow.next { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: var(--surface); }
+.prow .pid { font-family: var(--f-mono); font-size: .82rem; font-weight: 600; color: var(--muted); }
+.prow .pn { min-width: 0; }
+.prow .pn b { display: block; font-weight: 600; font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prow .pn span { display: block; font-size: .74rem; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prow .pr { font-family: var(--f-mono); font-size: .8rem; font-weight: 600; }
+.prow .go { color: var(--faint); font-size: .9rem; }
+.prow .pid-m { display: none; font-style: normal; font-family: var(--f-mono); }
+@media (max-width: 560px) {
+  .prow { grid-template-columns: 24px minmax(0, 1fr) auto; padding: 10px; }
+  .prow .pid, .prow .go { display: none; }
+  .prow .pid-m { display: inline; }
+}
+.mission-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
+.mission-foot .hint { font-size: .78rem; color: var(--muted); margin-left: auto; }
+.done-banner { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 10px; background: var(--ok-bg); color: var(--ok); font-weight: 600; font-size: .9rem; margin-bottom: 12px; }
+.done-banner svg { flex: none; }
+
+.rings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ring { display: grid; justify-items: center; gap: 4px; text-align: center; }
+.ring svg { width: 76px; height: 76px; }
+.ring .rl { font-size: .76rem; font-weight: 600; color: var(--muted); }
+.ring .rs { font-size: .7rem; color: var(--faint); }
+.stepper { display: flex; align-items: center; gap: 6px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+.stepper button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 700; }
+.stepper button:hover { border-color: var(--accent); color: var(--accent); }
+.stepper .auto { width: auto; padding: 0 10px; font-size: .78rem; font-weight: 600; color: var(--muted); }
+.stepper .lbl { font-size: .8rem; color: var(--muted); }
+.week-strip { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.week-strip .wl { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); }
+.week-strip .wl b { color: var(--ink); font-family: var(--f-mono); }
+.days7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.days7 div { display: grid; justify-items: center; gap: 3px; font-size: .68rem; color: var(--faint); }
+.days7 span { width: 100%; height: 26px; border-radius: 6px; background: var(--sunken); display: grid; place-items: center; font-family: var(--f-mono); font-size: .74rem; font-weight: 600; color: var(--muted); }
+.days7 span.l1 { background: var(--heat-1); color: var(--ink); } .days7 span.l2 { background: var(--heat-2); color: #fff; } .days7 span.l3 { background: var(--heat-3); color: #fff; }
+.days7 span.today { outline: 2px solid var(--ink); outline-offset: 1px; }
+.days7 span.fut { opacity: .45; }
+
+.checks { display: grid; gap: 6px; }
+.check { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; text-align: left; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); cursor: pointer; width: 100%; }
+.check .box { width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--faint); display: grid; place-items: center; background: var(--surface); }
+.check .t { font-weight: 600; font-size: .86rem; }
+.check .d { font-size: .74rem; color: var(--muted); }
+.check[aria-pressed="true"] { background: var(--ok-bg); border-color: transparent; }
+.check[aria-pressed="true"] .box { background: var(--ok); border-color: var(--ok); }
+.check[aria-pressed="true"] .t { text-decoration: line-through; text-decoration-color: var(--ok); }
+
+.coach-msg { white-space: pre-line; font-size: .9rem; line-height: 1.55; }
+.coach-msg.clamp { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font-size: .82rem; font-weight: 600; margin-top: 6px; }
+.contest-main { display: grid; gap: 6px; }
+.contest-main .cn { font-weight: 600; }
+.countdown { font-family: var(--f-display); font-weight: 600; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.clist { list-style: none; margin: 10px 0 0; padding: 10px 0 0; border-top: 1px solid var(--line); display: grid; gap: 6px; font-size: .8rem; }
+.clist li { display: flex; justify-content: space-between; gap: 10px; }
+.clist a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; text-decoration: none; }
+.wchips { display: grid; gap: 6px; }
+.wchip { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface-2); cursor: pointer; text-align: left; width: 100%; }
+.wchip .en { font-family: var(--f-mono); font-weight: 600; font-size: .84rem; }
+.wchip .kk { font-size: .78rem; color: var(--muted); text-align: right; }
+.wchip[aria-pressed="true"] { background: var(--ok-bg); border-color: transparent; }
+.wchip[aria-pressed="true"] .en { text-decoration: line-through; text-decoration-color: var(--ok); }
+
+/* ---------- problems ---------- */
+.seg-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg-tabs button { font-size: .82rem; font-weight: 600; border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 5px 12px; cursor: pointer; color: var(--muted); }
+.seg-tabs button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.prob-sum { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: .86rem; color: var(--muted); margin: 14px 0; }
+.prob-sum b { color: var(--ink); font-family: var(--f-mono); }
+.probs tr.ok td { background: var(--ok-bg); }
+.probs tr.tried td { background: var(--bad-bg); }
+.probs tr.ok td:first-child { box-shadow: inset 4px 0 0 var(--ok); }
+.probs tr.tried td:first-child { box-shadow: inset 4px 0 0 var(--bad); }
+.probs a { font-weight: 600; text-decoration: none; }
+.probs a:hover { text-decoration: underline; }
+.probs .nm { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.probs .tg { font-size: .74rem; color: var(--faint); text-align: right; }
+.probs .st { font-size: .76rem; font-weight: 700; white-space: nowrap; }
+.probs tr.ok .st { color: var(--ok); } .probs tr.tried .st { color: var(--bad); }
+
+/* ---------- progress ---------- */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 2px; }
+.kpi .k { font-size: .7rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--faint); }
+.kpi .v { font-family: var(--f-display); font-weight: 600; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.kpi .s { font-size: .76rem; color: var(--muted); }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+.chart-wrap { overflow-x: auto; }
+.chart-wrap svg { display: block; width: 100%; min-width: 560px; height: auto; }
+svg text { font-family: var(--f-mono); }
+.topics { display: grid; gap: 8px; }
+.trow { display: grid; grid-template-columns: minmax(110px, 160px) minmax(0, 1fr) 64px auto; gap: 10px; align-items: center; font-size: .84rem; }
+.trow .tn { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trow .tc { font-family: var(--f-mono); font-size: .78rem; color: var(--muted); text-align: right; }
+.trow a { font-size: .76rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.trow.locked { opacity: .45; }
+.trow.weak .tn { color: var(--warn); }
+@media (max-width: 520px) { .trow { grid-template-columns: minmax(0, 1fr) 54px auto; } .trow .bar { grid-column: 1 / -1; grid-row: 2; } }
+.heat { display: grid; grid-template-columns: 26px repeat(41, 14px); gap: 3px; font-family: var(--f-mono); font-size: .6rem; color: var(--faint); }
+.heat .c { width: 14px; height: 14px; border-radius: 3px; background: var(--heat-0); border: 0; padding: 0; cursor: pointer; }
+.heat .c.future { opacity: .35; cursor: default; }
+.heat .c.today { outline: 2px solid var(--ink); outline-offset: 0; }
+.legend { display: flex; gap: 4px; align-items: center; font-size: .72rem; color: var(--muted); }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.bdg { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; align-items: center; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); }
+.bdg .bi { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-family: var(--f-display); font-weight: 700; font-size: .78rem; background: var(--sunken); color: var(--faint); }
+.bdg b { display: block; font-size: .82rem; }
+.bdg span { display: block; font-size: .72rem; color: var(--muted); }
+.bdg.got { background: var(--surface); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.bdg.got .bi { background: var(--accent); color: var(--accent-ink); }
+.bdg:not(.got) { opacity: .7; }
+
+/* ---------- plan ---------- */
+.phases { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 760px) { .phases { grid-template-columns: 1fr; } }
+.ph { border-radius: 10px; padding: 10px 12px; background: var(--surface-2); border-top: 4px solid var(--newbie); min-width: 0; }
+.ph.now { box-shadow: 0 0 0 2px var(--accent) inset; background: var(--surface); }
+.ph .nm { font-weight: 700; font-size: .86rem; }
+.ph .dt { font-size: .74rem; color: var(--muted); }
+.ph .tg { font-family: var(--f-mono); font-weight: 600; margin-top: 4px; }
+.ph .bar { margin-top: 8px; height: 5px; }
+.wk-now { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; }
+@media (max-width: 760px) { .wk-now { grid-template-columns: 1fr; } }
+.wk-now ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: .9rem; }
+.links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.links a { font-size: .8rem; font-weight: 600; text-decoration: none; padding: 5px 10px; border-radius: 8px; background: var(--accent-soft); }
+.milestone { margin-top: 10px; font-size: .82rem; font-weight: 600; color: var(--warn); }
+.segctl { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.segctl button { border: 0; background: none; padding: 7px 12px; font-size: .8rem; font-weight: 600; cursor: pointer; color: var(--muted); white-space: nowrap; }
+.segctl button + button { border-left: 1px solid var(--line); }
+.segctl button[aria-pressed="true"].v1 { background: var(--warn-bg); color: var(--warn); }
+.segctl button[aria-pressed="true"].v2 { background: var(--ok-bg); color: var(--ok); }
+.segctl button[aria-pressed="true"].v0 { background: var(--surface-2); color: var(--ink); }
+.wlist { display: grid; gap: 6px; }
+.wrow { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.wrow > summary { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; color: var(--ink); font-size: .88rem; }
+.wrow > summary::before { content: none; }
+.wrow .wn { font-family: var(--f-mono); font-weight: 600; color: var(--faint); }
+.wrow .wt { min-width: 0; }
+.wrow .wt b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wrow .wt span { font-size: .74rem; color: var(--muted); }
+.wrow.cur { border-color: var(--accent); }
+.wrow .wb { padding: 0 12px 14px 66px; display: grid; gap: 10px; }
+@media (max-width: 520px) { .wrow .wb { padding-left: 12px; } }
+.wrow .wb ul { margin: 0; padding-left: 18px; font-size: .86rem; display: grid; gap: 3px; }
+.phase-h { font-size: .74rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--faint); margin: 10px 0 2px; display: flex; gap: 10px; align-items: center; }
+.phase-h::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+/* ---------- more ---------- */
+.subnav { padding-block: 2px; }
+.icpc { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.icard { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+.icard .il { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; font-family: var(--f-display); font-weight: 700; background: var(--surface); border: 1px solid var(--line); }
+.icard b { display: block; font-size: .86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.icard span { display: block; font-size: .72rem; color: var(--muted); }
+.icard button { font-size: .74rem; font-weight: 700; border-radius: 99px; padding: 4px 10px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; color: var(--muted); white-space: nowrap; }
+.icard.s1 button { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+.icard.s2 { background: var(--ok-bg); border-color: transparent; }
+.icard.s2 button { background: var(--ok); color: var(--surface); border-color: transparent; }
+.words { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.rule { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--surface-2); }
+.rule h3 { margin-bottom: 4px; font-size: .88rem; }
+.rule p { font-size: .84rem; color: var(--muted); }
+.res-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.res { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: .84rem; background: var(--surface-2); }
+.res a { font-weight: 600; text-decoration: none; }
+.res p { color: var(--muted); font-size: .78rem; margin-top: 2px; }
+
+/* ---------- contests ---------- */
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.fact { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--surface-2); }
+.fact b { display: block; font-size: .88rem; margin-bottom: 3px; }
+.fact p { font-size: .82rem; color: var(--muted); }
+.fact.hl { background: var(--accent-soft); border-color: transparent; }
+.fact.hl b { color: var(--accent); }
+.up-list { display: grid; gap: 10px; }
+.up { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--surface); }
+.up-h { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; justify-content: space-between; }
+.up-h b { font-size: .95rem; }
+.up-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.ptab { width: 100%; margin-top: 10px; font-size: .84rem; }
+.ptab td, .ptab th { padding: 6px 8px; }
+.ptab tr.best td { background: var(--accent-soft); }
+.pos { color: var(--ok); font-weight: 700; } .neg { color: var(--bad); font-weight: 700; }
+.pick-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 14px; }
+.pick-row select { width: 100%; }
+.cprob { display: grid; gap: 6px; margin-top: 4px; }
+.cp-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+.cp-row .ix { font-family: var(--f-display); font-weight: 700; }
+.cp-row .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.cp-row.sel { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); background: var(--surface); }
+@media (max-width: 560px) { .cp-row { grid-template-columns: 30px minmax(0, 1fr) auto; } .cp-row .chip { display: none; } }
+.rev { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 14px; }
+.rev-h { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; }
+.rev-h h3 { font-family: var(--f-display); font-size: 1.05rem; }
+.rich { font-size: .9rem; line-height: 1.6; }
+.rich .t { white-space: pre-wrap; }
+.rich pre { background: var(--sunken); border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-x: auto; font-family: var(--f-mono); font-size: .8rem; line-height: 1.5; margin: 8px 0; }
+.stmt { max-height: 420px; overflow: auto; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.ai-box { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--surface); }
+.ai-box .ai-h { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 8px; }
+.code-in { font-family: var(--f-mono); font-size: .8rem; min-height: 180px; tab-size: 4; white-space: pre; }
+.form-grid { display: grid; gap: 10px; }
+.mk-list { display: grid; gap: 6px; }
+.mk { display: grid; grid-template-columns: 70px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); cursor: pointer; text-align: left; width: 100%; }
+.mk .pid { font-family: var(--f-mono); font-weight: 600; font-size: .82rem; }
+.mk b { display: block; font-size: .86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk span.s { display: block; font-size: .76rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk.done { opacity: .6; }
+.conn { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 14px; align-items: start; margin-bottom: 16px; padding: 14px 16px; border-radius: var(--r); background: var(--warn-bg); color: var(--ink); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); }
+.conn .ci { width: 28px; height: 28px; border-radius: 50%; background: var(--warn); color: var(--surface); display: grid; place-items: center; font-weight: 800; }
+.conn b { display: block; margin-bottom: 2px; }
+.conn p { font-size: .86rem; color: var(--muted); }
+.conn .ca { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(20px); opacity: 0; background: var(--ink); color: var(--surface); padding: 10px 16px; border-radius: 10px; font-size: .86rem; font-weight: 600; pointer-events: none; z-index: 20; max-width: calc(100vw - 32px); }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+@media (prefers-reduced-motion: no-preference) { .toast { transition: opacity .2s, transform .2s; } .bar > i { transition: width .5s ease; } .ring circle.arc { transition: stroke-dashoffset .6s ease; } }
+</style>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="var(--accent)"/><path d="M7 25 L13 20 L18 22 L23 14 L27 9" fill="none" stroke="var(--accent-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="27" cy="9" r="3" fill="#ffc46b"/></svg>
+      <div><b>Expert-ке жол</b><span id="brandSub">Codeforces · 1600 · 29.08.2027</span></div>
+    </div>
+    <div class="live" id="live"></div>
+    <button class="sync-btn" id="syncBtn" type="button" title="Codeforces пен acmp-ты қазір тексеру"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span>Тексеру</span></button>
+    <div class="save-state" id="saveState" title=""><span class="dot" id="saveDot"></span><span id="saveText">Жүктелуде…</span></div>
+  </div>
+  <div class="wrap">
+    <nav class="tabs" role="tablist" aria-label="Бөлімдер">
+      <button role="tab" data-view="today" aria-selected="true">Бүгін</button>
+      <button role="tab" data-view="problems" aria-selected="false">Есептер</button>
+      <button role="tab" data-view="contests" aria-selected="false">Жарыстар</button>
+      <button role="tab" data-view="progress" aria-selected="false">Прогресс</button>
+      <button role="tab" data-view="plan" aria-selected="false">Жоспар</button>
+      <button role="tab" data-view="more" aria-selected="false">Қосымша</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="conn" id="conn" role="alert" hidden></div>
+  <!-- TODAY -->
+  <section class="view" id="v-today">
+    <div class="hero" id="hero"></div>
+    <div class="today-cols">
+      <div class="col">
+        <div class="card o1" id="mission"></div>
+        <div class="card o5" id="contestCard"></div>
+        <div class="card o7" id="coachCard"></div>
+      </div>
+      <div class="col">
+        <div class="card o2" id="norm"></div>
+        <div class="card o3" id="routine"></div>
+        <div class="card o4" id="redoCard" hidden></div>
+        <div class="card o6" id="wordsCard"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEMS -->
+  <section class="view" id="v-problems" hidden>
+    <div class="card">
+      <div class="card-h">
+        <div><h2>Аптаның есептері</h2><p class="sub">Codeforces-те Accepted алған есеп өзі жасыл болады, қабылданбағаны қызыл болады. Белгілеудің қажеті жоқ.</p></div>
+        <span class="chip" id="probSync"></span>
+      </div>
+      <div class="seg-tabs" id="probTopics"></div>
+      <div class="prob-sum" id="probSum"></div>
+      <div class="seg-tabs" id="probFilter"></div>
+      <div class="table-wrap" style="margin-top:12px"><table class="probs"><thead><tr><th>№</th><th>Атауы</th><th>Рейтинг</th><th>Шешкендер</th><th>Күйі</th></tr></thead><tbody id="probRows"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- CONTESTS -->
+  <section class="view" id="v-contests" hidden>
+    <div class="card" id="rateGuide"></div>
+    <div class="card">
+      <div class="card-h"><div><h2>Жақын жарыстар: неше есеп шешсем, не болады</h2><p class="sub" id="predSub"></p></div></div>
+      <div class="up-list" id="upcoming"></div>
+    </div>
+    <div class="card" id="virtualCard"></div>
+    <div class="card">
+      <div class="card-h"><div><h2>Жарыстан кейін: разбор және қателермен жұмыс</h2><p class="sub">Жарысты таңдаңыз. Шешпеген есепке тренер толық разбор жазады. Кодыңыз бен идеяңызды жіберсеңіз, қай жерде қателескеніңізді көрсетеді.</p></div></div>
+      <div class="pick-row">
+        <div class="field" style="flex:1 1 220px"><label for="contestSel">Менің жарыстарым</label><select id="contestSel"><option value="">Жүктелуде…</option></select></div>
+        <div class="field" style="flex:1 1 200px"><label for="anyInput">Немесе жарыс/есеп ID не сілтеме</label><input type="text" id="anyInput" placeholder="2290 немесе 2290B"></div>
+        <button class="btn sm" type="button" id="anyOpen">Ашу</button>
+      </div>
+      <div id="contestBox"></div>
+      <div id="reviewBox"></div>
+    </div>
+    <div class="card" id="mistakes"></div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section class="view" id="v-progress" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="card">
+      <div class="card-h"><div><h2>Рейтинг пен жоспар</h2><p class="sub">Үзік сызық — жоспар, тұтас сызық — нақты рейтинг. Фон Codeforces дәрежелерінің түсімен боялған.</p></div></div>
+      <div class="chart-wrap"><svg id="ratingChart" viewBox="0 0 900 320" role="img" aria-label="Рейтинг графигі"></svg></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div><h2>Апта сайынғы есептер</h2><p class="sub">Баған — шешілген есеп саны, қара сызық — сол аптаның мақсаты. Мақсатқа жеткен апта жасыл.</p></div><span class="chip" id="weeksChip"></span></div>
+      <div class="chart-wrap"><svg id="weekChart" viewBox="0 0 900 190" role="img" aria-label="Апталық есептер графигі"></svg></div>
+    </div>
+    <div class="card" id="speedCard"></div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-h"><div><h2>Тақырыптар картасы</h2><p class="sub">Codeforces-те әр тақырыптан шешкен есебіңіз. Сары түстегілер — өткен тақырыптар ішіндегі ең әлсіз үшеуі.</p></div></div>
+        <div class="topics" id="topics"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div><h2>Жетістіктер</h2><p class="sub" id="badgeSub"></p></div></div>
+        <div class="badges" id="badges"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h">
+        <div><h2>41 апталық белсенділік</h2><p class="sub">Әр шаршы — бір күн. Түсі неғұрлым қанық болса, соғұрлым көп сағат жұмыс істедіңіз. Күнді түзету үшін шаршыны басыңыз.</p></div>
+        <div class="legend">аз <i style="background:var(--heat-0)"></i><i style="background:var(--heat-1)"></i><i style="background:var(--heat-2)"></i><i style="background:var(--heat-3)"></i><i style="background:var(--heat-4)"></i> көп</div>
+      </div>
+      <div class="chart-wrap"><div class="heat" id="heat"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><div><h2>Рейтинг тарихы</h2><p class="sub">Codeforces жарыстары өзі қосылады. Басқа жарысты қолмен қосуға болады.</p></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Күні</th><th>Рейтинг</th><th>Жарыс</th><th></th></tr></thead><tbody id="ratingRows"></tbody></table></div>
+      <details style="margin-top:12px">
+        <summary>Жарыс нәтижесін қолмен қосу</summary>
+        <form class="inline" id="ratingForm" style="margin-top:10px">
+          <div class="field"><label for="rDate">Күні</label><input type="date" id="rDate" required></div>
+          <div class="field"><label for="rVal">Рейтинг</label><input type="number" id="rVal" min="0" max="4000" required></div>
+          <div class="field" style="flex:1 1 180px"><label for="rName">Жарыс</label><input type="text" id="rName" placeholder="Мысалы: AtCoder ABC 400"></div>
+          <button class="btn sm" type="submit">Қосу</button>
+        </form>
+        <div class="msg" id="ratingMsg"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- PLAN -->
+  <section class="view" id="v-plan" hidden>
+    <div class="card">
+      <div class="card-h"><div><h2>Бес кезең</h2><p class="sub">Әр кезеңнің соңында рейтинг осы межеге жетуі керек. Мақсат өзгермейді: 29 тамыз 2027 жылға дейін 1600.</p></div></div>
+      <div class="phases" id="phases"></div>
+    </div>
+    <div class="card" id="weekNow"></div>
+    <div class="card">
+      <div class="card-h"><div><h2>Барлық 41 апта</h2><p class="sub" id="planSub">Аптаны ашып, материалдарды көріңіз немесе күйін белгілеңіз.</p></div></div>
+      <div class="wlist" id="weekList"></div>
+    </div>
+  </section>
+
+  <!-- MORE -->
+  <section class="view" id="v-more" hidden>
+    <div class="seg-tabs subnav" id="moreNav"></div>
+    <div class="card" id="m-log">
+      <div class="card-h"><div><h2>Күнді қолмен түзету</h2><p class="sub">Әдетте қажет емес: Codeforces, acmp және сағат өзі жазылады. Мұнда тек Codeforces-тен тыс жұмысты қосасыз.</p></div></div>
+      <form class="inline" id="logForm">
+        <div class="field"><label for="lDate">Күні</label><input type="date" id="lDate" required></div>
+        <div class="field"><label for="lHours">Сағат (бос = авто)</label><input type="number" id="lHours" min="0" max="16" step="0.5"></div>
+        <div class="field"><label for="lSolved">Есеп саны (бос = авто)</label><input type="number" id="lSolved" min="0" max="60"></div>
+        <div class="field" style="flex:1 1 220px"><label for="lNote">Ескертпе</label><input type="text" id="lNote" placeholder="Не үйрендім, қай жерде қиналдым"></div>
+        <button class="btn sm" type="submit">Сақтау</button>
+      </form>
+      <div class="msg" id="logMsg"></div>
+    </div>
+    <div class="card" id="m-icpc">
+      <div class="card-h"><div><h2>ICPC 2026 Қазақстан: 14 есеп</h2><p class="sub">Қиындық — шамамен баға. «Апта» — сол есепке дайын болатын аптаңыз. Күйін ауыстыру үшін батырманы басыңыз.</p></div><span class="chip" id="icpcCount"></span></div>
+      <div class="icpc" id="icpcGrid"></div>
+    </div>
+    <div class="card" id="m-words">
+      <div class="card-h"><div><h2>Есеп шартының сөздігі</h2><p class="sub">Шарттарда жиі кездесетін 60 сөз. Жатталғанын басып белгілеңіз.</p></div><span class="chip" id="wordCount"></span></div>
+      <div class="words" id="wordGrid"></div>
+    </div>
+    <div class="card" id="m-rules">
+      <div class="card-h"><div><h2>Егер… онда</h2><p class="sub">Жоспардан ауытқыған кезде не істеу керегі алдын ала шешілген.</p></div></div>
+      <div class="rules" id="rulesGrid"></div>
+    </div>
+    <div class="card" id="m-res">
+      <div class="card-h"><h2>Ресурстар</h2></div>
+      <div class="res-list" id="resList"></div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+  // ---------- constants ----------
+  const START = new Date(2026, 10, 16); // Mon 16 Nov 2026
+  const END = new Date(2027, 7, 29);    // Sun 29 Aug 2027
+  const GOAL = 1600;
+  const DAY = 86400000;
+  const cf = (tag, range) => "https://codeforces.com/problemset?tags=" + encodeURIComponent(tag) + "," + range;
+  const CSES = ["CSES Problem Set", "https://cses.fi/problemset/"];
+
+  const PHASES = [
+    { id: 1, name: "Негіз", from: 1, to: 7, target: 900, range: "800–1000", perWeek: 35, cls: "newbie", goal: "C++ және STL-ді еркін қолдану, 800–1000 есептерді тұрақты шығару" },
+    { id: 2, name: "Pupil-ге жол", from: 8, to: 16, target: 1200, range: "1000–1300", perWeek: 30, cls: "pupil", goal: "Негізгі әдістер: префикс, екілік іздеу, сандар теориясы" },
+    { id: 3, name: "Specialist-ке жол", from: 17, to: 25, target: 1400, range: "1200–1500", perWeek: 25, cls: "specialist", goal: "Графтар, DP, интерактив, ағаштар" },
+    { id: 4, name: "Орта деңгей", from: 26, to: 33, target: 1500, range: "1400–1700", perWeek: 20, cls: "specialist", goal: "DSU, MST, Дейкстра, комбинаторика, деректер құрылымдары" },
+    { id: 5, name: "Expert", from: 34, to: 41, target: 1600, range: "1600–1800", perWeek: 18, cls: "expert", goal: "Ағаштағы DP, ойындар, геометрия, жарыс жылдамдығы" }
+  ];
+
+  const W = [
+    [1, "Орта және шаблон", ["VS Code немесе CLion + g++ орнату, Codeforces-те RU/EN тілін ауыстыру", "Жылдам енгізу: ios::sync_with_stdio(false); cin.tie(nullptr);", "Бірнеше тест жағдайы (t) бар есептің құрылымы", "long long және толып кету (overflow)"], [["Codeforces: implementation 800", cf("implementation", "800-800")], ["acmp.ru — бастауыш есептер", "https://acmp.ru/"]], "ICPC N есебін қайта шығару"],
+    [2, "Математика негіздері", ["Бүтін бөлу және қалдық (/, %)", "min, max, abs; жоғары дөңгелету: (a+b-1)/b", "Жұп/тақ сандар, қарапайым формулалар", "Шекті жағдайларды тексеру әдеті (n = 1, бірдей сандар, ең үлкен мәндер)"], [["Codeforces: math 800", cf("math", "800-800")]], ""],
+    [3, "Жолдар", ["std::string, s[i], s.size(), substr", "Әріптерді санау (cnt[26])", "Палиндром, лексикографиялық салыстыру"], [["Codeforces: strings 800–900", cf("strings", "800-900")]], "ICPC A есебі"],
+    [4, "Массив және толық перебор", ["Екі еселі цикл, барлық жұптарды тексеру", "Күрделілік: n ≤ 2·10⁵ болса, O(n²) уақытқа сыймайды", "Симуляция есептері"], [["Codeforces: brute force 800–1000", cf("brute force", "800-1000")]], ""],
+    [5, "Сұрыптау және STL", ["sort, reverse, өз компараторың", "pair, vector<pair<int,int>>", "Сұрыптаудан кейінгі ашкөз идея"], [["Codeforces: sortings 900–1000", cf("sortings", "900-1000")]], ""],
+    [6, "map, set және жиілік", ["map<int,int> арқылы санау", "set: бірегей элементтер, lower_bound", "Ең жиі кездесетін элемент"], [["Codeforces: data structures 900–1100", cf("data structures", "900-1100")]], "ICPC J есебі"],
+    [7, "Ашкөз алгоритм, бүтін геометрия, қайталау", ["Ашкөз таңдаудың неге дұрыс екенін түсіндіре білу", "Қашықтықты квадрат арқылы салыстыру (sqrt-сыз)", "1-кезеңнің барлық тақырыбын қайталау"], [["Codeforces: greedy 900–1000", cf("greedy", "900-1000")]], "ICPC D есебі · бақылау: N, A, D, J шешілді ме?"],
+    [8, "Префикстік қосындылар", ["pref[i] = pref[i-1] + a[i]", "Аралық қосындысын O(1)-де табу", "Екі өлшемді префикс"], [["USACO Guide: Prefix Sums", "https://usaco.guide/silver/prefix-sums"], CSES], ""],
+    [9, "Екілік іздеу", ["lower_bound / upper_bound", "Жауап бойынша екілік іздеу", "Шекаралармен (l, r) шексіз циклға түспеу"], [["Codeforces EDU: Binary Search", "https://codeforces.com/edu/course/2/lesson/6"], ["Codeforces: binary search 1000–1300", cf("binary search", "1000-1300")]], ""],
+    [10, "Екі көрсеткіш", ["Сырғымалы терезе", "Екі сұрыпталған массивті біріктіру"], [["Codeforces EDU: Two Pointers", "https://codeforces.com/edu/course/2/lesson/9"], ["Codeforces: two pointers 1000–1300", cf("two pointers", "1000-1300")]], ""],
+    [11, "Сандар теориясы 1", ["Бөлгіштерді √n-ге дейін іздеу", "Эратосфен елегі", "gcd, lcm (std::gcd)"], [["Codeforces: number theory 1000–1300", cf("number theory", "1000-1300")], ["e-maxx (орысша)", "https://e-maxx.ru/algo/"]], ""],
+    [12, "Модуль бойынша арифметика", ["(a+b)%m, (a·b)%m, теріс қалдықтар", "Жылдам дәрежелеу (binpow)", "10⁹+7 және 998 244 353 модульдері"], [["cp-algorithms: Binary Exponentiation", "https://cp-algorithms.com/algebra/binary-exp.html"], ["Codeforces: math 1100–1300", cf("math", "1100-1300")]], ""],
+    [13, "Биттік амалдар", ["&, |, ^, <<, >>", "XOR қасиеттері", "Барлық ішкі жиындарды маска арқылы аралау"], [["Codeforces: bitmasks 1000–1300", cf("bitmasks", "1000-1300")]], ""],
+    [14, "Конструктив және жұптылық", ["Жауапты өзің құрастыру (YES/NO + мысал)", "Жұптылық (parity) арқылы дәлелдеу", "Кіші жағдайларды қолмен шешіп, заңдылық табу"], [["Codeforces: constructive 1000–1300", cf("constructive algorithms", "1000-1300")]], ""],
+    [15, "Рекурсия және перебор", ["Рекурсия және тоқтау шарты", "Ішкі жиындар мен алмастыруларды генерациялау", "next_permutation"], [CSES, ["Codeforces: brute force 1100–1300", cf("brute force", "1100-1300")]], ""],
+    [16, "Қайталау және Div. 3 виртуалдары", ["2 виртуал Div. 3 жарысы", "Ең әлсіз 2 тақырыпқа 10 есептен", "Бақылау: рейтинг шамамен 1200"], [["Codeforces жарыстары", "https://codeforces.com/contests"]], ""],
+    [17, "Графтар: DFS", ["Көршілік тізімі (vector<int> g[N])", "DFS, байланысты компоненттер", "Тордағы DFS"], [["USACO Guide: Graph Traversal", "https://usaco.guide/silver/graph-traversal"], ["Codeforces: dfs 1200–1400", cf("dfs and similar", "1200-1400")]], ""],
+    [18, "BFS және ең қысқа жол", ["queue арқылы BFS", "Салмақсыз графтағы қашықтық", "Тордағы BFS"], [CSES, ["Codeforces: graphs 1200–1400", cf("graphs", "1200-1400")]], ""],
+    [19, "DP 1", ["Күй және ауысу", "Баспалдақ және тиын есептері", "LIS, O(n²)"], [CSES, ["Codeforces: dp 1200–1400", cf("dp", "1200-1400")]], ""],
+    [20, "DP 2", ["Екі өлшемді DP: тордағы жолдар", "Рюкзак (knapsack)", "LCS"], [CSES, ["Codeforces: dp 1300–1500", cf("dp", "1300-1500")]], ""],
+    [21, "Ашкөз алгоритм 2", ["Аралықтарды сұрыптау", "Exchange argument (алмастыру арқылы дәлелдеу)", "priority_queue"], [["Codeforces: greedy 1300–1500", cf("greedy", "1300-1500")]], ""],
+    [22, "Интерактивті есептер", ["Әр сұраудан кейін endl немесе fflush", "Интерактивті екілік іздеу", "Сұраулар санын алдын ала есептеу"], [["Codeforces: interactive 1200–1600", cf("interactive", "1200-1600")]], "ICPC H есебі"],
+    [23, "Ағаштар негіздері", ["Ағаштағы DFS, ата-ана", "Ішкі ағаш өлшемі, тереңдік", "Ағаштың диаметрі"], [CSES, ["Codeforces: trees 1200–1500", cf("trees", "1200-1500")]], ""],
+    [24, "Стек, кезек, жақшалар", ["stack, deque", "Монотонды стек", "Жақшалар тізбегі: баланс және префикс минимумы"], [["Codeforces: data structures 1200–1500", cf("data structures", "1200-1500")]], "ICPC F есебіне дайындық"],
+    [25, "Қайталау және Div. 2 виртуалдары", ["Div. 2 A–C есептерін жылдам шешу", "Upsolve", "Бақылау: рейтинг шамамен 1400"], [["Codeforces жарыстары", "https://codeforces.com/contests"]], ""],
+    [26, "DSU", ["find / union, path compression", "Компоненттер санын жүргізу"], [["Codeforces EDU: DSU", "https://codeforces.com/edu/course/2/lesson/7"], ["Codeforces: dsu 1400–1700", cf("dsu", "1400-1700")]], ""],
+    [27, "Дейкстра және топологиялық сұрыптау", ["priority_queue арқылы Дейкстра", "DAG, топологиялық сұрыптау, DAG-тағы DP"], [CSES, ["Codeforces: shortest paths 1400–1700", cf("shortest paths", "1400-1700")]], ""],
+    [28, "Минималды қаңқалы ағаш (MST)", ["Краскал алгоритмі (DSU арқылы)", "Прим алгоритмі", "MST қасиеттері"], [["Codeforces: graphs 1500–1700", cf("graphs", "1500-1700")]], "ICPC M есебіне дайындық"],
+    [29, "Комбинаторика", ["Факториалдар, nCr mod p", "Ферма теоремасы арқылы кері элемент", "Санау принциптері"], [["Codeforces: combinatorics 1400–1700", cf("combinatorics", "1400-1700")]], ""],
+    [30, "DP 3", ["Маскалы DP", "Аралықтағы DP (кіріспе)"], [["Codeforces: dp 1500–1700", cf("dp", "1500-1700")]], ""],
+    [31, "Фенвик ағашы", ["Префикстік қосынды + жаңарту, O(log n)", "Инверсиялар санын табу"], [["cp-algorithms: Fenwick Tree", "https://cp-algorithms.com/data_structures/fenwick.html"], ["Codeforces: data structures 1500–1700", cf("data structures", "1500-1700")]], ""],
+    [32, "Сегменттер ағашы", ["Қосынды/минимум сұраулары", "Нүктелік жаңарту"], [["Codeforces EDU: Segment Tree", "https://codeforces.com/edu/course/2/lesson/4"], ["Codeforces: data structures 1500–1800", cf("data structures", "1500-1800")]], ""],
+    [33, "Қайталау", ["Upsolve", "Әлсіз тақырыптар", "Бақылау: рейтинг шамамен 1500"], [["Codeforces жарыстары", "https://codeforces.com/contests"]], ""],
+    [34, "Ағаштағы DP және LCA", ["Ішкі ағаштағы DP", "Binary lifting, LCA"], [CSES, ["Codeforces: trees 1600–1800", cf("trees", "1600-1800")]], ""],
+    [35, "Ойындар теориясы", ["Ұту және ұтылу күйлері", "Ним ойыны", "Sprague–Grundy теоремасы"], [["Codeforces: games 1500–1800", cf("games", "1500-1800")]], "ICPC G есебіне кіріспе"],
+    [36, "Геометрия негіздері", ["Векторлық көбейтінді, бұрылыс бағыты", "Кесінділердің қиылысуы", "long long арқылы дәл есептеу"], [CSES, ["Codeforces: geometry 1500–1800", cf("geometry", "1500-1800")]], "ICPC C есебіне кіріспе"],
+    [37, "Жолдар алгоритмдері", ["Префикс-функция (KMP)", "Z-функция", "Хэштеу"], [["e-maxx: жолдар (орысша)", "https://e-maxx.ru/algo/"], ["Codeforces: strings 1600–1800", cf("strings", "1600-1800")]], ""],
+    [38, "Аралас есептер 1600–1800", ["Математика мен конструктивтің аралас есептері", "Күн сайын рейтингі 1700-ден жоғары 1 есеп"], [["Codeforces: constructive 1600–1800", cf("constructive algorithms", "1600-1800")]], ""],
+    [39, "Жарыс симуляциясы", ["Аптасына 2 виртуал Div. 2", "A–C есептерін 60 минутта шешу"], [["Codeforces жарыстары", "https://codeforces.com/contests"]], ""],
+    [40, "Әлсіз тақырыптар аптасы", ["«Оқып жатырмын» күйінде қалған тақырыптар", "Әрқайсысына 5 есептен"], [["Codeforces Problemset", "https://codeforces.com/problemset"]], ""],
+    [41, "Қорытынды", ["Осы ICPC жинағын 5 сағат ішінде виртуал түрде шешу", "Expert рейтингіне жету үшін соңғы жарыстар"], [["Codeforces жарыстары", "https://codeforces.com/contests"]], "ICPC: N, A, D, J, H + F/K/I есептеріне талпыныс"]
+  ];
+
+  const ICPC = [
+    ["N", "Nuts and Bolts", "Математика", 800, 1], ["A", "AALEX.EXE", "Жолдар, сұрыптау", 1100, 3], ["D", "Divide and Count", "Шеңберлер, бүтін геометрия", 1200, 7],
+    ["J", "Just Stack It", "Ашкөз алгоритм, санау", 1300, 7], ["H", "Hidden Integer", "Интерактив, сандар теориясы", 1700, 22], ["K", "KitKat Kit", "Конструктив, ашкөз алгоритм", 1900, 38],
+    ["I", "Inverse Exchange", "Конструктив, жұптылық", 2000, 38], ["F", "Four Pieces", "Жақшалар, комбинаторика", 2000, 41], ["E", "Efficient Packing", "Жағдайларды қарастыру, 3D", 2100, 0],
+    ["M", "Museum", "MST, DSU, графтар", 2300, 0], ["G", "Goin’ Round", "Ойындар теориясы", 2400, 0], ["C", "Cable Network", "Есептеу геометриясы", 2500, 0],
+    ["L", "Lost on a Train", "Күйлер графы, жолдар", 2500, 0], ["B", "Binary Search Trees", "Ағаштағы DP, комбинаторика", 2700, 0]
+  ];
+
+  const WORDS = [
+    ["integer", "бүтін сан"], ["array", "массив"], ["string", "жол"], ["distinct", "әртүрлі"], ["denote", "белгілеу"], ["at most", "ең көбі"],
+    ["at least", "кемінде"], ["exceed", "асып кету"], ["guaranteed", "кепілдік беріледі"], ["consecutive", "қатарынан келетін"], ["subsequence", "ішкі тізбек"], ["substring", "ішкі жол"],
+    ["permutation", "алмастыру (перестановка)"], ["modulo", "модуль бойынша"], ["remainder", "қалдық"], ["divisible", "бөлінеді"], ["prime", "жай сан"], ["query", "сұрау"],
+    ["vertex / vertices", "төбе / төбелер"], ["edge", "қабырға"], ["tree", "ағаш"], ["root", "түбір"], ["path", "жол, маршрут"], ["adjacent", "көршілес"],
+    ["grid", "тор"], ["cell", "ұяшық"], ["row", "жол (кестеде)"], ["column", "баған"], ["segment", "кесінді"], ["interval", "аралық"],
+    ["non-negative", "теріс емес"], ["positive", "оң"], ["strictly increasing", "қатаң өсетін"], ["non-decreasing", "кемімейтін"], ["lexicographically smallest", "лексикографиялық ең кіші"], ["minimum possible", "мүмкін болатын ең аз"],
+    ["determine", "анықтау"], ["impossible", "мүмкін емес"], ["print / output", "шығару"], ["each of the following n lines", "келесі n жолдың әрқайсысы"], ["test case", "тест жағдайы"], ["sum of n over all test cases", "барлық тест жағдайларындағы n-нің қосындысы"],
+    ["pair", "жұп"], ["triple", "үштік"], ["occurrence", "кездесу"], ["frequency", "жиілік"], ["swap", "орындарын ауыстыру"], ["reverse", "кері айналдыру"],
+    ["operation", "амал, операция"], ["optimal", "оңтайлы"], ["alternately", "кезекпен"], ["parity", "жұптылық"], ["even / odd", "жұп / тақ"], ["inclusive", "қоса алғанда"],
+    ["respectively", "сәйкесінше"], ["otherwise", "әйтпесе"], ["such that", "… болатындай"], ["if there are multiple answers, print any", "бірнеше жауап болса, кез келгенін шығар"], ["intersect", "қиылысу"], ["coordinates", "координаталар"]
+  ];
+
+  const ROUTINE = [
+    ["20 мин · сөздік + теория", "5 жаңа сөз, аптаның тақырыбы бойынша қысқа оқу"],
+    ["1,5–2 сағ · есептер", "Әр есепке 30–45 мин өз бетіңізбен ойланыңыз, сосын редакционалды оқыңыз, кодты қарамай қайта жазыңыз"],
+    ["30 мин · upsolve және жазба", "Шешпеген есептің идеясын дәптерге: «не болды, неге таппадым»"],
+    ["2 мин · қорытынды", "Аптаның тақырыбын белгілеу, ертеңгі бірінші есепті таңдау. Есеп пен сағат өзі саналады"]
+  ];
+
+  const RULES = [
+    ["Нәтижені тез жазғым келсе", "Ештеңе жазудың қажеті жоқ: Codeforces есептері, рейтинг, acmp және сағат өзі саналады. Telegram-дағы бот батырмаларымен тек тақырып күйін белгілеп, керек болса сағатты түзетесіз."],
+    ["Жарыс болса", "Codeforces жарысына 48 сағат қалғанда хабарландыру, басталарға 1 сағат қалғанда ескерту келеді. Тізімді көру: /contests. Жарыстан кейін рейтинг өзгерісі де өзі келеді."],
+    ["Есепке 40 минут отырып шыға алмасам", "Редакционалды оқыңыз да, кодты қарамай өзіңіз жазыңыз. Есепті белгілеп қойып, 2–3 күннен кейін қайта шығарыңыз."],
+    ["Бір күнді жіберіп алсам", "Келесі күні екі есе жұмыс істемеңіз, жоспарды сол жерден жалғастырыңыз. Жексенбі — буфер күн."],
+    ["Жарыстан кейін рейтинг түссе", "Бұл қалыпты жағдай. Бір жарысқа емес, соңғы 5 жарыстың үрдісіне қараңыз. Шешпеген есептерді міндетті түрде кейін шығарыңыз."],
+    ["3 апта бойы рейтинг өспесе", "Тақырыптар тізімінен әлсіз тұсыңызды табыңыз. Бір апта бойы рейтингіңізден 200 жоғары есептерді шығарыңыз."],
+    ["Емтихан немесе ауыр апта болса", "Ең азы күніне 1 сағат: 2 есеп + 5 сөз. Апта күйін «Оқып жатырмын» күйінде қалдырып, кейін аяқтаңыз."],
+    ["Ауырып қалсам немесе шаршасам", "Толық демалыңыз, 7–8 сағат ұйықтаңыз. 1 аптаға кешігу жоспарды бұзбайды: 40-апта әдейі буфер ретінде қалдырылған."],
+    ["Шартты түсінбесем", "Орысша нұсқасын оқыңыз (Codeforces → RU). Кейін ағылшынша қайта оқып, жаңа сөздерді «Сөздік» бөліміне қосыңыз."],
+    ["Жарыс уақыты сабақпен сәйкес келсе", "Сол раундты кейін виртуал түрде шығарыңыз (Codeforces → Virtual participation). Нәтижесі бірдей пайдалы."],
+    ["Көшіргім келсе (кодты қарап)", "Шешімді оқуға болады, бірақ кодты көшіруге болмайды. Идеяны түсініп, өзіңіз жазыңыз, әйтпесе білім қалмайды."],
+    ["ICPC-ге команда керек болса", "ICPC — 3 адамдық командалық жарыс. Деңгейі шамалас 2 адам тауып, сенбі сайын бірге виртуал шығарыңыз."]
+  ];
+
+  const RES = [
+    ["Codeforces (орысша интерфейс)", "https://codeforces.com/?locale=ru", "Шарттардың көбінің орысша нұсқасы бар"],
+    ["Codeforces EDU", "https://codeforces.com/edu/courses", "ITMO курсы: бейне + есептер (орысша/ағылшынша)"],
+    ["CSES Problem Set", "https://cses.fi/problemset/", "Тақырып бойынша 300+ классикалық есеп"],
+    ["USACO Guide", "https://usaco.guide/", "Bronze → Silver → Gold, тақырыптар реті бойынша"],
+    ["e-maxx.ru", "https://e-maxx.ru/algo/", "Алгоритмдер, орысша"],
+    ["cp-algorithms", "https://cp-algorithms.com/", "e-maxx-тің ағылшынша, жаңартылған нұсқасы"],
+    ["acmp.ru", "https://acmp.ru/", "Бастауыштарға арналған орысша есептер"],
+    ["AtCoder", "https://atcoder.jp/", "Сенбі 17:00 — ABC, шарттары қысқа әрі таза"]
+  ];
+
+  // ---------- state ----------
+  const EMPTY = () => ({ weeks: {}, notes: {}, ratings: [], log: {}, icpc: {}, words: {}, v: 1 });
+  let state = EMPTY();
+  let coach = null, plan = null, ext = null; // written by the cloud coach; read-only on the page
+  const solvedOf = L => !L ? 0 : Math.max(+L.s || 0, (+L.cf || 0) + (+L.acmp || 0));
+  // hours: the student's own value if entered, otherwise the estimate from Codeforces submission times (ha)
+  const hoursOf = L => !L ? 0 : (typeof L.h === "number" ? L.h : (+L.ha || 0));
+  const autoHoursHint = L => L && +L.ha > 0 ? "авто: " + L.ha : "авто";
+  function plannedTopics(cal) {
+    const s = plan && plan.schedule && plan.schedule[String(cal)];
+    if (Array.isArray(s) && s.length) return s.map(Number).filter(n => n >= 1 && n <= 41);
+    return [cal];
+  }
+  function plannedWeekOf(topic) {
+    if (!plan || !plan.schedule) return topic;
+    for (const [k, v] of Object.entries(plan.schedule)) if (Array.isArray(v) && v.map(Number).includes(topic)) return +k;
+    return null;
+  }
+  function perWeekGoal(cal) {
+    const v = plan && plan.perWeek && plan.perWeek[String(cal)];
+    return typeof v === "number" && v > 0 ? v : phaseOf(Math.max(1, cal)).perWeek;
+  }
+  const LS_KEY = "expert-jolu-state-v1";
+  function normalize(o) {
+    const s = EMPTY();
+    if (!o || typeof o !== "object") return s;
+    for (const k of ["weeks", "notes", "log", "icpc", "words"]) if (o[k] && typeof o[k] === "object" && !Array.isArray(o[k])) s[k] = { ...o[k] };
+    if (Array.isArray(o.ratings)) s.ratings = o.ratings.filter(r => r && typeof r.rating === "number" && typeof r.date === "string").map(r => ({ ...r }));
+    return s;
+  }
+
+  // ---------- dates ----------
+  const pad = n => String(n).padStart(2, "0");
+  const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  const parseISO = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+  const MONTHS = ["қаң", "ақп", "нау", "сәу", "мам", "мау", "шіл", "там", "қыр", "қаз", "қар", "жел"];
+  const fmt = d => d.getDate() + " " + MONTHS[d.getMonth()];
+  const fmtY = d => d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear();
+  const weekStart = n => new Date(START.getTime() + (n - 1) * 7 * DAY);
+  const curWeek = () => { const diff = Math.floor((today() - START) / DAY); return diff < 0 ? 0 : Math.min(41, Math.floor(diff / 7) + 1); };
+  const phaseOf = n => PHASES.find(p => n >= p.from && n <= p.to) || PHASES[0];
+  const rankOf = r => r >= 1600 ? ["Expert", "expert"] : r >= 1400 ? ["Specialist", "specialist"] : r >= 1200 ? ["Pupil", "pupil"] : ["Newbie", "newbie"];
+
+  // ---------- storage ----------
+  const store = { ref: null, mode: "local", seq: 0, saved: 0, writing: false, timer: null };
+  function setSaveState(mode, text) {
+    const dot = document.getElementById("saveDot");
+    dot.className = "dot " + (mode === "cloud" ? "cloud" : mode === "err" ? "err" : mode === "local" ? "local" : "");
+    document.getElementById("saveText").textContent = text;
+  }
+  function loadLocal() { try { const raw = localStorage.getItem(LS_KEY); if (raw) return normalize(JSON.parse(raw)); } catch (e) {} return null; }
+  function saveLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+  function hasData(s) { return s.ratings.length || Object.keys(s.weeks).length || Object.keys(s.log).length || Object.keys(s.icpc).length || Object.keys(s.words).length; }
+  // ---------- Supabase (source of truth when reachable) ----------
+  const SB_SERVER = "Supabase", SB_PROJECT = "cjsswohhmxsbfdpaevkp";
+  const cloud = { mcp: null, queue: [], writing: false, timer: null, poll: null };
+  let lastSqlShape = "";
+  function parseSql(res) {
+    const isBlock = r => r && typeof r === "object" && typeof r.type === "string" && "text" in r;
+    function fromText(t, d) {
+      t = String(t).trim();
+      if (t[0] === "[" || t[0] === "{" || t[0] === '"') { try { const r = fromAny(JSON.parse(t), d + 1); if (r) return r; } catch (e) {} }
+      // the data sits between the LAST opening tag and its closing tag (the preamble also mentions the tag)
+      const close = t.search(/<\/untrusted-data-[\w-]+>/);
+      if (close > 0) {
+        const id = t.slice(close).match(/<\/untrusted-data-([\w-]+)>/)[1];
+        const open = t.lastIndexOf("<untrusted-data-" + id + ">", close);
+        if (open >= 0) {
+          const body = t.slice(open + id.length + 17, close).trim();
+          try { return JSON.parse(body); } catch (e) {}
+          try { return JSON.parse(JSON.parse('"' + body + '"')); } catch (e) {}
+        }
+      }
+      return null;
+    }
+    function fromAny(x, d) {
+      if (d > 6 || x === null || x === undefined) return null;
+      if (typeof x === "string") return fromText(x, d);
+      if (Array.isArray(x)) {
+        if (!x.some(isBlock)) return x;
+        for (const c of x) if (isBlock(c) && typeof c.text === "string") { const r = fromText(c.text, d + 1); if (r) return r; }
+        return null;
+      }
+      if (typeof x === "object") for (const k of ["payload", "result", "structuredContent", "content", "json", "data", "rows"]) if (k in x) { const r = fromAny(x[k], d + 1); if (r) return r; }
+      return null;
+    }
+    const out = fromAny(res, 0);
+    if (!out) { try { lastSqlShape = JSON.stringify(res).slice(0, 220); } catch (e) { lastSqlShape = String(res).slice(0, 220); } }
+    return out;
+  }
+  async function sql(query) {
+    return parseSql(await cloud.mcp.callTool(SB_SERVER, "execute_sql", { project_id: SB_PROJECT, query }, { cache: false }));
+  }
+  async function loadCloud() {
+    const rows = await sql("select id, data from public.docs where id in ('state','coach','plan','ext');");
+    if (!Array.isArray(rows)) throw { code: "parse", detail: lastSqlShape };
+    const by = Object.fromEntries(rows.map(r => [r.id, r.data]));
+    ext = by.ext && typeof by.ext === "object" ? by.ext : null;
+    try { localStorage.setItem("expert-cloud-cache", JSON.stringify({ ext, coach: by.coach || null, plan: by.plan || null, at: Date.now() })); } catch (e) {}
+    if (cloud.queue.length || cloud.writing) { renderPlatforms(); return; } // don't clobber pending edits
+    if (by.state) { state = normalize(by.state); saveLocal(); }
+    coach = by.coach && by.coach.message ? by.coach : null;
+    plan = by.plan && (by.plan.schedule || by.plan.targetLine) ? by.plan : null;
+    renderAll();
+    setSaveState("cloud", "Supabase-пен синхрондалды");
+  }
+  const sqlStr = s => "'" + String(s).replace(/'/g, "''") + "'";
+  function sqlJson(v) {
+    const j = JSON.stringify(v === undefined ? null : v);
+    let tag = "j"; while (j.includes("$" + tag + "$")) tag += "x";
+    return "$" + tag + "$" + j + "$" + tag + "$::jsonb";
+  }
+  async function flushCloud() {
+    if (cloud.writing || !cloud.queue.length) return;
+    cloud.writing = true;
+    const ops = cloud.queue.splice(0, cloud.queue.length);
+    const query = ops.map(([p, v]) => "select public.patch_state(array[" + p.map(sqlStr).join(",") + "]::text[], " + sqlJson(v) + ");").join("\n");
+    setSaveState("cloud", "Сақталуда…");
+    try {
+      await sql(query);
+      setSaveState("cloud", "Supabase-ке сақталды");
+    } catch (e) {
+      const code = e && e.code;
+      if (code === "server_unavailable" || code === "upstream_error" || code === "rate_limited") {
+        cloud.queue.unshift(...ops); // patches are idempotent, safe to resend
+        cloud.writing = false;
+        setSaveState("err", "Supabase жауап бермеді, қайта жіберілуде…");
+        clearTimeout(cloud.timer); cloud.timer = setTimeout(flushCloud, 4000 + Math.random() * 3000);
+        return;
+      }
+      cloud.queue.unshift(...ops); // keep the edits; they are sent once the connection is back
+      cloud.ok = false;
+      cloudProblem(code || "upstream_error");
+    }
+    cloud.writing = false;
+    if (cloud.queue.length) flushCloud();
+  }
+  async function initCloud() {
+    let mcp = null;
+    try { mcp = window.claude && typeof window.claude.use === "function" ? await window.claude.use("mcp") : null; } catch (e) { mcp = null; }
+    if (!mcp) { cloudProblem("no_mcp"); return false; }
+    cloud.mcp = mcp;
+    setSaveState("", "Supabase-ке қосылуда…");
+    await connectCloud(false);
+    const refresh = () => { if (document.visibilityState === "visible" && cloud.mcp && cloud.ok) loadCloud().catch(() => {}); };
+    cloud.poll = setInterval(refresh, 60000);
+    document.addEventListener("visibilitychange", refresh);
+    return true; // in an MCP view Supabase is the only store: never split data into the artifact db
+  }
+  async function connectCloud(fromClick) {
+    try {
+      await loadCloud();
+      cloud.ok = true; cloudProblem(null);
+      if (cloud.queue.length) flushCloud();
+      return true;
+    } catch (e) {
+      cloud.ok = false;
+      const code = (e && e.code) || "upstream_error";
+      if (!fromClick && e && e.retryable && !cloud.retried) { cloud.retried = true; setTimeout(() => connectCloud(false), (e.retryAfterMs || 3000) + Math.random() * 1500); }
+      cloudProblem(code, e && e.detail);
+      return false;
+    }
+  }
+
+  function commit(path, value) {
+    store.seq++;
+    saveLocal();
+    if (cloud.mcp && path) {
+      cloud.queue.push([path, value === undefined ? null : value]);
+      if (cloud.ok) { clearTimeout(cloud.timer); cloud.timer = setTimeout(flushCloud, 400); }
+      else setSaveState("local", "Supabase-ке қосылғанда жіберіледі");
+      return;
+    }
+    clearTimeout(store.timer);
+    store.timer = setTimeout(flush, 600);
+    if (store.ref) setSaveState("cloud", "Сақталуда…");
+  }
+  async function flush() {
+    if (!store.ref) { store.saved = store.seq; return; }
+    if (store.writing) { store.timer = setTimeout(flush, 400); return; }
+    store.writing = true;
+    const target = store.seq;
+    try {
+      await store.ref.set(JSON.parse(JSON.stringify(state)));
+      store.saved = target;
+      setSaveState("cloud", "Сақталды");
+    } catch (e) {
+      const code = e && e.code;
+      if (code === "unavailable") { store.writing = false; store.timer = setTimeout(flush, 1500 + Math.random() * 1000); return; }
+      setSaveState("err", code === "quota_exceeded" ? "Орын бітті: ескі жазбаларды өшіріңіз" : "Бұлтқа сақталмады, осы құрылғыда сақталды");
+    }
+    store.writing = false;
+    if (store.seq > store.saved && store.ref) store.timer = setTimeout(flush, 300);
+  }
+  async function initStore() {
+    const local = loadLocal();
+    if (local) { state = local; renderAll(); }
+    if (await initCloud()) return;
+    let db = null;
+    try { db = window.claude && typeof window.claude.use === "function" ? await window.claude.use("db") : null; } catch (e) { db = null; }
+    if (!db) { setSaveState("local", "Осы құрылғыда сақталады"); return; }
+    let ref;
+    try { ref = db.doc("tracker/state"); } catch (e) { setSaveState("local", "Осы құрылғыда сақталады"); return; }
+    store.ref = ref;
+    setSaveState("", "Бұлтпен байланысуда…");
+    const slow = setTimeout(() => setSaveState("local", "Бұлтқа әлі қосылмады, осы құрылғыда сақталуда"), 10000);
+    ref.onSnapshot(snap => {
+      if (!snap.metadata.fromCache) clearTimeout(slow);
+      if (snap.exists) {
+        if (store.seq === store.saved && !store.writing) { state = normalize(snap.data()); saveLocal(); renderAll(); }
+        if (!snap.metadata.fromCache) setSaveState("cloud", "Бұлтта сақталады");
+      } else if (!snap.metadata.fromCache) {
+        setSaveState("cloud", "Бұлтта сақталады");
+        if (hasData(state)) commit();
+      }
+    }, err => {
+      clearTimeout(slow);
+      store.ref = null;
+      setSaveState("local", "Бұлт қолжетімсіз, осы құрылғыда сақталады");
+    });
+    try {
+      db.doc("tracker/coach").onSnapshot(s => { coach = s.exists ? s.data() : null; renderCoach(); }, () => {});
+      db.doc("tracker/plan").onSnapshot(s => { plan = s.exists ? s.data() : null; renderAll(); }, () => {});
+    } catch (e) {}
+  }
+
+  // =====================================================================
+  // View layer
+  // =====================================================================
+  const $ = id => document.getElementById(id);
+  function el(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "text") n.textContent = v;
+      else if (k === "html") n.innerHTML = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+    return n;
+  }
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const probUrl = id => { const m = String(id).match(/^(\d+)([A-Z]\d*)$/); return m ? "https://codeforces.com/problemset/problem/" + m[1] + "/" + m[2] : "https://codeforces.com/problemset"; };
+  const PLAN_LINE = [["2026-11-15", 358], ["2027-01-03", 900], ["2027-03-07", 1200], ["2027-05-09", 1400], ["2027-07-04", 1500], ["2027-08-29", 1600]];
+  const DN = ["Дс", "Сс", "Ср", "Бс", "Жм", "Сб", "Жс"];
+  const WD = ["Жс", "Дс", "Сс", "Ср", "Бс", "Жм", "Сб"];
+  const MON_FULL = ["қаңтар", "ақпан", "наурыз", "сәуір", "мамыр", "маусым", "шілде", "тамыз", "қыркүйек", "қазан", "қараша", "желтоқсан"];
+  const ICON_CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const ICON_FLAME = '<svg viewBox="0 0 24 24" fill="#f59e3b" aria-hidden="true"><path d="M12 2c1 3.5 4.5 5.5 4.5 10a4.5 4.5 0 0 1-9 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1.5-5 .5-8.5z"/></svg>';
+
+  let toastTimer = null;
+  function toast(text) { const t = $("toast"); t.textContent = text; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2200); }
+
+  // ---------- derived data ----------
+  function latestRating() { if (!state.ratings.length) return null; return [...state.ratings].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0).at(-1); }
+  function curRating() { if (ext && ext.cf && ext.cf.lastSync && +ext.cf.rating > 0) return +ext.cf.rating; const r = latestRating(); return r ? r.rating : null; }
+  function targetLine() { return plan && Array.isArray(plan.targetLine) && plan.targetLine.length > 1 ? plan.targetLine : PLAN_LINE; }
+  function interpLine(line, d) {
+    const pts = line.map(([s, v]) => [parseISO(s).getTime(), v]); const t = d.getTime();
+    if (t <= pts[0][0]) return pts[0][1];
+    for (let i = 1; i < pts.length; i++) if (t <= pts[i][0]) { const [a, va] = pts[i - 1], [b, vb] = pts[i]; return Math.round(va + (vb - va) * (t - a) / (b - a)); }
+    return pts[pts.length - 1][1];
+  }
+  const activeDay = L => !!L && (hoursOf(L) > 0 || solvedOf(L) > 0);
+  function streaks() {
+    let cur = 0, d = today();
+    if (!activeDay(state.log[iso(d)])) d = addDays(d, -1);
+    while (activeDay(state.log[iso(d)])) { cur++; d = addDays(d, -1); }
+    const days = Object.keys(state.log).filter(k => activeDay(state.log[k])).sort();
+    let best = 0, run = 0, prev = null;
+    for (const k of days) { const t = parseISO(k); run = prev && iso(addDays(prev, 1)) === k ? run + 1 : 1; best = Math.max(best, run); prev = t; }
+    return { cur, best: Math.max(best, cur) };
+  }
+  function metrics() {
+    const t0 = today(), cal = curWeek(), c = Math.max(1, cal);
+    const dayNo = Math.floor((t0 - START) / DAY) + 1;
+    const topics = plannedTopics(c), goal = perWeekGoal(c), daily = Math.max(1, Math.ceil(goal / 6));
+    const ws = weekStart(c); let weekS = 0, weekH = 0; const days = [];
+    for (let i = 0; i < 7; i++) { const d = addDays(ws, i), L = state.log[iso(d)]; const s = solvedOf(L), h = hoursOf(L); weekS += s; weekH += h; days.push({ d, s, h, fut: d > t0, today: iso(d) === iso(t0) }); }
+    const L = state.log[iso(t0)] || {};
+    const rating = curRating(), line = targetLine(), target = interpLine(line, t0);
+    const masteredN = W.filter(w => state.weeks[w[0]] === 2).length;
+    const delta = masteredN - Math.max(0, cal - 1);
+    const status = cal <= 1 ? "on" : delta <= -1 ? "behind" : delta >= 1 ? "ahead" : "on";
+    const st = streaks();
+    return {
+      t0, cal, c, dayNo, daysLeft: Math.max(0, Math.round((END - t0) / DAY)), totalDays: Math.round((END - START) / DAY) + 1,
+      topics, goal, daily, weekS, weekH: Math.round(weekH * 10) / 10, days, L, s: solvedOf(L), h: hoursOf(L),
+      auto: typeof L.h !== "number", r: Array.isArray(L.r) ? L.r : [false, false, false, false],
+      rating, target, line, masteredN, delta, status, streak: st.cur, best: st.best
+    };
+  }
+  const solvedSet = () => new Set((ext && ext.cf && ext.cf.solvedIds) || []);
+  const triedSet = () => new Set((ext && ext.cf && ext.cf.triedIds) || []);
+  const problemSets = () => (ext && ext.problems && Array.isArray(ext.problems.sets)) ? ext.problems.sets : [];
+
+  // Today's mission: the coach's morning picks; otherwise the first unsolved problems of this week's list,
+  // remembered for the rest of the day so solved ones stay on the list (turning green) instead of vanishing.
+  function missionList(m) {
+    const set = problemSets()[0];
+    const byId = {}; (set && set.list || []).forEach(p => { byId[p.id] = p; });
+    const key = iso(m.t0);
+    let ids = coach && coach.picks && coach.picks.date === key && Array.isArray(coach.picks.ids) && coach.picks.ids.length ? coach.picks.ids : null;
+    if (!ids && set) {
+      try { const saved = JSON.parse(lsGet("expert-mission") || "null"); if (saved && saved.date === key && saved.set === ext.problems.key) ids = saved.ids; } catch (e) {}
+      if (!ids) {
+        const solved = solvedSet();
+        ids = set.list.filter(p => !solved.has(p.id)).slice(0, Math.min(6, m.daily)).map(p => p.id);
+        lsSet("expert-mission", JSON.stringify({ date: key, set: ext.problems.key, ids }));
+      }
+    }
+    return { set, items: (ids || []).map(id => byId[id] || { id, name: id, rating: null, tags: [] }) };
+  }
+
+  // ---------- top bar ----------
+  function renderTop(m) {
+    const live = $("live"); live.textContent = "";
+    const r = m.rating;
+    const rk = rankOf(r || 0);
+    live.append(el("span", { class: "pill", title: "Codeforces рейтингі" }, el("span", { class: "dotc", style: "background:var(--" + rk[1] + ")" }), r === null ? "—" : String(r), el("span", { class: "muted", style: "font-weight:500", text: rk[0] })));
+    live.append(el("span", { class: "pill", title: "Қатарынан жұмыс істеген күндер", html: ICON_FLAME + "<span>" + m.streak + " күн</span>" }));
+    live.append(el("span", { class: "pill", title: "Жоспардың күні", text: m.dayNo >= 1 ? m.dayNo + "/" + m.totalDays + "-күн" : "Старт: 16 қараша" }));
+  }
+
+  // ---------- hero ----------
+  function renderHero(m) {
+    const h = $("hero"); h.textContent = "";
+    const r = m.rating, rk = rankOf(r || 0);
+    const left = el("div", null,
+      el("div", { class: "eyebrow", text: "Қазіргі рейтинг · Codeforces" }),
+      el("div", { class: "big-rating" },
+        el("span", { class: "v", style: "color:var(--h-" + rk[1] + ")", text: r === null ? "—" : String(r) }),
+        el("span", { class: "rk", style: "color:var(--h-" + rk[1] + ")", text: rk[0] }),
+        el("span", { class: "to", html: "→ <b>1600</b> Expert · тағы " + Math.max(0, GOAL - (r || 0)) + " ұпай" })));
+    const topicTitle = m.topics.map(n => (W[n - 1] || [])[1]).filter(Boolean).join(" + ");
+    const stTxt = m.cal < 1 ? "Ертең старт" : m.status === "behind" ? Math.abs(m.delta) + " апта артта" : m.status === "ahead" ? m.delta + " апта алда" : "Уақытында";
+    const stats = el("div", { class: "hero-stats" },
+      el("div", { class: "hstat" }, el("span", { class: "k", text: "Қалды" }), el("span", { class: "v", text: m.daysLeft + " күн" }), el("span", { class: "s", text: "29.08.2027 дейін" })),
+      el("div", { class: "hstat" }, el("span", { class: "k", text: "Апта" }), el("span", { class: "v", text: Math.max(1, m.cal) + "/41" }), el("span", { class: "s", title: topicTitle, text: topicTitle })),
+      el("div", { class: "hstat" }, el("span", { class: "k", text: "Жоспар" }), el("span", { class: "v st-" + (m.cal < 1 ? "on" : m.status), text: stTxt }), el("span", { class: "s", text: "Меже ≈ " + m.target })));
+    h.append(el("div", { class: "hero-top" }, left, stats));
+
+    // ladder 300 → 1700 with Codeforces rank bands, plan checkpoints, my position and today's target
+    const lo = 300, hi = 1700, pos = v => clamp01((v - lo) / (hi - lo)) * 100;
+    const lad = el("div", { class: "ladder", role: "img", "aria-label": "Рейтинг сатысы: қазір " + (r ?? "белгісіз") + ", мақсат 1600" });
+    const track = el("div", { class: "track" });
+    [[lo, 1200, "newbie"], [1200, 1400, "pupil"], [1400, 1600, "specialist"], [1600, hi, "expert"]].forEach(([a, b, c]) => track.append(el("div", { class: "band", style: "width:" + (pos(b) - pos(a)) + "%;background:color-mix(in srgb, var(--h-" + c + ") 55%, transparent)" })));
+    lad.append(track);
+    // checkpoint labels: drop the earlier of two labels that would collide (the final 1600 always stays)
+    const cps = m.line.slice(1), gap = 46 / Math.max(200, h.clientWidth - 44) * 100, keep = new Set();
+    let lastPos = Infinity;
+    for (let i = cps.length - 1; i >= 0; i--) { const p = pos(cps[i][1]); if (lastPos - p >= gap) { keep.add(i); lastPos = p; } }
+    cps.forEach(([d, v], i) => {
+      const end = i === cps.length - 1, dt = parseISO(d);
+      lad.append(el("div", { class: "cp", style: "left:" + pos(v) + "%" }));
+      if (keep.has(i)) lad.append(el("div", { class: "cpl" + (end ? " end" : ""), style: "left:" + Math.min(96, Math.max(4, pos(v))) + "%" }, el("b", { text: String(v) }), el("span", { text: dt.getDate() + " " + MONTHS[dt.getMonth()] })));
+    });
+    lad.append(el("div", { class: "tg", style: "left:" + pos(m.target) + "%", title: "Бүгінгі меже ≈ " + m.target }));
+    if (r !== null) {
+      const p = pos(r);
+      lad.append(el("div", { class: "me", style: "left:" + p + "%" }));
+      lad.append(el("div", { class: "mel" + (p < 8 ? " left" : p > 92 ? " right" : ""), style: "left:" + (p < 8 ? Math.max(0, p - 2) : p) + "%", text: "Сіз · " + r }));
+    }
+    h.append(lad);
+    const nextCp = m.line.find(([d]) => parseISO(d) > m.t0);
+    h.append(el("div", { class: "hero-foot" },
+      el("span", { html: '<i style="background:var(--h-newbie)"></i>Newbie' }), el("span", { html: '<i style="background:var(--h-pupil)"></i>Pupil 1200' }),
+      el("span", { html: '<i style="background:var(--h-specialist)"></i>Specialist 1400' }), el("span", { html: '<i style="background:var(--h-expert)"></i>Expert 1600' }),
+      el("span", { html: '<i style="background:#ffc46b;border-radius:0;clip-path:polygon(0 0,100% 0,50% 100%)"></i>бүгінгі меже' }),
+      nextCp ? el("span", { style: "margin-left:auto", text: "Келесі бақылау: " + parseISO(nextCp[0]).getDate() + " " + MON_FULL[parseISO(nextCp[0]).getMonth()] + " — " + nextCp[1] }) : null));
+  }
+
+  // ---------- mission ----------
+  function renderMission(m) {
+    const box = $("mission"); box.textContent = "";
+    const { set, items } = missionList(m);
+    const solved = solvedSet(), tried = triedSet();
+    const nOk = items.filter(p => solved.has(p.id)).length;
+    const sub = set ? "«" + set.title + "» · рейтинг " + set.lo + (set.hi !== set.lo ? "–" + set.hi : "") + (m.cal < 1 ? " · 1-апта ертең басталады, бүгін бастап қоюға болады" : "") : "Тізім бұлттағы синхрондаудан кейін шығады";
+    box.append(el("div", { class: "card-h" },
+      el("div", null, el("h2", { text: "Бүгінгі миссия" }), el("p", { class: "sub", text: sub })),
+      items.length ? el("div", { class: "count-big", html: nOk + "<small>/" + items.length + "</small>" }) : null));
+    if (!items.length) {
+      box.append(el("p", { class: "empty", text: "Есептер тізімі әзірге жоқ. Жоғарыдағы «Тексеру» батырмасын басыңыз немесе 10 минут күтіңіз." }));
+      box.append(el("div", { class: "mission-foot" }, el("a", { class: "btn ghost", href: "https://codeforces.com/problemset", target: "_blank", rel: "noopener", text: "Codeforces Problemset ↗" })));
+      return;
+    }
+    const segs = el("div", { class: "segs", "aria-hidden": "true" });
+    items.forEach(p => segs.append(el("i", { class: solved.has(p.id) ? "ok" : tried.has(p.id) ? "bad" : "" })));
+    box.append(segs);
+    if (nOk === items.length) box.append(el("div", { class: "done-banner", html: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg><span>Бүгінгі миссия орындалды. Expert-ке тағы бір қадам жақындадыңыз.</span>' }));
+    const next = items.find(p => !solved.has(p.id));
+    const ul = el("ul", { class: "plist" });
+    items.forEach(p => {
+      const ok = solved.has(p.id), bad = !ok && tried.has(p.id);
+      const tags = (p.tags || []).filter(t => !t.startsWith("*")).slice(0, 3).join(", ");
+      ul.append(el("li", null, el("a", { class: "prow" + (ok ? " ok" : bad ? " bad" : "") + (p === next ? " next" : ""), href: probUrl(p.id), target: "_blank", rel: "noopener", title: ok ? "Шешілді" : bad ? "Жіберілді, бірақ әлі қабылданбаған" : "Codeforces-те ашу" },
+        el("span", { class: "ic", html: ok ? ICON_CHECK : bad ? "!" : "" }),
+        el("span", { class: "pid", text: p.id }),
+        el("span", { class: "pn" }, el("b", { text: p.name }), el("span", null, el("i", { class: "pid-m", text: p.id + " · " }), ok ? "Шешілді" : bad ? "Қате жауап — редакционалды оқып, қайта жазыңыз" : (tags || "Codeforces"))),
+        el("span", { class: "pr r-" + rankOf(p.rating || 0)[1], text: p.rating ? String(p.rating) : "" }),
+        el("span", { class: "go", text: "↗" }))));
+    });
+    box.append(ul);
+    const foot = el("div", { class: "mission-foot" });
+    if (next) foot.append(el("a", { class: "btn", href: probUrl(next.id), target: "_blank", rel: "noopener", text: "Келесі есеп: " + next.id + " ↗" }));
+    else if (set) {
+      const harder = set.list.find(p => !solved.has(p.id) && !items.some(x => x.id === p.id));
+      if (harder) foot.append(el("a", { class: "btn", href: probUrl(harder.id), target: "_blank", rel: "noopener", text: "Бонус есеп: " + harder.id + " ↗" }));
+    }
+    foot.append(el("button", { class: "btn ghost", type: "button", onclick: () => go("problems"), text: "Барлық есептер" }));
+    foot.append(el("span", { class: "hint", text: "Accepted алсаңыз, 10 минут ішінде өзі жасыл болады" }));
+    box.append(foot);
+  }
+
+  // ---------- daily norm ----------
+  function ring(val, max, color, inner) {
+    const R = 30, C = 2 * Math.PI * R, p = clamp01(max ? val / max : 0);
+    return '<svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="' + R + '" fill="none" stroke="var(--sunken)" stroke-width="8"/>' +
+      '<circle class="arc" cx="38" cy="38" r="' + R + '" fill="none" stroke="' + color + '" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - p)).toFixed(1) + '" transform="rotate(-90 38 38)"/>' +
+      '<text x="38" y="43" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ink)">' + esc(inner) + '</text></svg>';
+  }
+  function setHours(v) {
+    const t = iso(today()), cur = state.log[t] ? { ...state.log[t] } : {};
+    if (v === null) delete cur.h; else cur.h = Math.max(0, Math.min(16, Math.round(v * 2) / 2));
+    state.log[t] = cur; commit(["log", t], cur); renderAll();
+    toast(v === null ? "Сағат қайтадан автоматты бағаланады" : "Бүгін: " + cur.h + " сағат");
+  }
+  function renderNorm(m) {
+    const box = $("norm"); box.textContent = "";
+    const k = m.r.filter(Boolean).length;
+    box.append(el("div", { class: "card-h" }, el("div", null, el("h2", { text: "Бүгінгі норма" }), el("p", { class: "sub", text: "Есеп пен сағат өзі саналады" })),
+      m.s >= m.daily && m.h >= 3 ? el("span", { class: "chip ok", text: "Орындалды" }) : null));
+    const rings = el("div", { class: "rings" });
+    const sColor = m.s >= m.daily ? "var(--ok)" : "var(--accent)", hColor = m.h >= 3 ? "var(--ok)" : "var(--accent)";
+    rings.append(el("div", { class: "ring", html: ring(m.s, m.daily, sColor, m.s + "/" + m.daily) + '<span class="rl">Есеп</span><span class="rs">CF + acmp</span>' }));
+    rings.append(el("div", { class: "ring", html: ring(m.h, 3, hColor, m.h + "/3") + '<span class="rl">Сағат</span><span class="rs">' + (m.auto ? "авто-баға" : "өзіңіз жаздыңыз") + "</span>" }));
+    rings.append(el("div", { class: "ring", html: ring(k, 4, k === 4 ? "var(--ok)" : "var(--accent)", k + "/4") + '<span class="rl">Тәртіп</span><span class="rs">төмендегі тізім</span>' }));
+    box.append(rings);
+    box.append(el("div", { class: "stepper" },
+      el("span", { class: "lbl", text: "Сағатты түзету:" }),
+      el("button", { type: "button", "aria-label": "Жарты сағат азайту", onclick: () => setHours(m.h - 0.5), text: "−" }),
+      el("span", { class: "num", style: "min-width:34px;text-align:center;font-weight:600", text: String(m.h) }),
+      el("button", { type: "button", "aria-label": "Жарты сағат қосу", onclick: () => setHours(m.h + 0.5), text: "+" }),
+      m.auto ? null : el("button", { class: "auto", type: "button", onclick: () => setHours(null), text: "Авто" })));
+    const ws = el("div", { class: "week-strip" });
+    ws.append(el("div", { class: "wl" }, el("span", null, "Осы апта · ", el("b", { text: m.weekS + "/" + m.goal }), " есеп"), el("span", { text: m.weekH + " сағ" })));
+    ws.append(el("div", { class: "bar" }, el("i", { style: "width:" + Math.round(100 * clamp01(m.weekS / m.goal)) + "%;background:" + (m.weekS >= m.goal ? "var(--ok)" : "var(--accent)") })));
+    const d7 = el("div", { class: "days7" });
+    m.days.forEach((d, i) => {
+      const lvl = d.s === 0 ? "" : d.s < Math.ceil(m.daily / 2) ? "l1" : d.s < m.daily ? "l2" : "l3";
+      d7.append(el("div", null, el("span", { class: [lvl, d.today ? "today" : "", d.fut ? "fut" : ""].join(" ").trim(), title: fmt(d.d) + ": " + d.s + " есеп, " + d.h + " сағ", text: d.fut ? "" : String(d.s) }), DN[i]));
+    });
+    ws.append(d7);
+    box.append(ws);
+  }
+
+  // ---------- routine ----------
+  function renderRoutine(m) {
+    const box = $("routine"); box.textContent = "";
+    box.append(el("div", { class: "card-h" }, el("div", null, el("h2", { text: "Күн тәртібі" }), el("p", { class: "sub", text: "Бір басумен белгілеңіз" }))));
+    const list = el("div", { class: "checks" });
+    ROUTINE.forEach((rt, i) => {
+      const on = !!m.r[i];
+      list.append(el("button", { class: "check", type: "button", "aria-pressed": String(on), onclick: () => {
+        const t = iso(today()), cur = state.log[t] ? { ...state.log[t] } : {};
+        const r = Array.isArray(cur.r) ? [...cur.r] : [false, false, false, false];
+        r[i] = !r[i]; cur.r = r; state.log[t] = cur; commit(["log", t], cur); renderAll();
+        if (r.every(Boolean)) toast("Күн тәртібі толық орындалды");
+      } }, el("span", { class: "box", html: on ? '<span style="color:var(--surface)">' + ICON_CHECK + "</span>" : "" }), el("span", null, el("div", { class: "t", text: rt[0] }), el("div", { class: "d", text: rt[1] }))));
+    });
+    box.append(list);
+  }
+
+  // ---------- coach / contests / words ----------
+  let coachOpen = false;
+  function renderCoachCard() {
+    const box = $("coachCard"); box.textContent = "";
+    box.append(el("div", { class: "card-h" }, el("div", null, el("h2", { text: "Жаттықтырушы" }), el("p", { class: "sub", text: coach && coach.updated ? coach.updated + (coach.kind ? " · " + coach.kind : "") : "07:00, 15:00 және 19:00-де жазады" })),
+      el("span", { class: "chip", text: "Telegram" })));
+    if (!coach || !coach.message) { box.append(el("p", { class: "empty", text: "Хабарламалар Telegram-ға келеді және осы жерде көрінеді." })); return; }
+    const msg = el("p", { class: "coach-msg" + (coachOpen ? "" : " clamp"), text: String(coach.message) });
+    box.append(msg);
+    if (String(coach.message).split("\n").length > 6 || String(coach.message).length > 320) box.append(el("button", { class: "linkbtn", type: "button", onclick: () => { coachOpen = !coachOpen; renderCoachCard(); }, text: coachOpen ? "Жасыру" : "Толық оқу" }));
+    if (plan && plan.reason) box.append(el("p", { class: "sub", style: "margin-top:10px;font-size:.78rem;color:var(--muted)", text: "Жоспардағы соңғы өзгеріс: " + plan.reason }));
+  }
+  function relevantContests() {
+    const now = Date.now() / 1000;
+    return ((ext && ext.contests && ext.contests.list) || []).filter(c => c.start > now && !/Kotlin/i.test(c.name) && !/\(Div\. 1\)/.test(c.name));
+  }
+  const fmtSec = s => { const d = new Date(s * 1000 + 5 * 3600000); return d.getUTCDate() + " " + MONTHS[d.getUTCMonth()] + ", " + WD[d.getUTCDay()] + " " + pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()); };
+  function countdown(s) {
+    const left = Math.max(0, Math.round(s - Date.now() / 1000));
+    const d = Math.floor(left / 86400), h = Math.floor(left % 86400 / 3600), mi = Math.floor(left % 3600 / 60);
+    return d > 0 ? d + " күн " + h + " сағ" : h > 0 ? h + " сағ " + mi + " мин" : mi + " мин";
+  }
+  function renderContestCard() {
+    const box = $("contestCard"); box.textContent = "";
+    const list = relevantContests();
+    box.append(el("div", { class: "card-h" }, el("div", null, el("h2", { text: "Келесі жарыс" }), el("p", { class: "sub", text: "Астана уақыты · 1 сағат бұрын ескертемін" }))));
+    if (!list.length) { box.append(el("p", { class: "empty", text: "Жақын арада Div. 2–4 жарысы жоқ. Сенбі 17:00-де AtCoder Beginner Contest болады." })); return; }
+    const c = list[0];
+    const div = /Div\. 4/.test(c.name) ? "Сізге ең қолайлы деңгей: A–D есептерге тырысыңыз." : /Div\. 3/.test(c.name) ? "A, B, C есептеріне назар аударыңыз." : /Educational/.test(c.name) ? "A, B есептері сіздің деңгейіңізге сай." : "A және B есептеріне назар аударыңыз, қалғанын кейін upsolve.";
+    box.append(el("div", { class: "contest-main" },
+      el("span", { class: "countdown", text: countdown(c.start) }),
+      el("span", { class: "cn", text: c.name }),
+      el("span", { class: "sub", style: "font-size:.8rem;color:var(--muted)", text: fmtSec(c.start) + " · " + Math.round(c.dur / 360) / 10 + " сағ. " + div }),
+      (() => {
+        const p = prediction(c.name); if (!p) return null;
+        const r2 = p.rows.find(r => r.k === 2) || p.rows.find(r => r.k === 1);
+        const txt = (p.rated ? "Сіз үшін rated" : "Сіз үшін unrated") + (p.rated && p.rm.bonus ? " · +" + p.rm.bonus + " бонус" : "") + (p.rated && r2 ? " · " + r2.k + " есеп → ≈ " + sgn(r2.d50 + p.rm.bonus) : "");
+        return el("button", { class: "linkbtn", type: "button", style: "text-align:left", onclick: () => go("contests"), text: txt + " · болжам →" });
+      })(),
+      el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;margin-top:6px" },
+        el("a", { class: "btn sm", href: "https://codeforces.com/contestRegistration/" + c.id, target: "_blank", rel: "noopener", text: "Тіркелу ↗" }),
+        el("a", { class: "btn sm ghost", href: "https://codeforces.com/contests/" + c.id, target: "_blank", rel: "noopener", text: "Жарыс беті" }))));
+    if (list.length > 1) {
+      const ul = el("ul", { class: "clist" });
+      list.slice(1, 4).forEach(x => ul.append(el("li", null, el("a", { href: "https://codeforces.com/contests/" + x.id, target: "_blank", rel: "noopener", text: x.name }), el("span", { class: "muted", style: "white-space:nowrap", text: fmtSec(x.start) }))));
+      box.append(ul);
+    }
+  }
+  function toggleWord(en) {
+    if (state.words[en]) { delete state.words[en]; commit(["words", en], null); }
+    else { state.words[en] = 1; commit(["words", en], 1); }
+    renderAll();
+  }
+  function renderWordsCard() {
+    const box = $("wordsCard"); box.textContent = "";
+    const n = Object.keys(state.words).length;
+    box.append(el("div", { class: "card-h" }, el("div", null, el("h2", { text: "Бүгінгі 5 сөз" }), el("p", { class: "sub", text: "Есеп шартында жиі кездеседі. Жаттағанын басыңыз." })), el("span", { class: "chip", text: n + "/" + WORDS.length })));
+    const key = iso(today());
+    let todays = null;
+    try { const s = JSON.parse(lsGet("expert-words") || "null"); if (s && s.date === key) todays = s.list; } catch (e) {}
+    if (!todays) { todays = WORDS.filter(w => !state.words[w[0]]).slice(0, 5).map(w => w[0]); lsSet("expert-words", JSON.stringify({ date: key, list: todays })); }
+    if (!todays.length) { box.append(el("p", { class: "empty", text: "Барлық 60 сөз жатталды. Енді шарттарды ағылшынша оқып көріңіз." })); return; }
+    const g = el("div", { class: "wchips" });
+    todays.forEach(en => { const w = WORDS.find(x => x[0] === en); if (!w) return; g.append(el("button", { class: "wchip", type: "button", "aria-pressed": String(!!state.words[en]), onclick: () => toggleWord(en) }, el("span", { class: "en", text: w[0] }), el("span", { class: "kk", text: w[1] }))); });
+    box.append(g);
+  }
+
+  // ---------- problems ----------
+  let probTopic = 0, probFilter = "all";
+  function renderProblems() {
+    const tb = $("probRows"); if (!tb) return;
+    const sets = problemSets();
+    const cfx = (ext && ext.cf) || {};
+    const solved = solvedSet(), tried = triedSet();
+    const m = metrics();
+    const picks = new Set(missionList(m).items.map(p => p.id));
+    $("probSync").textContent = cfx.lastSync ? "Жаңартылды: " + Math.max(0, Math.round((Date.now() / 1000 - cfx.lastSync) / 60)) + " мин бұрын" : "";
+    const tp = $("probTopics"); tp.textContent = ""; tb.textContent = "";
+    if (!sets.length) { $("probSum").textContent = ""; $("probFilter").textContent = ""; tb.append(el("tr", null, el("td", { colspan: 5, class: "empty", text: "Тізім бұлттағы келесі синхрондаудан кейін шығады (10 минутқа дейін)." }))); return; }
+    if (probTopic >= sets.length) probTopic = 0;
+    if (sets.length > 1) sets.forEach((st, i) => tp.append(el("button", { type: "button", "aria-pressed": String(i === probTopic), onclick: () => { probTopic = i; renderProblems(); }, text: st.topic + ". " + st.title })));
+    const set = sets[probTopic];
+    const list = (set.list || []).slice().sort((a, b) => a.rating - b.rating || b.cnt - a.cnt);
+    const nOk = list.filter(p => solved.has(p.id)).length, nTry = list.filter(p => !solved.has(p.id) && tried.has(p.id)).length;
+    const sum = $("probSum"); sum.textContent = "";
+    sum.append(el("span", null, "«" + set.title + "» · ", el("b", { text: set.lo + (set.hi !== set.lo ? "–" + set.hi : "") })),
+      el("span", null, "Шешілді ", el("b", { text: nOk + "/" + list.length })),
+      el("div", { class: "bar", style: "flex:1 1 140px;max-width:240px" }, el("i", { style: "width:" + Math.round(100 * nOk / Math.max(1, list.length)) + "%;background:var(--ok)" })),
+      el("span", null, "Талпыныс: ", el("b", { text: String(nTry) })),
+      el("a", { href: "https://codeforces.com/problemset?tags=" + encodeURIComponent(set.tag) + "," + set.lo + "-" + set.hi, target: "_blank", rel: "noopener", text: "Codeforces-те толық тізім ↗" }));
+    const pf = $("probFilter"); pf.textContent = "";
+    [["all", "Барлығы"], ["todo", "Шешілмеген"], ["ok", "Шешілген"], ["today", "Бүгінгі миссия"]].forEach(([k, l]) => {
+      if (k === "today" && !picks.size) return;
+      pf.append(el("button", { type: "button", "aria-pressed": String(probFilter === k), onclick: () => { probFilter = k; renderProblems(); }, text: l }));
+    });
+    const shown = list.filter(p => probFilter === "all" || (probFilter === "ok" ? solved.has(p.id) : probFilter === "todo" ? !solved.has(p.id) : picks.has(p.id)));
+    if (!shown.length) tb.append(el("tr", null, el("td", { colspan: 5, class: "empty", text: probFilter === "ok" ? "Бұл тізімнен әлі шешілген есеп жоқ." : "Бұл сүзгіде есеп жоқ." })));
+    shown.forEach(p => {
+      const url = probUrl(p.id), ok = solved.has(p.id), tr0 = !ok && tried.has(p.id);
+      tb.append(el("tr", { class: ok ? "ok" : tr0 ? "tried" : "" },
+        el("td", { class: "num" }, el("a", { href: url, target: "_blank", rel: "noopener", text: p.id })),
+        el("td", null, el("div", { class: "nm" }, el("span", null, el("a", { href: url, target: "_blank", rel: "noopener", text: p.name }), picks.has(p.id) ? el("span", { class: "chip acc", style: "margin-left:8px", text: "бүгін" }) : null), el("span", { class: "tg", text: (p.tags || []).filter(t => !t.startsWith("*")).join(", ") }))),
+        el("td", { class: "num r-" + rankOf(p.rating)[1], text: String(p.rating) }),
+        el("td", { class: "num muted", text: "×" + p.cnt }),
+        el("td", null, el("span", { class: "st", text: ok ? "✓ Шешілді" : tr0 ? "✗ Талпыныс" : "—" }))));
+    });
+  }
+
+  // ---------- progress ----------
+  const TAGS = [
+    ["implementation", "Іске асыру", 1, 120], ["math", "Математика", 2, 100], ["strings", "Жолдар", 3, 40], ["brute force", "Толық перебор", 4, 50],
+    ["sortings", "Сұрыптау", 5, 50], ["data structures", "Деректер құрылымы", 6, 45], ["greedy", "Ашкөз алгоритм", 7, 100], ["binary search", "Екілік іздеу", 9, 40],
+    ["two pointers", "Екі көрсеткіш", 10, 30], ["number theory", "Сандар теориясы", 11, 40], ["bitmasks", "Биттік амалдар", 13, 20], ["constructive algorithms", "Конструктив", 14, 60],
+    ["dfs and similar", "DFS", 17, 30], ["graphs", "Графтар", 18, 30], ["dp", "DP", 19, 60], ["interactive", "Интерактив", 22, 10], ["trees", "Ағаштар", 23, 20],
+    ["dsu", "DSU", 26, 10], ["shortest paths", "Қысқа жол", 27, 10], ["combinatorics", "Комбинаторика", 29, 20], ["games", "Ойындар", 35, 10], ["geometry", "Геометрия", 36, 10]
+  ];
+  function renderKpis(m) {
+    const box = $("kpis"); box.textContent = "";
+    const cfx = (ext && ext.cf) || {}, a = (ext && ext.acmp) || {};
+    let totalH = 0; Object.values(state.log).forEach(L => { totalH += hoursOf(L); });
+    const kpi = (k, v, s) => el("div", { class: "kpi" }, el("span", { class: "k", text: k }), el("span", { class: "v", text: v }), el("span", { class: "s", text: s }));
+    box.append(kpi("Codeforces", cfx.lastSync ? String(cfx.solvedTotal || 0) : "—", "шешілген есеп · max " + (cfx.maxRating || "—")));
+    box.append(kpi("acmp.ru", typeof a.solved === "number" ? String(a.solved) : "—", a.place ? "орны " + a.place : "шешілген есеп"));
+    box.append(kpi("Серия", m.streak + " күн", "ең ұзағы " + m.best + " күн"));
+    box.append(kpi("Барлық уақыт", Math.round(totalH * 10) / 10 + " сағ", "тақырып: " + m.masteredN + "/41 меңгерілді"));
+  }
+  function renderRatingChart(m) {
+    const svg = $("ratingChart");
+    const Wd = 900, Ht = 320, L = 46, R = 16, T = 14, B = 30;
+    const x0 = new Date(2026, 10, 1).getTime(), x1 = END.getTime();
+    const X = t => L + (t - x0) / (x1 - x0) * (Wd - L - R);
+    const ymin = 0, ymax = 1800, Y = v => T + (1 - (v - ymin) / (ymax - ymin)) * (Ht - T - B);
+    let s = "";
+    [[0, 1200, "newbie"], [1200, 1400, "pupil"], [1400, 1600, "specialist"], [1600, 1800, "expert"]].forEach(([a, b, c]) => {
+      s += '<rect x="' + L + '" y="' + Y(b) + '" width="' + (Wd - L - R) + '" height="' + (Y(a) - Y(b)) + '" fill="var(--' + c + ')" fill-opacity="0.08"/>';
+    });
+    [0, 400, 800, 1200, 1400, 1600].forEach(v => { s += '<line x1="' + L + '" x2="' + (Wd - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--line)" stroke-width="1"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end" font-size="11" fill="var(--faint)">' + v + "</text>"; });
+    [["Pupil", 1200, "pupil"], ["Specialist", 1400, "specialist"], ["Expert", 1600, "expert"]].forEach(([n, v, c]) => { s += '<text x="' + (Wd - R - 6) + '" y="' + (Y(v) - 6) + '" text-anchor="end" font-size="11" font-weight="600" fill="var(--' + c + ')">' + n + "</text>"; });
+    for (let mo = 0; mo < 11; mo++) { const d = new Date(2026, 10 + mo, 1); if (d.getTime() > x1) break; s += '<text x="' + X(d.getTime()) + '" y="' + (Ht - 10) + '" text-anchor="middle" font-size="11" fill="var(--faint)">' + MONTHS[d.getMonth()] + "</text>"; }
+    const tx = X(m.t0.getTime());
+    s += '<line x1="' + tx + '" x2="' + tx + '" y1="' + T + '" y2="' + (Ht - B) + '" stroke="var(--faint)" stroke-dasharray="2 4"/><text x="' + (tx + 4) + '" y="' + (T + 12) + '" font-size="11" fill="var(--faint)">бүгін</text>';
+    const pl = m.line.map(([d, v]) => X(parseISO(d).getTime()).toFixed(1) + "," + Y(v).toFixed(1)).join(" ");
+    s += '<polyline points="' + pl + '" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 5" opacity="0.7"/>';
+    m.line.forEach(([d, v]) => { s += '<circle cx="' + X(parseISO(d).getTime()) + '" cy="' + Y(v) + '" r="3" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/>'; });
+    const pts = [...state.ratings].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0).map(r => [X(parseISO(r.date).getTime()), Y(Math.min(ymax, r.rating)), r]);
+    if (pts.length) {
+      if (pts.length > 1) {
+        const line = pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+        s += '<polygon points="' + pts[0][0].toFixed(1) + "," + Y(0) + " " + line + " " + pts.at(-1)[0].toFixed(1) + "," + Y(0) + '" fill="var(--ink)" fill-opacity="0.05"/>';
+        s += '<polyline points="' + line + '" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/>';
+      }
+      pts.forEach((p, i) => { const last = i === pts.length - 1; s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (last ? 5.5 : 3.5) + '" fill="var(--' + rankOf(p[2].rating)[1] + ')" stroke="var(--surface)" stroke-width="2"><title>' + esc(p[2].date + " · " + p[2].rating + (p[2].name ? " · " + p[2].name : "")) + "</title></circle>"; });
+      const lp = pts.at(-1); s += '<text x="' + (lp[0] + 9) + '" y="' + (lp[1] - 8) + '" font-size="12" font-weight="600" fill="var(--ink)">' + lp[2].rating + "</text>";
+    } else s += '<text x="' + Wd / 2 + '" y="' + Ht / 2 + '" text-anchor="middle" font-size="13" fill="var(--muted)">Бірінші жарыстан кейін рейтинг осы жерде көрінеді</text>';
+    svg.innerHTML = s;
+  }
+  function renderWeekChart(m) {
+    const svg = $("weekChart");
+    const Wd = 900, Ht = 190, L = 34, R = 8, T = 10, B = 26;
+    const data = W.map(w => { const n = w[0], a = weekStart(n), b = addDays(a, 7); let sum = 0; for (let d = a; d < b; d = addDays(d, 1)) sum += solvedOf(state.log[iso(d)]); return { n, s: sum, g: perWeekGoal(n), fut: a > m.t0 }; });
+    const maxV = Math.max(40, ...data.map(d => Math.max(d.s, d.g)));
+    const bw = (Wd - L - R) / 41, Y = v => T + (1 - v / maxV) * (Ht - T - B);
+    let s = "";
+    [0, 10, 20, 30, 40].filter(v => v <= maxV).forEach(v => { s += '<line x1="' + L + '" x2="' + (Wd - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--line)"/><text x="' + (L - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end" font-size="10" fill="var(--faint)">' + v + "</text>"; });
+    let hit = 0, past = 0;
+    data.forEach((d, i) => {
+      const x = L + i * bw, cx = x + bw / 2, w = Math.max(6, bw - 7);
+      if (!d.fut) { past++; if (d.s >= d.g) hit++; }
+      if (d.s > 0) s += '<rect x="' + (cx - w / 2) + '" y="' + Y(d.s) + '" width="' + w + '" height="' + (Y(0) - Y(d.s)) + '" rx="3" fill="' + (d.s >= d.g ? "var(--ok)" : "var(--accent)") + '"><title>' + d.n + "-апта: " + d.s + "/" + d.g + "</title></rect>";
+      s += '<line x1="' + (cx - w / 2 - 1) + '" x2="' + (cx + w / 2 + 1) + '" y1="' + Y(d.g) + '" y2="' + Y(d.g) + '" stroke="var(--ink)" stroke-width="2" opacity="' + (d.fut ? 0.25 : 0.8) + '"/>';
+      if (d.n === m.cal) s += '<rect x="' + (x + 1) + '" y="' + T + '" width="' + (bw - 2) + '" height="' + (Ht - T - B) + '" fill="var(--accent)" fill-opacity="0.07" rx="4"/>';
+      if (d.n === 1 || d.n % 5 === 0) s += '<text x="' + cx + '" y="' + (Ht - 8) + '" text-anchor="middle" font-size="10" fill="var(--faint)">' + d.n + "</text>";
+    });
+    svg.innerHTML = s;
+    $("weeksChip").textContent = past ? "Мақсат орындалды: " + hit + "/" + past + " апта" : "1-апта 16 қарашада басталады";
+  }
+  function renderTopics(m) {
+    const box = $("topics"); box.textContent = "";
+    const tags = (ext && ext.cf && ext.cf.tags) || {};
+    const r = m.rating || 0, base = Math.max(800, Math.round(r / 100) * 100);
+    const unlocked = TAGS.filter(t => t[2] <= Math.max(1, m.cal));
+    const weak = new Set(unlocked.length < 4 ? [] : unlocked.map(t => [t, (tags[t[0]] || 0) / t[3]]).sort((a, b) => a[1] - b[1]).slice(0, 3).map(x => x[0][0]));
+    TAGS.forEach(t => {
+      const n = tags[t[0]] || 0, open = t[2] <= Math.max(1, m.cal);
+      const rowCls = "trow" + (open ? "" : " locked") + (weak.has(t[0]) ? " weak" : "");
+      box.append(el("div", { class: rowCls, title: open ? "" : t[2] + "-аптада ашылады" },
+        el("span", { class: "tn", text: t[1] }),
+        el("div", { class: "bar" }, el("i", { style: "width:" + Math.round(100 * clamp01(n / t[3])) + "%;background:" + (weak.has(t[0]) ? "var(--warn)" : n >= t[3] ? "var(--ok)" : "var(--accent)") })),
+        el("span", { class: "tc", text: n + "/" + t[3] }),
+        open ? el("a", { href: cf(t[0], base + "-" + (base + 200)), target: "_blank", rel: "noopener", text: "Есептер ↗" }) : el("span", { class: "muted", style: "font-size:.74rem", text: t[2] + "-апта" })));
+    });
+  }
+  function renderBadges(m) {
+    const box = $("badges"); box.textContent = "";
+    const cfx = (ext && ext.cf) || {}, total = +cfx.solvedTotal || 0, maxR = Math.max(+cfx.maxRating || 0, ...state.ratings.map(r => r.rating));
+    const contests = state.ratings.filter(r => r.src === "cf" || r.contestId).length, words = Object.keys(state.words).length;
+    const phase1 = [1, 2, 3, 4, 5, 6, 7].every(n => state.weeks[n] === 2);
+    const B = [
+      ["AC", "Бірінші AC", total >= 1, total + "/1"], ["10", "10 есеп", total >= 10, total + "/10"], ["50", "50 есеп", total >= 50, total + "/50"],
+      ["100", "100 есеп", total >= 100, total + "/100"], ["250", "250 есеп", total >= 250, total + "/250"], ["500", "500 есеп", total >= 500, total + "/500"],
+      ["3д", "3 күн қатарынан", m.best >= 3, m.best + "/3"], ["7д", "Апта бойы үзіліссіз", m.best >= 7, m.best + "/7"], ["30д", "30 күн серия", m.best >= 30, m.best + "/30"],
+      ["R1", "Бірінші жарыс", contests >= 1, contests + "/1"], ["R10", "10 жарыс", contests >= 10, contests + "/10"],
+      ["P", "Pupil · 1200", maxR >= 1200, maxR + "/1200"], ["S", "Specialist · 1400", maxR >= 1400, maxR + "/1400"], ["E", "Expert · 1600", maxR >= 1600, maxR + "/1600"],
+      ["T1", "1-кезең аяқталды", phase1, m.masteredN + " тақырып"], ["W", "60 сөз", words >= 60, words + "/60"]
+    ];
+    const got = B.filter(b => b[2]).length;
+    $("badgeSub").textContent = got + "/" + B.length + " ашылды. Келесісі: " + ((B.find(b => !b[2]) || [])[1] || "барлығы ашық");
+    B.forEach(b => box.append(el("div", { class: "bdg" + (b[2] ? " got" : "") }, el("span", { class: "bi", text: b[0] }), el("span", null, el("b", { text: b[1] }), el("span", { text: b[2] ? "Ашылды" : b[3] })))));
+  }
+  function renderHeat(m) {
+    const box = $("heat"); box.textContent = "";
+    box.append(el("span"));
+    for (let w = 1; w <= 41; w++) box.append(el("span", { text: (w === 1 || w % 5 === 0) ? String(w) : "", style: "text-align:center" }));
+    const t0 = iso(m.t0);
+    for (let d = 0; d < 7; d++) {
+      box.append(el("span", { text: DN[d] }));
+      for (let w = 1; w <= 41; w++) {
+        const day = addDays(weekStart(w), d), key = iso(day), L = state.log[key];
+        const h = hoursOf(L), s = solvedOf(L);
+        const lvl = h === 0 && s === 0 ? 0 : h < 1 ? 1 : h < 2 ? 2 : h < 3 ? 3 : 4;
+        const fut = day > m.t0;
+        box.append(el("button", { class: "c" + (fut ? " future" : "") + (key === t0 ? " today" : ""), type: "button", style: "background:var(--heat-" + lvl + ")", title: fmt(day) + (L ? " · " + h + " сағ · " + s + " есеп" : ""), "aria-label": fmt(day), disabled: fut ? true : null, onclick: fut ? null : () => { go("more"); fillLogForm(key); setTimeout(() => $("m-log").scrollIntoView({ behavior: "smooth", block: "start" }), 50); } }));
+      }
+    }
+  }
+  function renderRatingRows() {
+    const tb = $("ratingRows"); tb.textContent = "";
+    const rows = [...state.ratings].map((r, i) => [r, i]).sort((a, b) => a[0].date < b[0].date ? 1 : -1);
+    if (!rows.length) { tb.append(el("tr", null, el("td", { colspan: 4, class: "empty", text: "Әзірге жарыс жоқ." }))); return; }
+    rows.forEach(([r, idx]) => {
+      const d = r.old !== undefined && r.old !== null && r.old > 0 ? r.rating - r.old : null;
+      const del = el("button", { class: "linkbtn", type: "button", style: "margin:0;color:var(--muted)", text: "Өшіру" });
+      let armed = false;
+      del.addEventListener("click", () => {
+        if (!armed) { armed = true; del.textContent = "Растау"; del.style.color = "var(--bad)"; setTimeout(() => { armed = false; del.textContent = "Өшіру"; del.style.color = "var(--muted)"; }, 3000); return; }
+        state.ratings.splice(idx, 1); commit(["ratings"], state.ratings); renderAll(); toast("Жазба өшірілді");
+      });
+      tb.append(el("tr", null, el("td", { class: "num", text: r.date }), el("td", { class: "num r-" + rankOf(r.rating)[1], text: r.rating + (d !== null ? " (" + (d >= 0 ? "+" : "") + d + ")" : "") }), el("td", { text: r.name || "" }), el("td", null, r.src === "cf" ? el("span", { class: "chip", text: "авто" }) : del)));
+    });
+  }
+
+  // ---------- plan ----------
+  function renderPhases(m) {
+    const box = $("phases"); box.textContent = "";
+    PHASES.forEach(p => {
+      const a = weekStart(p.from), b = addDays(weekStart(p.to), 6);
+      const done = W.filter(w => w[0] >= p.from && w[0] <= p.to && state.weeks[w[0]] === 2).length, tot = p.to - p.from + 1;
+      const now = m.cal >= p.from && m.cal <= p.to;
+      box.append(el("div", { class: "ph" + (now ? " now" : ""), style: "border-top-color:var(--" + p.cls + ")" },
+        el("div", { class: "nm", text: p.id + ". " + p.name }),
+        el("div", { class: "dt", text: fmt(a) + " – " + fmt(b) + " · " + tot + " апта" }),
+        el("div", { class: "tg r-" + p.cls, text: "≥ " + p.target }),
+        el("div", { class: "dt", text: "Есептер " + p.range + " · " + p.perWeek + "/апта" }),
+        el("div", { class: "bar" }, el("i", { style: "width:" + Math.round(100 * done / tot) + "%;background:var(--" + p.cls + ")" }))));
+    });
+  }
+  function statusCtl(n) {
+    const box = el("div", { class: "segctl", role: "group", "aria-label": n + "-тақырып күйі" });
+    [[0, "Басталмады"], [1, "Оқып жатырмын"], [2, "Меңгердім"]].forEach(([v, l]) => box.append(el("button", { type: "button", class: "v" + v, "aria-pressed": String((state.weeks[n] || 0) === v), onclick: e => {
+      e.preventDefault();
+      if (v === 0) { delete state.weeks[n]; commit(["weeks", String(n)], null); } else { state.weeks[n] = v; commit(["weeks", String(n)], v); }
+      renderAll(); if (v === 2) toast(n + "-тақырып меңгерілді");
+    }, text: l })));
+    return box;
+  }
+  function weekBody(w) {
+    const [n, , items, links, ms] = w;
+    const body = el("div", { class: "wb" });
+    body.append(el("ul", null, items.map(i => el("li", { text: i }))));
+    const lk = el("div", { class: "links", style: "margin-top:0" }); links.forEach(([l, u]) => lk.append(el("a", { href: u, target: "_blank", rel: "noopener", text: l + " ↗" }))); body.append(lk);
+    if (ms) body.append(el("div", { class: "milestone", style: "margin-top:0", text: "Межа: " + ms }));
+    body.append(statusCtl(n));
+    const ta = el("textarea", { id: "note-" + n, placeholder: "Қиын тұстар, есте сақтайтын идеялар…" }); ta.value = state.notes[n] || "";
+    ta.addEventListener("change", () => { const v = ta.value.trim(); if (v) state.notes[n] = v; else delete state.notes[n]; commit(["notes", String(n)], v || null); toast("Жазба сақталды"); });
+    body.append(ta);
+    return body;
+  }
+  function renderWeekNow(m) {
+    const box = $("weekNow"); box.textContent = "";
+    const c = Math.max(1, m.cal), topics = m.topics;
+    const a = weekStart(c);
+    box.append(el("div", { class: "card-h" }, el("div", null, el("span", { class: "eyebrow", text: (m.cal < 1 ? "Ертең басталады · " : "Осы апта · ") + c + "-апта · " + fmt(a) + " – " + fmt(addDays(a, 6)) }), el("h2", { style: "margin-top:4px;font-size:1.25rem", text: topics.map(n => W[n - 1][1]).join(" + ") })),
+      el("span", { class: "chip acc", text: m.goal + " есеп/апта" })));
+    topics.forEach(n => {
+      const w = W[n - 1];
+      const wrap = el("div", { class: "wk-now", style: topics.length > 1 ? "padding-top:12px;border-top:1px solid var(--line);margin-top:12px" : "" });
+      const left = el("div", null);
+      if (topics.length > 1) left.append(el("h3", { text: n + ". " + w[1] }));
+      left.append(el("ul", null, w[2].map(i => el("li", { text: i }))));
+      const lk = el("div", { class: "links" }); w[3].forEach(([l, u]) => lk.append(el("a", { href: u, target: "_blank", rel: "noopener", text: l + " ↗" }))); left.append(lk);
+      if (w[4]) left.append(el("div", { class: "milestone", text: "Межа: " + w[4] }));
+      wrap.append(left, el("div", null, statusCtl(n)));
+      box.append(wrap);
+    });
+  }
+  function renderWeekList(m) {
+    const box = $("weekList");
+    if (box.contains(document.activeElement) && document.activeElement.tagName === "TEXTAREA") return; // don't wipe a note being typed
+    const openIds = new Set([...box.querySelectorAll("details[open]")].map(d => d.id));
+    box.textContent = "";
+    PHASES.forEach(p => {
+      box.append(el("div", { class: "phase-h", text: p.id + ". " + p.name + " · ≥ " + p.target }));
+      W.filter(w => w[0] >= p.from && w[0] <= p.to).forEach(w => {
+        const n = w[0], st = state.weeks[n] || 0, pw = plannedWeekOf(n);
+        const isCur = m.topics.includes(n);
+        const chip = st === 2 ? el("span", { class: "chip ok", text: "Меңгерілді" }) : st === 1 ? el("span", { class: "chip warn", text: "Оқылуда" }) : isCur ? el("span", { class: "chip acc", text: "Осы апта" }) : (plan && plan.schedule && pw !== n) ? el("span", { class: "chip warn", text: pw ? pw + "-аптаға ауысты" : "кейінге қалды" }) : el("span", { class: "chip", text: fmt(weekStart(n)) });
+        const d = el("details", { class: "wrow" + (isCur ? " cur" : ""), id: "wk-" + n },
+          el("summary", null, el("span", { class: "wn", text: String(n).padStart(2, "0") }), el("span", { class: "wt" }, el("b", { text: w[1] }), el("span", { text: w[2].slice(0, 2).join(" · ") })), chip));
+        d.addEventListener("toggle", () => { if (d.open && !d.querySelector(".wb")) d.append(weekBody(w)); });
+        if (openIds.has(d.id)) { d.open = true; d.append(weekBody(w)); }
+        box.append(d);
+      });
+    });
+    $("planSub").textContent = m.masteredN + "/41 тақырып меңгерілді. Аптаны ашып, материалдарды көріңіз немесе күйін белгілеңіз.";
+  }
+
+  // ---------- more ----------
+  function renderMoreNav() {
+    const nav = $("moreNav"); if (nav.childElementCount) return;
+    [["m-log", "Күнделік"], ["m-icpc", "ICPC"], ["m-words", "Сөздік"], ["m-rules", "Ережелер"], ["m-res", "Ресурстар"]].forEach(([id, l]) => nav.append(el("button", { type: "button", "aria-pressed": "false", onclick: () => $(id).scrollIntoView({ behavior: "smooth", block: "start" }), text: l })));
+  }
+  function renderIcpc() {
+    const g = $("icpcGrid"); g.textContent = "";
+    let solvedN = 0;
+    ICPC.forEach(([id, name, topic, diff, wk]) => {
+      const st = state.icpc[id] || 0; if (st === 2) solvedN++;
+      g.append(el("div", { class: "icard s" + st },
+        el("span", { class: "il", text: id }),
+        el("span", { style: "min-width:0" }, el("b", { text: name }), el("span", { text: topic + " · ~" + diff + " · " + (wk ? wk + "-апта" : "Expert-тен кейін") })),
+        el("button", { type: "button", title: "Күйін ауыстыру", onclick: () => { const v = (st + 1) % 3; if (v === 0) { delete state.icpc[id]; commit(["icpc", id], null); } else { state.icpc[id] = v; commit(["icpc", id], v); } renderIcpc(); }, text: st === 2 ? "Шештім" : st === 1 ? "Талпындым" : "Әлі емес" })));
+    });
+    $("icpcCount").textContent = solvedN + "/14 шешілді";
+  }
+  function renderWords() {
+    const g = $("wordGrid"); g.textContent = "";
+    WORDS.forEach(([en, kk]) => g.append(el("button", { class: "wchip", type: "button", "aria-pressed": String(!!state.words[en]), onclick: () => toggleWord(en) }, el("span", { class: "en", text: en }), el("span", { class: "kk", text: kk }))));
+    $("wordCount").textContent = Object.keys(state.words).length + "/" + WORDS.length + " жатталды";
+  }
+  function renderRules() {
+    const g = $("rulesGrid"); g.textContent = "";
+    RULES.forEach(([h, p]) => g.append(el("div", { class: "rule" }, el("h3", { text: h }), el("p", { text: p }))));
+    const r = $("resList"); r.textContent = "";
+    RES.forEach(([n, u, d]) => r.append(el("div", { class: "res" }, el("a", { href: u, target: "_blank", rel: "noopener", text: n + " ↗" }), el("p", { text: d }))));
+  }
+  function fillLogForm(key) {
+    const L = state.log[key] || {};
+    $("lDate").value = key;
+    $("lHours").value = typeof L.h === "number" ? L.h : ""; $("lHours").placeholder = L && +L.ha > 0 ? "авто: " + L.ha : "авто";
+    $("lSolved").value = typeof L.s === "number" ? L.s : ""; $("lSolved").placeholder = "авто: " + ((+L.cf || 0) + (+L.acmp || 0));
+    $("lNote").value = L.n || "";
+  }
+
+  // =====================================================================
+  // Contests: how rating works, predictions, post-contest review with the AI coach
+  // =====================================================================
+  // Empirical table from recent rated rounds: kind -> band (old rating) -> solved -> [median rank, Δ p25, Δ median, Δ p75, people]
+  const RT = {"div4":{"contests":["Codeforces Round 1134 (Div. 4)"],"table":{"800":{"0":[15912,-101,-97,-95,30],"1":[14834,-73,-64,-39,111],"2":[11239,-31,-13,3,588],"3":[7645,21,36,53,901],"4":[4839,68,86,104,478],"5":[2577,125,144,161,86],"6":[905,211,237,260,14]},"1000":{"0":[15912,-113,-109,-106,50],"1":[14942,-97,-91,-85,23],"2":[10815,-69,-47,-34,157],"3":[7058,-16,0,13,549],"4":[4290,24,40,56,1094],"5":[2170,71,89,108,569],"6":[826,133,154,172,106],"7":[277,204,216,231,12]},"1200":{"0":[15912,-130,-126,-122,61],"2":[10645,-101,-92,-78,25],"3":[6830,-62,-43,-31,102],"4":[3780,-13,-1,10,434],"5":[1809,31,45,60,797],"6":[681,84,98,113,379],"7":[279,134,150,166,111],"8":[119,175,194,211,35],"9":[21,248,289,297,10]}}},"div3":{"contests":["Codeforces Round 1131 (Div. 3)","Codeforces Round 1125 (Div. 3)","Codeforces Round 1122 (Div. 3)"],"table":{"800":{"0":[16882,-106,-103,-100,350],"1":[14034,-62,-47,-30,985],"2":[11120,-13,5,21,2844],"3":[7259,38,56,74,2198],"4":[3687,103,123,146,349],"5":[1248,184,211,253,56]},"1000":{"0":[19043,-119,-115,-112,311],"1":[11941,-87,-75,-65,288],"2":[10202,-46,-32,-17,1502],"3":[6363,1,18,35,4191],"4":[3409,46,65,86,2003],"5":[1387,109,129,158,400],"6":[188,260,267,295,16]},"1200":{"0":[19043,-136,-132,-127,212],"1":[11891,-116,-108,-98,63],"2":[9519,-85,-73,-61,288],"3":[5495,-35,-20,-4,1908],"4":[2932,8,25,41,2741],"5":[1167,58,78,100,1535],"6":[166,163,188,207,86],"7":[37,227,272,298,10]},"1400":{"0":[19043,-157,-151,-146,123],"1":[14640,-145,-132,-129,18],"2":[9469,-119,-110,-100,34],"3":[5108,-77,-59,-45,418],"4":[2508,-32,-17,0,1154],"5":[838,24,44,65,1861],"6":[153,106,125,149,359],"7":[23,178,214,238,41]}}},"edu":{"contests":["Educational Codeforces Round 196 (Rated for Div. 2)","Educational Codeforces Round 195 (Rated for Div. 2)","Educational Codeforces Round 194 (Rated for Div. 2)"],"table":{"800":{"0":[10251,-103,-100,-97,266],"1":[9541,-48,-30,-12,1404],"2":[6832,10,32,54,1728],"3":[4280,88,108,135,319],"4":[1936,150,203,230,30]},"1000":{"0":[12884,-118,-114,-109,212],"1":[9469,-73,-60,-44,808],"2":[6333,-23,-5,13,2837],"3":[3938,31,50,75,1848],"4":[2331,78,107,134,214],"5":[591,194,212,263,17]},"1200":{"0":[12884,-137,-132,-127,155],"1":[9954,-105,-93,-81,218],"2":[5910,-59,-42,-26,1278],"3":[3579,-9,10,31,2492],"4":[1970,32,55,83,1108],"5":[626,126,147,194,62]},"1400":{"0":[12884,-161,-155,-149,78],"1":[9946,-135,-127,-115,65],"2":[5783,-94,-79,-65,335],"3":[3028,-40,-23,-2,1247],"4":[1553,3,25,49,1665],"5":[565,68,89,116,251]}}},"div2":{"contests":["Codeforces Round 1135 (Div. 2)","Codeforces Round 1133 (Div. 2)","Codeforces Round 1132 (Div. 2)"],"table":{"800":{"0":[7273,-101,-98,-96,60],"1":[6001,-57,-39,-16,1047],"2":[4865,-7,15,43,886],"3":[4821,39,59,88,237],"4":[3369,89,106,151,41]},"1000":{"0":[7273,-114,-111,-106,49],"1":[5764,-75,-59,-41,820],"2":[4112,-30,-9,13,1758],"3":[4133,3,28,57,960],"4":[3108,38,57,83,392],"5":[1251,131,160,185,40]},"1200":{"0":[7273,-134,-129,-124,29],"1":[5333,-100,-84,-67,249],"2":[3566,-54,-35,-17,1112],"3":[2257,-16,9,33,1436],"4":[2576,4,25,50,908],"5":[1249,70,82,113,154]},"1400":{"0":[7273,-159,-151,-146,20],"1":[5268,-126,-114,-101,64],"2":[3329,-86,-69,-55,323],"3":[1727,-33,-11,11,1222],"4":[1671,-18,10,43,894],"5":[974,29,56,79,388],"6":[273,116,133,155,20]}}}};
+  const BONUS = [500, 350, 250, 150, 100, 50];
+  const RATED_LIMIT = { div4: 1400, div3: 1600, edu: 2100, div2: 2100, div1: 1e9 };
+  const KIND_LABEL = { div4: "Div. 4", div3: "Div. 3", edu: "Educational", div2: "Div. 2", div1: "Div. 1" };
+  function contestKind(n) {
+    if (/Div\. 4/.test(n)) return "div4"; if (/Div\. 3/.test(n)) return "div3"; if (/Educational/i.test(n)) return "edu";
+    if (/Div\. 1 \+ Div\. 2|Div\. 1\+2|Global Round/i.test(n)) return "div2"; if (/\(Div\. 1\)/.test(n)) return "div1"; if (/Div\. 2/.test(n)) return "div2";
+    return null;
+  }
+  const ratedCount = () => state.ratings.filter(r => r.src === "cf" || r.contestId).length;
+  function ratingModel() {
+    const shown = curRating() ?? 0, n = ratedCount();
+    const hidden = 1400 - BONUS.slice(0, n).reduce((a, b) => a + b, 0);
+    return { shown, n, internal: n >= 6 ? shown : shown + hidden, bonus: BONUS[n] || 0 };
+  }
+  function prediction(name) {
+    const kind = contestKind(name); if (!kind) return null;
+    const rm = ratingModel(), rated = rm.shown < RATED_LIMIT[kind];
+    const T = RT && RT[kind]; if (!T || !T.table) return { kind, rated, rm, rows: [] };
+    const bands = Object.keys(T.table).map(Number).sort((a, b) => a - b);
+    let band = bands[0]; for (const b of bands) if (rm.internal >= b) band = b;
+    const tab = T.table[String(band)] || {};
+    const rows = Object.keys(tab).map(Number).sort((a, b) => a - b).map(k => { const [rank, d25, d50, d75, n] = tab[k]; return { k, rank, d25, d50, d75, n }; });
+    return { kind, rated, rm, band, rows, contests: T.contests || [] };
+  }
+  const sgn = v => (v > 0 ? "+" : "") + v;
+  function predTable(p) {
+    const t = el("table", { class: "ptab" });
+    t.append(el("thead", null, el("tr", null, el("th", { text: "Шешкен есеп" }), el("th", { text: "Шамамен орын" }), el("th", { text: "Рейтинг өзгерісі" }), el("th", { text: "Нәтиже" }))));
+    const tb = el("tbody");
+    const target = Math.max(1, Math.min(...p.rows.filter(r => r.k > 0).map(r => r.k)) + 1);
+    p.rows.forEach(r => {
+      const b = p.rated ? p.rm.bonus : 0, mid = r.d50 + b;
+      tb.append(el("tr", { class: r.k === target ? "best" : "" },
+        el("td", { class: "num", text: r.k === 0 ? "0 (жіберіп, шешпесе)" : String(r.k) }),
+        el("td", { class: "num", text: "~" + r.rank.toLocaleString("ru-RU") }),
+        el("td", null, el("span", { class: mid >= 0 ? "pos" : "neg", text: sgn(mid) }), el("span", { class: "muted", style: "font-size:.76rem", text: "  (" + sgn(r.d25 + b) + "…" + sgn(r.d75 + b) + (b ? ", бонус +" + b + " қоса" : "") + ")" })),
+        el("td", { class: "num", text: p.rated ? "≈ " + Math.max(0, p.rm.shown + mid) : "unrated" })));
+    });
+    t.append(tb);
+    return el("div", { class: "table-wrap" }, t);
+  }
+  function renderRateGuide() {
+    const box = $("rateGuide"); box.textContent = "";
+    const rm = ratingModel(), left = Math.max(0, 6 - rm.n);
+    box.append(el("div", { class: "card-h" }, el("div", null, el("h2", { text: "Рейтинг ұпайы қалай жиналады" }), el("p", { class: "sub", text: "Codeforces рейтингі тек rated жарыстарда өзгереді. Есептер мен виртуалдар деңгейді көтереді, ал рейтингті жарыс береді." }))));
+    const f = (t, p, hl) => el("div", { class: "fact" + (hl ? " hl" : "") }, el("b", { text: t }), el("p", { text: p }));
+    const d3 = prediction("Div. 3"), step = d3 && d3.rows.length > 2 ? d3.rows.slice(1, 4).map(r => r.k + " есеп → " + sgn(r.d50)) .join(", ") : "";
+    box.append(el("div", { class: "facts" },
+      f(left ? "Келесі жарыста +" + rm.bonus + " бонус" : "Бонус кезеңі аяқталды", left ? "Жаңа аккаунттың алғашқы 6 жарысында көрсетілетін рейтингке +500, +350, +250, +150, +100, +50 қосылады. Сіз " + rm.n + " жарысқа қатыстыңыз, тағы " + left + " бонус қалды. Оны алу үшін жарысқа қатысып, кемінде бір шешім жіберу жеткілікті." : "Енді рейтинг тек нәтижеге қарай өзгереді.", true),
+      f("Санға емес, орынға қарайды", "Codeforces рейтингіңізге қарай «күтілетін орыныңызды» есептейді. Одан жоғары тұрсаңыз — ұпай қосылады, төмен тұрсаңыз — алынады. Сондықтан 2 есепті жылдам әрі қатесіз шешу көп нәрсе шешеді."),
+      f("Уақыт пен қате жіберіліс", "Div. 3, Div. 4, Educational: әр есеп 1 ұпай, теңдікте уақыт шешеді және шешілген есептің әр қате жіберілісі +10 минут айып. Div. 2: есеп ұпайы уақыт өткен сайын азаяды, әр қате −50."),
+      f("Тіркелу ≠ қатысу", "Тіркеліп, бірде-бір шешім жібермесеңіз, жарыс сіз үшін unrated болады, рейтинг өзгермейді. Бір рет жіберсеңіз — rated."),
+      f("Кімге rated", "Div. 4: рейтингі 1400-ден төмен. Div. 3: 1600-ден төмен. Div. 2 және Educational: 2100-ден төмен. Сіз (" + rm.shown + ") барлығына қатыса аласыз."),
+      f("Hack және жүйелік тест", "Div. 3/4/Educational-да жарыстан кейін 12 сағат hack кезеңі болады, сосын толық тестілер. Accepted алған шешім кейін құлауы мүмкін: шекті жағдайларды (n = 1, үлкен сандар, long long) тексеріңіз."),
+      step ? f("Сіздің деңгейде Div. 3", "Соңғы жарыстар бойынша (бонуссыз): " + step + ". Әр қосымша шешілген есеп — ондаған ұпай.") : null,
+      f("Рейтингті не көтереді", "Жарысқа үзбей қатысу; A–B есептерін 30 минут ішінде шешу; жарыстан кейін шешпеген есептерді разбормен upsolve жасау; күнделікті 3 сағат жаттығу.")));
+  }
+  function renderUpcoming() {
+    const box = $("upcoming"); box.textContent = "";
+    const list = relevantContests();
+    const rm = ratingModel();
+    $("predSub").textContent = "Болжам соңғы rated жарыстардағы рейтингі сізге жақын (~" + rm.internal + " ішкі рейтинг) қатысушылардың нақты нәтижелерінен алынған. Бұл бағдар, кепілдік емес.";
+    if (!list.length) { box.append(el("p", { class: "empty", text: "Жақын арада Div. 2–4 жарысы жоқ. Тізім әр сағат сайын жаңарады." })); return; }
+    list.slice(0, 4).forEach((c, i) => {
+      const p = prediction(c.name);
+      const up = el("div", { class: "up" });
+      up.append(el("div", { class: "up-h" }, el("b", { text: c.name }), el("span", { class: "muted", style: "font-size:.82rem", text: fmtSec(c.start) + " · " + countdown(c.start) + " қалды" })));
+      const meta = el("div", { class: "up-meta" });
+      if (p) {
+        meta.append(el("span", { class: "chip " + (p.rated ? "ok" : "bad"), text: p.rated ? "Сіз үшін rated" : "Сіз үшін unrated" }));
+        if (p.rated && p.rm.bonus) meta.append(el("span", { class: "chip acc", text: "+" + p.rm.bonus + " бонус" }));
+        meta.append(el("span", { class: "chip", text: KIND_LABEL[p.kind] + " · " + Math.round(c.dur / 360) / 10 + " сағ" }));
+      }
+      meta.append(el("a", { class: "btn sm", href: "https://codeforces.com/contestRegistration/" + c.id, target: "_blank", rel: "noopener", text: "Тіркелу ↗" }));
+      up.append(meta);
+      if (p && p.rows.length) {
+        if (i === 0) up.append(predTable(p));
+        else { const d = el("details", { style: "margin-top:8px" }, el("summary", { text: "Болжам кестесі" })); d.append(predTable(p)); up.append(d); }
+      } else if (p) up.append(el("p", { class: "empty", text: "Бұл түрдегі жарыс үшін болжам кестесі жоқ." }));
+      box.append(up);
+    });
+  }
+
+  // ---------- Codeforces through the database ----------
+  async function cfFetch(url, mode, timeoutMs) {
+    if (!cloud.mcp || !cloud.ok) throw { code: "offline" };
+    const r = await sql("select public.cf_request(" + sqlStr(url) + ") as id;");
+    const id = r && r[0] && r[0].id; if (!id) throw { code: "cf_request" };
+    const t0 = Date.now();
+    while (Date.now() - t0 < (timeoutMs || 25000)) {
+      await new Promise(res => setTimeout(res, 1600));
+      const q = await sql("select public.cf_response(" + Number(id) + ", " + sqlStr(mode) + ") as r;");
+      const v = q && q[0] && q[0].r;
+      if (v && !v.pending) { if (v.error) throw { code: "cf_error", message: String(v.error).slice(0, 200) }; return v; }
+    }
+    throw { code: "timeout" };
+  }
+  const cfErr = e => e && e.code === "offline" ? "Алдымен Supabase-ке қосылыңыз." : e && e.code === "timeout" ? "Codeforces жауап бермеді, қайталап көріңіз." : "Codeforces-тен алынбады" + (e && e.message ? ": " + e.message : "") + ".";
+  let reviews = {}, subs = null, subsAt = 0, sampleFn = null;
+  const contestCache = {}, stmtCache = {};
+  let activeContest = null, activePid = null;
+  async function loadReviews() {
+    if (!cloud.mcp || !cloud.ok) return;
+    try {
+      const r = await sql("select id, data from public.docs where id in ('reviews', 'virtual');");
+      (r || []).forEach(x => { if (x.id === "reviews") reviews = x.data || {}; if (x.id === "virtual") virtualPick = x.data && x.data.pick || null; });
+      renderMistakes(); renderRedo(); renderVirtual();
+    } catch (e) {}
+    loadSubs().then(() => { renderSpeed(); if (activeContest) renderContestBox(activeContest); }).catch(() => renderSpeed());
+  }
+  // ---------- contest speed ----------
+  let virtualPick = null;
+  function contestSpeed() {
+    const by = {};
+    (subs || []).forEach(s => {
+      const t = s.author && s.author.participantType;
+      if ((t !== "CONTESTANT" && t !== "VIRTUAL" && t !== "OUT_OF_COMPETITION") || !s.problem || s.problem.contestId >= 100000) return;
+      const c = String(s.problem.contestId), i = s.problem.index;
+      const C = by[c] || (by[c] = { type: t, at: s.creationTimeSeconds, probs: {} });
+      C.at = Math.max(C.at, s.creationTimeSeconds); if (t === "CONTESTANT") C.type = t;
+      const p = C.probs[i] || (C.probs[i] = { wa: 0 });
+      const rel = +s.relativeTimeSeconds || 0;
+      if (s.verdict === "OK") { if (p.ac === undefined || rel < p.ac) p.ac = rel; }
+      else if (s.verdict && s.verdict !== "COMPILATION_ERROR" && s.verdict !== "TESTING") p.wa++;
+    });
+    return by;
+  }
+  const mins = sec => Math.max(1, Math.round(sec / 60)) + "'";
+  function renderSpeed() {
+    const box = $("speedCard"); if (!box) return; box.textContent = "";
+    box.append(el("div", { class: "card-h" }, el("div", null, el("h2", { text: "Жарыстағы жылдамдық" }), el("p", { class: "sub", text: "Әр есепті жарыс басталғаннан неше минутта шешкеніңіз және одан бұрынғы қате жіберілістер. Межесі: A ≤ 10 мин, B ≤ 25 мин. Pupil мен Specialist арасындағы айырма көбіне осында." }))));
+    if (!subs) { box.append(el("p", { class: "empty", text: cloud.ok ? "Codeforces-тен жүктелуде…" : "Supabase-ке қосылғаннан кейін көрінеді." })); return; }
+    const by = contestSpeed();
+    const ids = Object.keys(by).sort((a, b) => by[b].at - by[a].at).slice(0, 8);
+    if (!ids.length) { box.append(el("p", { class: "empty", text: "Әзірге жарыс не виртуал жоқ. Сейсенбі мен жұмада бот виртуал жарыс ұсынады." })); return; }
+    const names = {}; state.ratings.forEach(r => { if (r.contestId) names[r.contestId] = r.name; });
+    let sA = 0, nA = 0, sB = 0, nB = 0;
+    ids.forEach(c => { const p = by[c].probs; if (p.A && p.A.ac !== undefined) { sA += p.A.ac; nA++; } if (p.B && p.B.ac !== undefined) { sB += p.B.ac; nB++; } });
+    const chips = el("div", { class: "up-meta", style: "margin:-4px 0 12px" });
+    if (nA) { const m = Math.round(sA / nA / 60); chips.append(el("span", { class: "chip " + (m <= 10 ? "ok" : m <= 20 ? "warn" : "bad"), text: "A орташа " + m + " мин · межесі 10" })); }
+    if (nB) { const m = Math.round(sB / nB / 60); chips.append(el("span", { class: "chip " + (m <= 25 ? "ok" : m <= 45 ? "warn" : "bad"), text: "B орташа " + m + " мин · межесі 25" })); }
+    box.append(chips);
+    const letters = ["A", "B", "C", "D", "E", "F"];
+    const t = el("table", { class: "ptab" });
+    t.append(el("thead", null, el("tr", null, el("th", { text: "Жарыс" }), letters.map(l => el("th", { text: l })))));
+    const tb = el("tbody");
+    ids.forEach(c => {
+      const C = by[c];
+      tb.append(el("tr", null,
+        el("td", null, el("button", { class: "linkbtn", type: "button", style: "margin:0;text-align:left", onclick: () => { go("contests"); setTimeout(() => openContest(c), 50); }, text: (names[c] || "Жарыс " + c) }), el("span", { class: "muted", style: "font-size:.72rem", text: C.type === "VIRTUAL" ? " · виртуал" : "" })),
+        letters.map(l => { const p = C.probs[l]; if (!p) return el("td", { class: "num muted", text: "·" }); const lim = l === "A" ? 600 : l === "B" ? 1500 : 1e9; return el("td", { class: "num" }, p.ac !== undefined ? el("span", { class: p.ac <= lim ? "pos" : "", text: mins(p.ac) }) : el("span", { class: "neg", text: "✗" }), p.wa ? el("span", { class: "muted", style: "font-size:.72rem", text: " (" + p.wa + "✗)" }) : null); })));
+    });
+    t.append(tb); box.append(el("div", { class: "table-wrap" }, t));
+  }
+  function renderVirtual() {
+    const box = $("virtualCard"); if (!box) return; box.textContent = "";
+    box.append(el("div", { class: "card-h" }, el("div", null, el("h2", { text: "Виртуал жарыс" }), el("p", { class: "sub", text: "Rated жарыс жоқ күндері (сейсенбі, жұма 12:00) бот өзіңіз қатыспаған Div. 3/4 жарысын ұсынады. Кешке 2 сағат нақты жарыстағыдай отырыңыз, сосын осы жерде талдаңыз." }))));
+    if (!virtualPick) { box.append(el("p", { class: "empty", text: "Бірінші ұсыныс сейсенбіде келеді." })); return; }
+    const c = virtualPick;
+    const did = (subs || []).some(s => s.problem && s.problem.contestId === c.id);
+    box.append(el("div", { class: "up" },
+      el("div", { class: "up-h" }, el("b", { text: c.name }), el("span", { class: "muted", style: "font-size:.82rem", text: "Ұсынылды: " + fmt(parseISO(c.date)) + (c.dur ? " · " + Math.round(c.dur / 360) / 10 + " сағ" : "") })),
+      el("div", { class: "up-meta" },
+        did ? el("span", { class: "chip ok", text: "Қатыстыңыз" }) : el("span", { class: "chip warn", text: "Әлі өтпеген" }),
+        el("a", { class: "btn sm", href: "https://codeforces.com/contest/" + c.id + "/virtual", target: "_blank", rel: "noopener", text: "Виртуалды бастау ↗" }),
+        did ? el("button", { class: "btn sm ghost", type: "button", onclick: () => openContest(c.id), text: "Талдау" }) : null)));
+  }
+  async function saveReview(pid, obj) {
+    reviews[pid] = obj; renderMistakes(); renderRedo();
+    if (!cloud.mcp || !cloud.ok) { toast("Supabase-ке қосылмаған: тек осы бетте сақталды"); return; }
+    try { await sql("insert into public.docs (id, data) values ('reviews', '{}'::jsonb) on conflict (id) do nothing; update public.docs set data = jsonb_set(coalesce(data, '{}'::jsonb), array[" + sqlStr(pid) + "], " + sqlJson(obj) + ", true), updated_at = now() where id = 'reviews';"); }
+    catch (e) { toast("Талдау сақталмады, қайталап көріңіз"); }
+  }
+  async function loadSubs(force) {
+    if (subs && !force && Date.now() - subsAt < 300000) return subs;
+    const h = (ext && ext.cf && ext.cf.handle) || "";
+    const v = await cfFetch("https://codeforces.com/api/user.status?handle=" + encodeURIComponent(h) + "&from=1&count=1000", "json");
+    subs = (v.data && v.data.result) || []; subsAt = Date.now();
+    return subs;
+  }
+  function parsePid(s) {
+    s = String(s || "").trim();
+    const m = s.match(/(\d+)\/problem\/([A-Za-z]\d?)/) || s.match(/^(\d+)\s*([A-Za-z]\d?)$/);
+    return m ? { c: m[1], i: m[2].toUpperCase(), id: m[1] + m[2].toUpperCase() } : null;
+  }
+  function probStatus(pid) {
+    const out = { inContest: false, later: false, tried: false, verdict: "", test: 0 };
+    (subs || []).forEach(s => {
+      if (!s.problem || String(s.problem.contestId) + s.problem.index !== pid) return;
+      const t = s.author && s.author.participantType;
+      if (s.verdict === "OK") { if (t === "CONTESTANT" || t === "OUT_OF_COMPETITION" || t === "VIRTUAL") out.inContest = true; else out.later = true; }
+      else if (s.verdict && s.verdict !== "COMPILATION_ERROR" && s.verdict !== "TESTING") { out.tried = true; if ((s.passedTestCount || 0) + 1 >= out.test) { out.test = (s.passedTestCount || 0) + 1; out.verdict = s.verdict; } }
+    });
+    if (solvedSet().has(pid)) out.later = out.later || !out.inContest;
+    return out;
+  }
+  const VERDICT = { WRONG_ANSWER: "Қате жауап", TIME_LIMIT_EXCEEDED: "Уақыт асып кетті", MEMORY_LIMIT_EXCEEDED: "Жады асып кетті", RUNTIME_ERROR: "Орындалу қатесі", IDLENESS_LIMIT_EXCEEDED: "Күту лимиті", CHALLENGED: "Hack жасалды" };
+  const verdictText = st => st.verdict ? (VERDICT[st.verdict] || st.verdict) + " · " + st.test + "-тест" : "";
+  async function fillContestSelect() {
+    const sel = $("contestSel");
+    try {
+      await loadSubs();
+      const by = {};
+      subs.forEach(s => {
+        const c = s.problem && s.problem.contestId; if (!c || c >= 100000) return;
+        const t = s.author && s.author.participantType, rank = { CONTESTANT: 3, VIRTUAL: 2, OUT_OF_COMPETITION: 2, PRACTICE: 1 }[t] || 0;
+        if (!by[c] || rank > by[c].rank) by[c] = { rank, t, at: s.creationTimeSeconds };
+      });
+      const names = {}; state.ratings.forEach(r => { if (r.contestId) names[r.contestId] = r.name; });
+      const ids = Object.keys(by).sort((a, b) => by[b].rank - by[a].rank || by[b].at - by[a].at);
+      sel.textContent = "";
+      sel.append(el("option", { value: "", text: ids.length ? "Жарысты таңдаңыз…" : "Әзірге жарыс жоқ" }));
+      ids.forEach(c => sel.append(el("option", { value: c, text: (names[c] || "Жарыс " + c) + " · " + ({ 3: "жарыс", 2: "виртуал", 1: "практика" }[by[c].rank] || "") })));
+    } catch (e) { sel.textContent = ""; sel.append(el("option", { value: "", text: cfErr(e) })); }
+  }
+  async function openContest(cid, focusPid) {
+    activeContest = String(cid);
+    const box = $("contestBox"); box.textContent = "";
+    box.append(el("p", { class: "empty", text: "Жарыс есептері жүктелуде…" }));
+    try {
+      const [info] = await Promise.all([contestCache[cid] ? Promise.resolve(contestCache[cid]) : cfFetch("https://codeforces.com/contest/" + cid, "contest"), loadSubs()]);
+      contestCache[cid] = info;
+      if (activeContest !== String(cid)) return;
+      renderContestBox(cid);
+      if (focusPid) openReview(focusPid);
+    } catch (e) { box.textContent = ""; box.append(el("p", { class: "empty", text: cfErr(e) })); }
+  }
+  function renderContestBox(cid) {
+    const info = contestCache[cid]; const box = $("contestBox"); box.textContent = "";
+    if (!info) return;
+    const title = String(info.title || "").replace(/^[^-]*-\s*/, "").replace(/\s*-\s*Codeforces$/, "") || "Жарыс " + cid;
+    box.append(el("div", { class: "rev-h" }, el("h3", { text: title }), el("div", { style: "display:flex;gap:8px;flex-wrap:wrap" },
+      info.editorial ? el("a", { class: "btn sm ghost", href: "https://codeforces.com" + info.editorial, target: "_blank", rel: "noopener", text: "Ресми разбор ↗" }) : null,
+      el("a", { class: "btn sm ghost", href: "https://codeforces.com/contest/" + cid, target: "_blank", rel: "noopener", text: "Жарыс беті ↗" }))));
+    const list = el("div", { class: "cprob" });
+    (info.problems || []).forEach(p => {
+      const pid = cid + p.index, st = probStatus(pid), rv = reviews[pid];
+      const sp = (contestSpeed()[String(cid)] || { probs: {} }).probs[p.index];
+      const spTxt = sp && sp.ac !== undefined ? " · " + mins(sp.ac) + (sp.wa ? " (" + sp.wa + "✗)" : "") : "";
+      const chip = st.inContest ? el("span", { class: "chip ok", text: "Жарыста шешілді" + spTxt }) : st.later ? el("span", { class: "chip ok", text: "Кейін шешілді" }) : st.tried ? el("span", { class: "chip bad", text: verdictText(st) }) : el("span", { class: "chip", text: "Ашылмаған" });
+      list.append(el("div", { class: "cp-row" + (activePid === pid ? " sel" : ""), id: "cp-" + pid },
+        el("span", { class: "ix", text: p.index }),
+        el("span", { class: "nm", title: p.name, text: p.name + (rv && rv.attempts && rv.attempts.length ? " · " + rv.attempts.length + " талдау" : "") }),
+        chip,
+        el("button", { class: "btn sm" + (st.inContest || st.later ? " ghost" : ""), type: "button", onclick: () => openReview(pid, p.name), text: st.inContest || st.later ? "Разбор" : "Талдау" })));
+    });
+    box.append(list);
+  }
+  async function getStatement(pid) {
+    if (stmtCache[pid]) return stmtCache[pid];
+    if (reviews[pid] && reviews[pid].statement) return (stmtCache[pid] = { statement: reviews[pid].statement, editorial: reviews[pid].officialEditorial || null });
+    const p = parsePid(pid);
+    const v = await cfFetch("https://codeforces.com/contest/" + p.c + "/problem/" + p.i, "statement");
+    return (stmtCache[pid] = { statement: v.statement, editorial: v.editorial || null });
+  }
+  function rich(text) {
+    const box = el("div", { class: "rich" });
+    String(text || "").split("```").forEach((seg, i) => {
+      if (i % 2) box.append(el("pre", { text: seg.replace(/^[a-zA-Z+]*\n/, "") }));
+      else if (seg.trim()) box.append(el("div", { class: "t", text: seg.replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#{1,4}\s*/gm, "").trim() }));
+    });
+    return box;
+  }
+  const SAMPLE_ERR = { not_granted: "Claude-қа рұқсат берілмеді. Бетті жаңартып, сұрағанда Allow басыңыз.", sampling_disabled: "Бұл аккаунтта Claude қолжетімсіз.", rate_limited: "Claude лимиті: біраз күтіп, қайталаңыз.", prompt_too_large: "Мәтін тым ұзын: кодты қысқартыңыз.", session_expired: "claude.ai-ға қайта кіріңіз.", refused: "Claude бұл сұрауға жауап бермеді.", empty_completion: "Жауап бос келді, қайталаңыз." };
+  async function askCoach(prompt, out, btn) {
+    if (!sampleFn) { out.textContent = "Бұл терезеде Claude тренер қолжетімсіз. Бетті claude.ai ішінде ашыңыз."; return null; }
+    btn.disabled = true; const label = btn.textContent; btn.textContent = "Тренер ойланып жатыр…";
+    out.textContent = ""; out.append(el("p", { class: "empty", text: "Тренер есепті талдап жатыр. Әдетте 20–60 секунд кетеді…" }));
+    try {
+      const res = await sampleFn(prompt, { modelTier: "default", cache: false, onText: ({ text }) => { out.textContent = ""; out.append(rich(text)); } });
+      out.textContent = ""; out.append(rich(res.text));
+      return res.text;
+    } catch (e) {
+      out.textContent = ""; if (e && e.text) out.append(rich(e.text));
+      out.append(el("p", { class: "msg err", text: SAMPLE_ERR[e && e.code] || "Тренер жауап бере алмады (" + ((e && e.code) || "қате") + "). Қайталап көріңіз." }));
+      return null;
+    } finally { btn.disabled = false; btn.textContent = label; }
+  }
+  const studentLine = () => { const rm = ratingModel(); return "Оқушы туралы: Codeforces рейтингі " + rm.shown + " (Newbie), мақсаты — 29.08.2027 дейін Expert (1600). C++ тілінде жазады. Түсіндіруді ҚАЗАҚ тілінде жаз (алгоритм терминдерін орысша/ағылшынша жақшада беруге болады). Markdown тақырыптарын (#) қолданба, бөлімдерді нөмірле. Кодты ``` ішінде бер."; };
+  function editorialPrompt(pid, name, statement) {
+    return [
+      "Сен — тәжірибелі competitive programming жаттықтырушысысың. " + studentLine(),
+      "Codeforces " + pid + " — «" + name + "» есебінің шарты (орысша, $$$...$$$ — формула):", "<<<", statement, ">>>",
+      "Тапсырма: осы есептің егжей-тегжейлі разборын жаз, оқушы оны өзі түсініп, кейін өз бетімен қайта шығара алатындай болсын:",
+      "1) Шарттың мәні 2–3 сөйлеммен (ненің табылатыны, шектеулер не айтады).",
+      "2) Шектеулерге қарап қандай күрделілік керек (мысалы n ≤ 2·10^5 болса O(n log n)).",
+      "3) Бірінші ойға келетін аңғал шешім және ол неге өтпейді немесе қай жерде қателестіреді.",
+      "4) Негізгі бақылау (key observation): нені байқау керек және НЕГЕ ол дұрыс — қарапайым дәлелмен, мысалдағы тестпен көрсет.",
+      "5) Алгоритм қадамдап.",
+      "6) Жиі кездесетін қателер: шекті жағдайлар, long long, multi-test кезінде тазалау, индекстер.",
+      "7) Таза C++17 шешімі, қысқа түсініктемелерімен.",
+      "8) Өзіңді тексер: оқушыға 2 сұрақ және ұқсас 1 есептің түрі (тақырыбы, шамамен рейтингі).",
+      "Шешіміңнің дұрыстығын мысалдағы тесттермен ішіңнен тексеріп шық. Әр қадамды «неге?» деген сұраққа жауап беретіндей түсіндір: тек не істеу керегін емес, неге солай екенін жаз."
+    ].join("\n");
+  }
+  function reviewPrompt(pid, name, statement, a, prevEditorial) {
+    return [
+      "Сен — қатал, бірақ қамқор competitive programming жаттықтырушысысың. " + studentLine(),
+      "Codeforces " + pid + " — «" + name + "» есебінің шарты:", "<<<", statement, ">>>",
+      prevEditorial ? "Осы есептің бұрын жазылған разборы (анықтама үшін):\n<<<\n" + prevEditorial.slice(0, 12000) + "\n>>>" : "",
+      a.verdict ? "Codeforces нәтижесі: " + a.verdict + "." : "",
+      "Оқушының идеясы:\n<<<\n" + (a.idea || "(жазылмаған)") + "\n>>>",
+      "Оқушының қай жерде тұрып қалғаны:\n<<<\n" + (a.stuck || "(жазылмаған)") + "\n>>>",
+      "Оқушының коды (толық болмауы мүмкін — шығара алған жеріне дейін):\n```cpp\n" + (a.code || "// код жоқ") + "\n```",
+      "Тапсырма — қателермен жұмыс. Мына бөлімдермен жауап бер:",
+      "1) Идеяңа баға: дұрыс па, толық па, қай бөлігі дұрыс. Нақты бол.",
+      "2) Коддағы қателер: әрқайсысын фрагментімен көрсет, НЕГЕ қате екенін (қандай тестте құлайтынын — кіші мысал тестпен) және қалай түзетуді айт.",
+      "3) Түсінбей қалған тұсың: шешу үшін қандай бақылау немесе әдіс жетпеді. Оқушының ойлау қатесін атап көрсет.",
+      "4) Бағыт: алдымен 1–2 кеңес (hint) — өзі ойлап көруі үшін.",
+      "5) Толық шешім: оқушының кодын негізге алып түзетілген C++17 коды (оның стилін сақта).",
+      "6) Келесіде есте сақта: 1–2 сөйлем, қандай белгіні көргенде осы әдіс керек.",
+      "Ең соңында дәл осы пішінде екі жол жаз:",
+      "ҚАТЕ_ТҮРІ: <идея | іске асыру | шекті жағдай | күрделілік | шартты түсінбеу | overflow | басқа>",
+      "ЕСТЕ_САҚТА: <бір сөйлем>",
+      "Жауап бермес бұрын: түзетілген кодты шарттағы мысал тесттермен ішіңнен тексеріп шық; әр қатені нақты кіші тестпен дәлелде; жалпы сөз емес, осы кодқа қатысты нақты түсіндірме бер."
+    ].filter(Boolean).join("\n");
+  }
+  async function openReview(pid, name) {
+    activePid = pid;
+    document.querySelectorAll(".cp-row").forEach(r => r.classList.toggle("sel", r.id === "cp-" + pid));
+    const p = parsePid(pid);
+    const info = contestCache[p.c];
+    const pname = name || (info && (info.problems || []).find(x => x.index === p.i) || {}).name || (reviews[pid] && reviews[pid].name) || pid;
+    const box = $("reviewBox"); box.textContent = "";
+    const rev = el("div", { class: "rev" }); box.append(rev);
+    const st = probStatus(pid);
+    rev.append(el("div", { class: "rev-h" }, el("h3", { text: pid + " · " + pname }), el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center" },
+      st.inContest || st.later ? el("span", { class: "chip ok", text: "Шешілді" }) : st.tried ? el("span", { class: "chip bad", text: verdictText(st) }) : null,
+      el("a", { class: "btn sm ghost", href: probUrl(pid), target: "_blank", rel: "noopener", text: "Есеп ↗" }))));
+    const stmtWrap = el("details", null, el("summary", { text: "Есептің шарты" }));
+    const stmtBody = el("div", { class: "stmt rich" }, el("p", { class: "empty", text: "Жүктелуде…" }));
+    stmtWrap.append(stmtBody); rev.append(stmtWrap);
+    let S = null;
+    try { S = await getStatement(pid); stmtBody.textContent = ""; stmtBody.append(el("div", { class: "t", text: S.statement })); }
+    catch (e) { stmtBody.textContent = cfErr(e); }
+    if (activePid !== pid) return;
+    const R = reviews[pid] || { name: pname, contest: p.c, attempts: [] };
+    // AI editorial
+    const ed = el("div", { class: "ai-box" });
+    const edOut = el("div");
+    const edBtn = el("button", { class: "btn sm", type: "button", text: R.editorial ? "Разборды қайта жазу" : "Толық разбор жазу" });
+    ed.append(el("div", { class: "ai-h" }, el("h3", { text: "Разбор" }), el("div", { style: "display:flex;gap:8px;flex-wrap:wrap" },
+      S && S.editorial ? el("a", { class: "btn sm ghost", href: "https://codeforces.com" + S.editorial, target: "_blank", rel: "noopener", text: "Ресми разбор ↗" }) : null, edBtn)));
+    if (R.editorial) edOut.append(rich(R.editorial)); else edOut.append(el("p", { class: "empty", text: "Тренер есептің шартын оқып, неге солай шешілетінін қадам-қадаммен түсіндіреді: аңғал шешім неге өтпейді, негізгі бақылау, алгоритм, жиі қателер, код." }));
+    ed.append(edOut); rev.append(ed);
+    edBtn.addEventListener("click", async () => {
+      if (!S) { toast("Алдымен есептің шарты жүктелуі керек"); return; }
+      const text = await askCoach(editorialPrompt(pid, pname, S.statement), edOut, edBtn);
+      if (text) { const cur = reviews[pid] || R; await saveReview(pid, { ...cur, name: pname, contest: p.c, statement: S.statement, officialEditorial: S.editorial, editorial: text.slice(0, 14000), editorialAt: iso(today()), attempts: cur.attempts || [] }); toast("Разбор сақталды"); }
+    });
+    // code review
+    const cr = el("div", { class: "ai-box" });
+    cr.append(el("div", { class: "ai-h" }, el("h3", { text: "Менің шешімім → тренерге" })));
+    const idea = el("textarea", { id: "rvIdea-" + pid, placeholder: "Идеям: не істегім келді, қандай алгоритм ойладым…" });
+    const stuck = el("textarea", { id: "rvStuck-" + pid, placeholder: "Қай жерде тұрып қалдым / нені түсінбедім (міндетті емес)" });
+    const code = el("textarea", { id: "rvCode-" + pid, class: "code-in", placeholder: "Кодымды осында қойыңыз (толық болмаса да болады)", spellcheck: "false" });
+    const sendBtn = el("button", { class: "btn", type: "button", text: "Тренерге жіберу" });
+    const crOut = el("div");
+    cr.append(el("div", { class: "form-grid" }, idea, stuck, code, el("div", { style: "display:flex;gap:10px;align-items:center;flex-wrap:wrap" }, sendBtn, el("span", { class: "muted", style: "font-size:.78rem", text: verdictText(st) ? "Codeforces нәтижесі де жіберіледі: " + verdictText(st) : "Тренер идеяңызды, кодыңызды тексеріп, қатені көрсетеді" }))), crOut);
+    rev.append(cr);
+    sendBtn.addEventListener("click", async () => {
+      if (!S) { toast("Алдымен есептің шарты жүктелуі керек"); return; }
+      if (!code.value.trim() && !idea.value.trim()) { toast("Идеяңызды немесе кодыңызды жазыңыз"); return; }
+      const nowD = new Date(), a = { at: iso(nowD) + " " + pad(nowD.getHours()) + ":" + pad(nowD.getMinutes()), idea: idea.value.trim().slice(0, 3000), stuck: stuck.value.trim().slice(0, 2000), code: code.value.slice(0, 8000), verdict: verdictText(st) };
+      const text = await askCoach(reviewPrompt(pid, pname, S.statement, a, (reviews[pid] || R).editorial), crOut, sendBtn);
+      if (!text) return;
+      a.feedback = text.slice(0, 14000);
+      a.type = ((text.match(/ҚАТЕ_ТҮРІ:\s*(.+)/) || [])[1] || "").trim().slice(0, 40);
+      a.remember = ((text.match(/ЕСТЕ_САҚТА:\s*(.+)/) || [])[1] || "").trim().slice(0, 240);
+      const cur = reviews[pid] || R;
+      await saveReview(pid, { ...cur, name: pname, contest: p.c, statement: S.statement, officialEditorial: S.editorial, attempts: [...(cur.attempts || []), a].slice(-8), status: "redo", redoAt: iso(addDays(today(), 2)) });
+      toast("Талдау сақталды. 2 күннен кейін қайта шығаруды еске саламын");
+      renderPast();
+    });
+    // past attempts
+    const past = el("div"); rev.append(past);
+    const renderPast = () => {
+      past.textContent = ""; const at = ((reviews[pid] || R).attempts || []).slice().reverse();
+      if (!at.length) return;
+      past.append(el("h3", { style: "margin-bottom:6px", text: "Бұрынғы талдаулар" }));
+      at.forEach(x => { const d = el("details", { class: "ai-box", style: "margin-bottom:6px" }, el("summary", { text: x.at + (x.type ? " · " + x.type : "") + (x.remember ? " · " + x.remember : "") })); d.append(rich(x.feedback || "")); if (x.code) d.append(el("details", null, el("summary", { text: "Сол кездегі кодым" }), el("pre", { class: "rich", text: x.code }))); past.append(d); });
+    };
+    renderPast();
+    rev.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function renderMistakes() {
+    const box = $("mistakes"); if (!box) return; box.textContent = "";
+    const items = Object.entries(reviews).filter(([, r]) => r && (r.attempts && r.attempts.length || r.editorial));
+    box.append(el("div", { class: "card-h" }, el("div", null, el("h2", { text: "Қателер журналы" }), el("p", { class: "sub", text: "Талданған есептер. «Қайта шығару» күні келгенде есепті разборға қарамай қайта шешіп көріңіз: Accepted алсаңыз, өзі жабылады." })), el("span", { class: "chip", text: items.length + " есеп" })));
+    if (!items.length) { box.append(el("p", { class: "empty", text: "Әзірге бос. Жарыстан кейін шешпеген есепті таңдап, «Талдау» батырмасын басыңыз." })); return; }
+    const solved = solvedSet();
+    const list = el("div", { class: "mk-list" });
+    items.sort((a, b) => (solved.has(a[0]) ? 1 : 0) - (solved.has(b[0]) ? 1 : 0) || String(a[1].redoAt || "").localeCompare(String(b[1].redoAt || "")))
+      .forEach(([pid, r]) => {
+        const last = (r.attempts || []).at(-1) || {}, done = solved.has(pid);
+        const due = !done && r.redoAt && r.redoAt <= iso(today());
+        list.append(el("button", { class: "mk" + (done ? " done" : ""), type: "button", onclick: () => { const p = parsePid(pid); $("contestSel").value = ""; openContest(p.c, pid); } },
+          el("span", { class: "pid", text: pid }),
+          el("span", { style: "min-width:0" }, el("b", { text: r.name || pid }), el("span", { class: "s", text: last.remember || (last.type ? "Қате түрі: " + last.type : "Разбор жазылған") })),
+          done ? el("span", { class: "chip ok", text: "Шешілді" }) : due ? el("span", { class: "chip warn", text: "Бүгін қайта шығар" }) : r.redoAt ? el("span", { class: "chip", text: fmt(parseISO(r.redoAt)) }) : el("span", { class: "chip", text: "Разбор" })));
+      });
+    box.append(list);
+  }
+  function renderRedo() {
+    const box = $("redoCard"); if (!box) return;
+    const solved = solvedSet(), t = iso(today());
+    const due = Object.entries(reviews).filter(([pid, r]) => r && r.redoAt && r.redoAt <= t && !solved.has(pid));
+    box.hidden = !due.length; box.textContent = "";
+    if (!due.length) return;
+    box.append(el("div", { class: "card-h" }, el("div", null, el("h2", { text: "Қателермен жұмыс" }), el("p", { class: "sub", text: "Разборға қарамай қайта шешіп көріңіз" })), el("span", { class: "chip warn", text: String(due.length) })));
+    const ul = el("ul", { class: "plist" });
+    due.slice(0, 4).forEach(([pid, r]) => ul.append(el("li", null, el("a", { class: "prow", href: probUrl(pid), target: "_blank", rel: "noopener" }, el("span", { class: "ic", text: "↻" }), el("span", { class: "pid", text: pid }), el("span", { class: "pn" }, el("b", { text: r.name || pid }), el("span", null, el("i", { class: "pid-m", text: pid + " · " }), ((r.attempts || []).at(-1) || {}).remember || "Қайта шығару")), el("span", { class: "pr", text: "" }), el("span", { class: "go", text: "↗" })))));
+    box.append(ul);
+  }
+  let contestsInit = false;
+  function initContestsTab() {
+    if (contestsInit || !cloud.ok) return; contestsInit = true;
+    fillContestSelect(); loadReviews();
+  }
+  $("contestSel").addEventListener("change", () => { const v = $("contestSel").value; $("reviewBox").textContent = ""; activePid = null; if (v) openContest(v); else $("contestBox").textContent = ""; });
+  $("anyOpen").addEventListener("click", () => {
+    const s = $("anyInput").value.trim(); if (!s) return;
+    const p = parsePid(s), c = (s.match(/contest\/(\d+)/) || s.match(/^(\d+)$/) || [])[1];
+    if (p) openContest(p.c, p.id); else if (c) openContest(c); else toast("Мысалы: 2290 немесе 2290B немесе есептің сілтемесі");
+  });
+  $("anyInput").addEventListener("keydown", e => { if (e.key === "Enter") $("anyOpen").click(); });
+
+  // ---------- render all ----------
+  function renderAll() {
+    const m = metrics();
+    renderTop(m); renderHero(m); renderMission(m); renderNorm(m); renderRoutine(m); renderCoachCard(); renderContestCard(); renderWordsCard();
+    renderProblems();
+    renderKpis(m); renderRatingChart(m); renderWeekChart(m); renderTopics(m); renderBadges(m); renderHeat(m); renderRatingRows();
+    renderPhases(m); renderWeekNow(m); renderWeekList(m);
+    renderIcpc(); renderWords();
+    renderRateGuide(); renderUpcoming(); renderMistakes(); renderRedo(); renderSpeed(); renderVirtual();
+  }
+  // names the storage layer calls
+  function renderPlatforms() { renderAll(); }
+  function renderCoach() { renderCoachCard(); }
+
+  // ---------- forms ----------
+  $("logForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const d = $("lDate").value; if (!d) return;
+    if (parseISO(d) > today()) { $("logMsg").className = "msg err"; $("logMsg").textContent = "Болашақ күнді жазуға болмайды."; return; }
+    const cur = state.log[d] ? { ...state.log[d] } : {};
+    const h = $("lHours").value, s = $("lSolved").value, n = $("lNote").value.trim();
+    if (h !== "") cur.h = +h; else delete cur.h;
+    if (s !== "") cur.s = +s; else delete cur.s;
+    if (n) cur.n = n; else delete cur.n;
+    if (Object.keys(cur).length) state.log[d] = cur; else delete state.log[d];
+    commit(["log", d], Object.keys(cur).length ? cur : null); renderAll();
+    $("logMsg").className = "msg"; $("logMsg").textContent = d + " сақталды.";
+  });
+  $("lDate").addEventListener("change", () => { if ($("lDate").value) fillLogForm($("lDate").value); });
+  $("ratingForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const d = $("rDate").value, v = $("rVal").value;
+    if (!d || v === "") { $("ratingMsg").className = "msg err"; $("ratingMsg").textContent = "Күнін және рейтингті енгізіңіз."; return; }
+    state.ratings.push({ date: d, rating: Math.round(+v), name: $("rName").value.trim() });
+    commit(["ratings"], state.ratings); renderAll();
+    $("rVal").value = ""; $("rName").value = "";
+    $("ratingMsg").className = "msg"; $("ratingMsg").textContent = "Нәтиже қосылды.";
+  });
+
+  // ---------- connection state ----------
+  const CONN_MSG = {
+    no_mcp: ["Бұл терезеде Supabase қолжетімсіз", "Дашборд деректерді Supabase коннекторы арқылы алады, ал бұл терезе оны бермеді. Бетті claude.ai ішінде ашыңыз (сол жақтағы Artifacts тізімінен) немесе осы терезені жаңартыңыз. Әзірге соңғы сақталған деректер көрсетіліп тұр."],
+    needs_reauth: ["Supabase қосылымының мерзімі өтті", "claude.ai → Settings → Connectors бөлімінде Supabase-ті қайта қосыңыз (Reconnect), сосын «Қосылу» батырмасын басыңыз."],
+    server_not_connected: ["Supabase коннекторы қосылмаған", "claude.ai → Settings → Connectors бөлімінде Supabase-ті қосыңыз, сосын «Қосылу» батырмасын басыңыз."],
+    selection_required: ["Supabase коннекторын таңдаңыз", "Бірнеше Supabase коннекторы бар. «Қосылу» батырмасын басып, шыққан терезеде керектісін таңдаңыз."],
+    not_in_manifest: ["Бұл бетке Supabase-ке рұқсат берілмеген", "«Рұқсаттар» батырмасын басып, Supabase-ті қосыңыз. Сосын «Қосылу» батырмасын басыңыз."],
+    blocked_by_policy: ["Supabase-ті ұйым саясаты бөгеп тұр", "Бұл аккаунтта Supabase коннекторын бетте қолдануға тыйым салынған."],
+    parse: ["Supabase жауабын оқи алмадым", "«Қосылу» батырмасын басып қайталап көріңіз. Қайталанса, маған жазыңыз."]
+  };
+  const CONSENT = { consent_required: 1, approval_required: 1, not_granted: 1 };
+  let reviewsLoaded = false;
+  function cloudProblem(code, detail) {
+    const box = $("conn"); if (!box) return;
+    if (!code) {
+      box.hidden = true; box.textContent = ""; setSaveState("cloud", "Supabase-пен синхрондалды");
+      if (!reviewsLoaded) { reviewsLoaded = true; loadReviews(); }
+      if (!$("v-contests").hidden) initContestsTab();
+      return;
+    }
+    const [title, text] = CONSENT[code] ? ["Supabase-ке рұқсат беру керек", "«Қосылу» батырмасын басыңыз да, шыққан терезеде Supabase-ке рұқсат беріңіз (Allow / Разрешить). Бұл бір рет қана сұралады."] : CONN_MSG[code] || ["Supabase-ке қосылмады", "Байланыс уақытша үзілген болуы мүмкін. «Қосылу» батырмасын басып қайталаңыз."];
+    setSaveState(code === "no_mcp" ? "local" : "err", title);
+    box.textContent = "";
+    const actions = el("div", { class: "ca" });
+    if (code !== "no_mcp" && code !== "blocked_by_policy") actions.append(el("button", { class: "btn sm", type: "button", onclick: connectByClick, text: "Қосылу" }));
+    if (code !== "no_mcp") actions.append(el("button", { class: "btn sm ghost", type: "button", onclick: openPermissions, text: "Рұқсаттар" }));
+    if (code === "no_mcp") actions.append(el("button", { class: "btn sm", type: "button", onclick: () => location.reload(), text: "Бетті жаңарту" }));
+    box.append(el("span", { class: "ci", text: "!" }), el("div", null, el("b", { text: title }), el("p", { text: text + (code && !CONN_MSG[code] && !CONSENT[code] ? " (код: " + code + ")" : "") }), detail ? el("p", { class: "mono", style: "font-size:.72rem;margin-top:6px;word-break:break-all", text: "Жауап пішіні: " + detail }) : null, actions));
+    box.hidden = false;
+  }
+  async function connectByClick() {
+    if (!cloud.mcp) { location.reload(); return; }
+    setSaveState("", "Supabase-ке қосылуда…");
+    try { const perms = await window.claude.use("permissions"); if (perms) await perms.request(["mcp:Supabase"]).catch(() => null); } catch (e) {}
+    cloud.retried = false;
+    if (await connectCloud(true)) toast("Supabase-ке қосылды");
+  }
+  async function openPermissions() {
+    try { const perms = await window.claude.use("permissions"); if (!perms) throw 0; await perms.manage(); connectByClick(); }
+    catch (e) { toast("Беттің жоғарғы жағындағы мәзірден Permissions / Рұқсаттар бөлімін ашыңыз"); }
+  }
+
+  // ---------- sync now (runs the cloud sync through the database; the secret never leaves it) ----------
+  let lastSyncReq = 0;
+  $("syncBtn").addEventListener("click", async () => {
+    const btn = $("syncBtn");
+    if (!cloud.mcp) { cloudProblem("no_mcp"); toast("Бұл терезеде Supabase қолжетімсіз"); return; }
+    if (!cloud.ok) { connectByClick(); return; }
+    if (Date.now() - lastSyncReq < 90000) { toast("Тексеру жүріп жатыр, біраз күтіңіз"); return; }
+    lastSyncReq = Date.now();
+    btn.disabled = true; btn.classList.add("spin"); btn.querySelector("span").textContent = "Тексерілуде…";
+    try {
+      await sql("select net.http_post(url := 'https://cjsswohhmxsbfdpaevkp.supabase.co/functions/v1/coach/cron?kind=sync&force=1', headers := jsonb_build_object('content-type','application/json','x-cron-secret',(select value from public.config where key='cron_secret')), body := '{}'::jsonb, timeout_milliseconds := 60000);");
+      setTimeout(async () => {
+        try { await loadCloud(); toast("Жаңартылды"); } catch (e) { toast("Жүктеу сәтсіз болды, кейінірек қайталаңыз"); }
+        btn.disabled = false; btn.classList.remove("spin"); btn.querySelector("span").textContent = "Тексеру";
+      }, 22000);
+    } catch (e) {
+      btn.disabled = false; btn.classList.remove("spin"); btn.querySelector("span").textContent = "Тексеру";
+      toast("Тексеру басталмады: Supabase жауап бермеді");
+    }
+  });
+
+  // ---------- tabs ----------
+  const VIEWS = ["today", "problems", "contests", "progress", "plan", "more"];
+  (async () => { try { if (window.claude && typeof window.claude.use === "function") sampleFn = await window.claude.use("sample"); } catch (e) { sampleFn = null; } })();
+  const LEGACY = { overview: "today", weeks: "plan", rating: "progress", log: "more", icpc: "more", words: "more", rules: "more" };
+  function show(v) {
+    v = LEGACY[v] || v;
+    if (!VIEWS.includes(v)) v = "today";
+    VIEWS.forEach(x => { $("v-" + x).hidden = x !== v; });
+    document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === v)));
+    if (v === "contests") initContestsTab();
+  }
+  function go(v) { if (location.hash !== "#" + v) location.hash = v; else show(v); window.scrollTo({ top: 0 }); }
+  document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => go(b.dataset.view)));
+  window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+  setInterval(() => { if (document.visibilityState === "visible") { renderContestCard(); } }, 60000);
+  let resizeT = null, lastW = window.innerWidth;
+  window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (Math.abs(window.innerWidth - lastW) > 40) { lastW = window.innerWidth; renderHero(metrics()); } }, 200); });
+
+  // ---------- boot ----------
+  $("rDate").value = iso(today());
+  fillLogForm(iso(today()));
+  renderRules(); renderMoreNav();
+  if (window.__EXPERT_MOCK) {
+    const mk = window.__EXPERT_MOCK; state = normalize(mk.state); coach = mk.coach || null; plan = mk.plan && (mk.plan.schedule || mk.plan.targetLine) ? mk.plan : null; ext = mk.ext || null;
+    renderAll(); show(location.hash.slice(1)); setSaveState("cloud", "Үлгі деректер");
+    return;
+  }
+  // last data seen from Supabase, so the page is useful even before (or without) the connection
+  try {
+    const cc = JSON.parse(localStorage.getItem("expert-cloud-cache") || "null");
+    if (cc) { ext = cc.ext || null; coach = cc.coach && cc.coach.message ? cc.coach : null; plan = cc.plan && (cc.plan.schedule || cc.plan.targetLine) ? cc.plan : null; }
+  } catch (e) {}
+  renderAll();
+  show(location.hash.slice(1));
+  setSaveState("", "Жүктелуде…");
+  initStore();
+})();
+</script>

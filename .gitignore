@@ -1,0 +1,12 @@
+# secrets and local config — never commit
+config.json
+cloud.json
+.env
+.env.*
+*.key
+# local tooling
+__pycache__/
+.claude/
+node_modules/
+.DS_Store
+Thumbs.db

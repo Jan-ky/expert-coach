@@ -1,0 +1,14 @@
+-- pg_cron schedules (UTC). Almaty = UTC+5. The secret is read from public.config at run time, never stored here.
+-- Run once in the SQL editor after the Edge Functions `coach` and `coach-extra` are deployed.
+-- Replace <PROJECT_REF> with your Supabase project ref.
+
+select cron.schedule('coach-morning', '0 2 * * *',  $$select net.http_post(url := 'https://<PROJECT_REF>.supabase.co/functions/v1/coach/cron?kind=morning', headers := jsonb_build_object('content-type','application/json','x-cron-secret',(select value from public.config where key='cron_secret')), body := '{}'::jsonb, timeout_milliseconds := 30000)$$);
+select cron.schedule('coach-midday',  '0 10 * * *', $$select net.http_post(url := 'https://<PROJECT_REF>.supabase.co/functions/v1/coach/cron?kind=midday', headers := jsonb_build_object('content-type','application/json','x-cron-secret',(select value from public.config where key='cron_secret')), body := '{}'::jsonb, timeout_milliseconds := 30000)$$);
+select cron.schedule('coach-evening', '0 14 * * *', $$select net.http_post(url := 'https://<PROJECT_REF>.supabase.co/functions/v1/coach/cron?kind=evening', headers := jsonb_build_object('content-type','application/json','x-cron-secret',(select value from public.config where key='cron_secret')), body := '{}'::jsonb, timeout_milliseconds := 30000)$$);
+select cron.schedule('coach-weekly',  '0 16 * * 0', $$select net.http_post(url := 'https://<PROJECT_REF>.supabase.co/functions/v1/coach/cron?kind=weekly', headers := jsonb_build_object('content-type','application/json','x-cron-secret',(select value from public.config where key='cron_secret')), body := '{}'::jsonb, timeout_milliseconds := 30000)$$);
+select cron.schedule('coach-sync',    '*/10 * * * *', $$select net.http_post(url := 'https://<PROJECT_REF>.supabase.co/functions/v1/coach/cron?kind=sync', headers := jsonb_build_object('content-type','application/json','x-cron-secret',(select value from public.config where key='cron_secret')), body := '{}'::jsonb, timeout_milliseconds := 60000)$$);
+select cron.schedule('coach-virtual', '0 7 * * 2,5', $$select net.http_post(url := 'https://<PROJECT_REF>.supabase.co/functions/v1/coach-extra?kind=virtual', headers := jsonb_build_object('content-type','application/json','x-cron-secret',(select value from public.config where key='cron_secret')), body := '{}'::jsonb, timeout_milliseconds := 60000)$$);
+select cron.schedule('coach-weekly-extra', '10 16 * * 0', $$select net.http_post(url := 'https://<PROJECT_REF>.supabase.co/functions/v1/coach-extra?kind=weekly', headers := jsonb_build_object('content-type','application/json','x-cron-secret',(select value from public.config where key='cron_secret')), body := '{}'::jsonb, timeout_milliseconds := 60000)$$);
+
+-- public.config keys the functions expect (fill in your own values; never commit them):
+-- cron_secret, setup_key, webhook_secret, telegram_token, chat_id, cf_handle, acmp_id, dashboard_url

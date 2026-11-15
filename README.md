@@ -1,0 +1,37 @@
+# Expert-ке жол
+
+Codeforces-те **Expert (1600) деңгейіне 29.08.2027 дейін** жетуге арналған жеке жаттықтырушы жүйесі.
+
+## Не бар
+
+| Бөлік | Қайда | Не істейді |
+|---|---|---|
+| Дашборд | `expert_jolu.html` (claude.ai артефакті) | Бүгінгі миссия, рейтинг сатысы, болжам, жарыстан кейінгі разбор, AI тренер, прогресс, 41 апталық жоспар |
+| Бұлттағы бот | `cloud/coach/` (Supabase Edge Function `coach`) | Telegram хабарламалары 07:00 / 15:00 / 19:00, апталық жоспар, Codeforces + acmp синхрондау, жарыс ескертулері |
+| Қосымша жұмыстар | `cloud/coach-extra/` (Edge Function `coach-extra`) | Сейсенбі/жұма виртуал жарыс ұсынысы, жексенбі қателер мен жылдамдық қорытындысы |
+| Дерекқор | `supabase/migrations/`, `supabase/cron_jobs.sql` | `docs` / `config` кестелері, `patch_state`, acmp және Codeforces-ті pg_net арқылы алу, pg_cron кестесі |
+| Белгішелер | `tools/make_shortcuts.py` | Жұмыс үстелі / Start / автоіске қосу белгішелері (Chrome-да жеке терезе) |
+| Жаттықтырушы ережелері | `docs/COACH_playbook.md` | Мақсат, оқу бағдарламасы, қайта жоспарлау ережелері |
+| ICPC есептері | `ICPC_2026_*` | 14 есептің қазақша және орысша аудармасы |
+
+## Қалай жұмыс істейді
+
+```
+Codeforces API / acmp.ru ──► Supabase (Edge Functions + pg_cron + pg_net) ──► Telegram бот
+                                        │
+                                        └──► public.docs (state, coach, plan, ext, reviews, virtual)
+                                                       │
+                                     claude.ai артефакті (Supabase коннекторы арқылы оқиды/жазады)
+```
+
+- Күнделікті хабарламалар мен синхрондау Claude токенін жұмсамайды, бәрі Supabase-те жүреді.
+- Дашбордтағы AI тренер (разбор, кодты талдау) пайдаланушының Claude аккаунтын қолданады.
+
+## Қайта орнату
+
+1. Supabase жобасын құрып, `supabase/migrations/` ішіндегі SQL файлдарды ретімен орындаңыз.
+2. `public.config` кестесіне кілттерді қосыңыз: `cron_secret`, `setup_key`, `webhook_secret`, `telegram_token`, `chat_id`, `cf_handle`, `acmp_id`, `dashboard_url`.
+3. `cloud/coach` және `cloud/coach-extra` функцияларын `verify_jwt = false` күйінде орналастырыңыз.
+4. `supabase/cron_jobs.sql` ішіндегі `<PROJECT_REF>` орнына жоба идентификаторын қойып, орындаңыз.
+
+**Құпия кілттер (бот токені, cron_secret және т.б.) бұл репозиторийде жоқ және болмауы керек.**
