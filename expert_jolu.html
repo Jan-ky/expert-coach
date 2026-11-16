@@ -425,6 +425,21 @@ svg text { font-family: var(--f-mono); }
 .mk b { display: block; font-size: .86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mk span.s { display: block; font-size: .76rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mk.done { opacity: .6; }
+/* ---------- helper ---------- */
+.ladder-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.ladder-btns button[disabled] { opacity: .5; }
+.chat { display: grid; gap: 10px; margin-top: 14px; }
+.msg-b { max-width: 92%; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2); }
+.msg-b.me { justify-self: end; background: var(--accent-soft); border-color: transparent; }
+.msg-b.me .rich .t { white-space: pre-wrap; }
+.msg-b .who { font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin-bottom: 4px; }
+.chat-in { display: grid; gap: 8px; margin-top: 14px; }
+.chat-in textarea { min-height: 90px; }
+.chat-in .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.plist li { display: flex; gap: 6px; align-items: stretch; }
+.plist li > .prow { flex: 1; min-width: 0; }
+.help-btn { flex: none; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 10px; padding: 0 12px; cursor: pointer; font-weight: 700; font-size: .8rem; }
+.help-btn:hover { border-color: var(--accent); color: var(--accent); }
 .conn { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 14px; align-items: start; margin-bottom: 16px; padding: 14px 16px; border-radius: var(--r); background: var(--warn-bg); color: var(--ink); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); }
 .conn .ci { width: 28px; height: 28px; border-radius: 50%; background: var(--warn); color: var(--surface); display: grid; place-items: center; font-weight: 800; }
 .conn b { display: block; margin-bottom: 2px; }
@@ -449,6 +464,7 @@ svg text { font-family: var(--f-mono); }
     <nav class="tabs" role="tablist" aria-label="Бөлімдер">
       <button role="tab" data-view="today" aria-selected="true">Бүгін</button>
       <button role="tab" data-view="problems" aria-selected="false">Есептер</button>
+      <button role="tab" data-view="helper" aria-selected="false">Көмекші</button>
       <button role="tab" data-view="contests" aria-selected="false">Жарыстар</button>
       <button role="tab" data-view="progress" aria-selected="false">Прогресс</button>
       <button role="tab" data-view="plan" aria-selected="false">Жоспар</button>
@@ -489,6 +505,19 @@ svg text { font-family: var(--f-mono); }
       <div class="seg-tabs" id="probFilter"></div>
       <div class="table-wrap" style="margin-top:12px"><table class="probs"><thead><tr><th>№</th><th>Атауы</th><th>Рейтинг</th><th>Шешкендер</th><th>Күйі</th></tr></thead><tbody id="probRows"></tbody></table></div>
     </div>
+  </section>
+
+  <!-- HELPER -->
+  <section class="view" id="v-helper" hidden>
+    <div class="card">
+      <div class="card-h"><div><h2>Есеп көмекшісі</h2><p class="sub">Күнделікті есепте тұрып қалсаңыз — осында сұраңыз. Көмекші шешімді бірден айтпайды: алдымен бағыт, сосын идея береді, кодыңыздағы қатені көрсетеді. Толық шешімді тек өзіңіз сұрағанда ғана береді.</p></div></div>
+      <div class="pick-row">
+        <div class="field" style="flex:1 1 260px"><label for="hpInput">Есеп ID немесе сілтеме</label><input type="text" id="hpInput" placeholder="4A немесе https://codeforces.com/problemset/problem/4/A"></div>
+        <button class="btn sm" type="button" id="hpOpen">Ашу</button>
+      </div>
+      <div class="seg-tabs" id="hpRecent"></div>
+    </div>
+    <div class="card" id="hpBox" hidden></div>
   </section>
 
   <!-- CONTESTS -->
@@ -1129,7 +1158,8 @@ svg text { font-family: var(--f-mono); }
         el("span", { class: "pid", text: p.id }),
         el("span", { class: "pn" }, el("b", { text: p.name }), el("span", null, el("i", { class: "pid-m", text: p.id + " · " }), ok ? "Шешілді" : bad ? "Қате жауап — редакционалды оқып, қайта жазыңыз" : (tags || "Codeforces"))),
         el("span", { class: "pr r-" + rankOf(p.rating || 0)[1], text: p.rating ? String(p.rating) : "" }),
-        el("span", { class: "go", text: "↗" }))));
+        el("span", { class: "go", text: "↗" })),
+        ok ? null : el("button", { class: "help-btn", type: "button", title: "Көмекшіден сұрау", "aria-label": p.id + " есебі бойынша көмекшіден сұрау", onclick: () => openHelper(p.id, p.name), text: "?" })));
     });
     box.append(ul);
     const foot = el("div", { class: "mission-foot" });
@@ -1306,7 +1336,7 @@ svg text { font-family: var(--f-mono); }
         el("td", null, el("div", { class: "nm" }, el("span", null, el("a", { href: url, target: "_blank", rel: "noopener", text: p.name }), picks.has(p.id) ? el("span", { class: "chip acc", style: "margin-left:8px", text: "бүгін" }) : null), el("span", { class: "tg", text: (p.tags || []).filter(t => !t.startsWith("*")).join(", ") }))),
         el("td", { class: "num r-" + rankOf(p.rating)[1], text: String(p.rating) }),
         el("td", { class: "num muted", text: "×" + p.cnt }),
-        el("td", null, el("span", { class: "st", text: ok ? "✓ Шешілді" : tr0 ? "✗ Талпыныс" : "—" }))));
+        el("td", null, el("span", { class: "st", text: ok ? "✓ Шешілді" : tr0 ? "✗ Талпыныс" : "—" }), ok ? null : el("button", { class: "linkbtn", type: "button", style: "margin:0 0 0 8px", onclick: () => openHelper(p.id, p.name), text: "Көмек" }))));
     });
   }
 
@@ -1663,9 +1693,9 @@ svg text { font-family: var(--f-mono); }
   async function loadReviews() {
     if (!cloud.mcp || !cloud.ok) return;
     try {
-      const r = await sql("select id, data from public.docs where id in ('reviews', 'virtual');");
-      (r || []).forEach(x => { if (x.id === "reviews") reviews = x.data || {}; if (x.id === "virtual") virtualPick = x.data && x.data.pick || null; });
-      renderMistakes(); renderRedo(); renderVirtual();
+      const r = await sql("select id, data from public.docs where id in ('reviews', 'virtual', 'helper');");
+      (r || []).forEach(x => { if (x.id === "reviews") reviews = x.data || {}; if (x.id === "virtual") virtualPick = x.data && x.data.pick || null; if (x.id === "helper") helper = x.data || {}; });
+      renderMistakes(); renderRedo(); renderVirtual(); renderHelperRecent();
     } catch (e) {}
     loadSubs().then(() => { renderSpeed(); if (activeContest) renderContestBox(activeContest); }).catch(() => renderSpeed());
   }
@@ -1741,7 +1771,7 @@ svg text { font-family: var(--f-mono); }
   }
   function parsePid(s) {
     s = String(s || "").trim();
-    const m = s.match(/(\d+)\/problem\/([A-Za-z]\d?)/) || s.match(/^(\d+)\s*([A-Za-z]\d?)$/);
+    const m = s.match(/(\d+)\/problem\/([A-Za-z]\d?)/) || s.match(/problem\/(\d+)\/([A-Za-z]\d?)/) || s.match(/^(\d+)\s*([A-Za-z]\d?)$/);
     return m ? { c: m[1], i: m[2].toUpperCase(), id: m[1] + m[2].toUpperCase() } : null;
   }
   function probStatus(pid) {
@@ -1986,6 +2016,117 @@ svg text { font-family: var(--f-mono); }
   });
   $("anyInput").addEventListener("keydown", e => { if (e.key === "Enter") $("anyOpen").click(); });
 
+  // =====================================================================
+  // Helper: day-to-day problem assistant (hint ladder + free chat), separate from the contest review coach
+  // =====================================================================
+  let helper = {}, hpPid = null, hpBusy = false;
+  const HP_LADDER = [
+    ["Шартты түсіндір", "Шартты қарапайым қазақ тілінде түсіндір: не беріледі, не табу керек. Бірінші мысалды қолмен қадамдап шығарып көрсет. Шешімді айтпа."],
+    ["1-кеңес: бағыт", "1-кеңес керек: тек бағыт бер — бұл қай тақырып, шектеулерден қандай күрделілік шығады, нені байқауға тырысу керек. Идеяны да, шешімді де айтпа."],
+    ["2-кеңес: идея", "2-кеңес керек: негізгі идеяны (key observation) айт және неге дұрыс екенін қысқа түсіндір. Кодты да, толық алгоритмді де берме."],
+    ["3-кеңес: алгоритм", "3-кеңес керек: алгоритмді қадамдап жаз (псевдокод болса да болады), күрделілігін айт. C++ кодын әлі берме."],
+    ["Толық шешім", "Толық шешім керек: идеяны неге дұрыс екенімен түсіндір, шекті жағдайларды атап өт және түсініктемелері бар таза C++17 кодын бер."]
+  ];
+  function hpRules(pid, name, statement) {
+    return [
+      "Сен — оқушының күнделікті жаттығудағы жеке көмекшісісің (competitive programming). " + studentLine(),
+      "Codeforces " + pid + " — «" + name + "» есебінің шарты (орысша, $$$...$$$ — формула):", "<<<", statement, ">>>",
+      "Жұмыс ережелері:",
+      "- Сократ әдісі: шешімді бірден айтпа. Оқушы сұраған деңгейде ғана көмектес. Оқушы өзі ойлап табуы — басты мақсат.",
+      "- Деңгейлер: «1-кеңес» — тек бағыт; «2-кеңес» — негізгі идея; «3-кеңес» — алгоритм қадамдары; «Толық шешім» — түсіндірмесімен C++17 коды. Оқушы толық шешім сұрамаса, код жазба.",
+      "- Оқушы өз кодын жіберсе: қатені нақты жолымен көрсет, оны құлататын кіші тест келтір, неге солай болатынын түсіндір. Түзетілген толық кодты тек сұраса бер.",
+      "- Шарттағы түсініксіз сөз не мағына болса — қарапайым тілмен түсіндір.",
+      "- Қысқа әрі нақты жаз (әдетте 120–250 сөз). Соңында оқушыға келесі қадамды ұсын немесе ойландыратын бір сұрақ қой.",
+      "Ережелерді түсінсең, «Дайынмын» деп қана жауап бер."
+    ].join("\n");
+  }
+  function renderHelperRecent() {
+    const box = $("hpRecent"); if (!box) return; box.textContent = "";
+    const items = Object.entries(helper).filter(([, h]) => h && h.msgs && h.msgs.length).sort((a, b) => String(b[1].updated || "").localeCompare(String(a[1].updated || ""))).slice(0, 8);
+    if (!items.length) { box.append(el("span", { class: "muted", style: "font-size:.82rem", text: "Миссиядағы кез келген есептің жанындағы «?» батырмасын басып та ашуға болады." })); return; }
+    box.append(el("span", { class: "muted", style: "font-size:.8rem;align-self:center", text: "Соңғылары:" }));
+    items.forEach(([pid, h]) => box.append(el("button", { type: "button", "aria-pressed": String(pid === hpPid), onclick: () => openHelper(pid), text: pid + (h.name ? " · " + h.name : "") })));
+  }
+  async function saveHelper(pid) {
+    if (!cloud.mcp || !cloud.ok) return;
+    const h = helper[pid]; if (!h) return;
+    const slim = { ...h, msgs: (h.msgs || []).slice(-30).map(m => ({ ...m, text: String(m.text).slice(0, 9000) })) };
+    try { await sql("insert into public.docs (id, data) values ('helper', '{}'::jsonb) on conflict (id) do nothing; update public.docs set data = jsonb_set(coalesce(data, '{}'::jsonb), array[" + sqlStr(pid) + "], " + sqlJson(slim) + ", true), updated_at = now() where id = 'helper';"); }
+    catch (e) { toast("Сөйлесу сақталмады, бірақ осы бетте тұр"); }
+  }
+  async function openHelper(input, name) {
+    const p = parsePid(input);
+    if (!p) { toast("Мысалы: 4A немесе есептің сілтемесі"); return; }
+    go("helper");
+    hpPid = p.id; renderHelperRecent();
+    const box = $("hpBox"); box.hidden = false; box.textContent = "";
+    box.append(el("p", { class: "empty", text: "Есептің шарты жүктелуде…" }));
+    let S = null;
+    try { S = await getStatement(p.id); } catch (e) { box.textContent = ""; box.append(el("p", { class: "empty", text: cfErr(e) })); return; }
+    if (hpPid !== p.id) return;
+    const h = helper[p.id] || (helper[p.id] = { name: name || (S.statement.split("\n")[0] || p.id).replace(/^[A-Z]\d?\.\s*/, "").slice(0, 80), msgs: [] });
+    h.statement = S.statement;
+    renderHelperBox(p.id);
+  }
+  function renderHelperBox(pid) {
+    const h = helper[pid], box = $("hpBox"); if (!h) return; box.textContent = "";
+    const st = probStatus(pid);
+    box.append(el("div", { class: "rev-h" }, el("h3", { style: "font-family:var(--f-display)", text: pid + " · " + h.name }), el("div", { style: "display:flex;gap:8px;flex-wrap:wrap;align-items:center" },
+      solvedSet().has(pid) ? el("span", { class: "chip ok", text: "Шешілді" }) : st.tried ? el("span", { class: "chip bad", text: verdictText(st) }) : null,
+      el("a", { class: "btn sm ghost", href: probUrl(pid), target: "_blank", rel: "noopener", text: "Есеп ↗" }),
+      h.msgs.length ? el("button", { class: "btn sm ghost", type: "button", onclick: () => { h.msgs = []; h.updated = new Date().toISOString(); saveHelper(pid); renderHelperBox(pid); }, text: "Жаңадан бастау" }) : null)));
+    const sd = el("details", { style: "margin-top:10px" }, el("summary", { text: "Есептің шарты" }));
+    sd.append(el("div", { class: "stmt rich" }, el("div", { class: "t", text: h.statement || "" }))); box.append(sd);
+    const ladder = el("div", { class: "ladder-btns", style: "margin-top:12px" });
+    HP_LADDER.forEach(([label, ask], i) => ladder.append(el("button", { class: "btn sm" + (i === HP_LADDER.length - 1 ? " ghost" : ""), type: "button", disabled: hpBusy ? true : null, onclick: () => helperAsk(pid, ask, label) }, label)));
+    box.append(ladder);
+    const chat = el("div", { class: "chat", id: "hpChat" });
+    h.msgs.forEach(m => chat.append(bubble(m)));
+    if (!h.msgs.length) chat.append(el("p", { class: "empty", text: "Неден бастайсыз? Шартты түсінбесеңіз — «Шартты түсіндір». Идея таппасаңыз — «1-кеңес». Кодыңыз өтпесе — оны төменге қойып, сұрағыңызды жазыңыз." }));
+    box.append(chat);
+    const q = el("textarea", { id: "hpQ-" + pid, placeholder: "Сұрағыңыз: мысалы «неге 2-тестте қате шығады?» немесе «осы идеям дұрыс па: …»" });
+    const code = el("textarea", { id: "hpCode-" + pid, class: "code-in", style: "min-height:120px", placeholder: "Кодыңыз (міндетті емес)", spellcheck: "false" });
+    const send = el("button", { class: "btn", type: "button", disabled: hpBusy ? true : null, text: "Жіберу" });
+    send.addEventListener("click", () => {
+      const qt = q.value.trim(), ct = code.value.trim();
+      if (!qt && !ct) { toast("Сұрағыңызды немесе кодыңызды жазыңыз"); return; }
+      const full = (qt || "Кодымды тексерші: қай жерде қате?") + (ct ? "\n\nМенің кодым:\n```cpp\n" + ct.slice(0, 8000) + "\n```" : "") + (st.tried && !solvedSet().has(pid) ? "\n(Codeforces нәтижем: " + verdictText(st) + ")" : "");
+      helperAsk(pid, full, qt ? qt.slice(0, 300) + (ct ? "  [+ код]" : "") : "Кодымды тексерші [+ код]");
+    });
+    box.append(el("div", { class: "chat-in" }, q, el("details", null, el("summary", { text: "Код қосу" }), code), el("div", { class: "row" }, send, el("span", { class: "muted", style: "font-size:.78rem", text: "Көмекші сіздің аккаунтыңыздың Claude лимитін қолданады (бір жауап — шамамен 2–5 мың токен)." }))));
+  }
+  function bubble(m) {
+    const b = el("div", { class: "msg-b" + (m.role === "user" ? " me" : "") }, el("div", { class: "who", text: m.role === "user" ? "Сіз" : "Көмекші" }));
+    b.append(m.role === "user" ? el("div", { class: "rich" }, el("div", { class: "t", text: m.label || m.text })) : rich(m.text));
+    return b;
+  }
+  async function helperAsk(pid, text, label) {
+    const h = helper[pid]; if (!h || hpBusy) return;
+    if (!sampleFn) { toast("Бұл терезеде Claude қолжетімсіз. Бетті claude.ai ішінде ашыңыз."); return; }
+    hpBusy = true; renderHelperBox(pid);
+    const chat = $("hpChat");
+    if (!h.msgs.length) chat.textContent = "";
+    chat.append(bubble({ role: "user", text, label }));
+    const out = el("div", { class: "msg-b" }, el("div", { class: "who", text: "Көмекші" }), el("p", { class: "empty", text: "Ойланып жатыр…" }));
+    chat.append(out); out.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    const turns = [{ role: "user", content: hpRules(pid, h.name, h.statement || "") }, { role: "assistant", content: "Дайынмын." }];
+    h.msgs.slice(-20).forEach(m => turns.push({ role: m.role, content: m.text }));
+    turns.push({ role: "user", content: text });
+    try {
+      const res = await sampleFn(turns, { modelTier: "default", cache: false, onText: ({ text: t }) => { out.textContent = ""; out.append(el("div", { class: "who", text: "Көмекші" }), rich(t)); } });
+      h.msgs.push({ role: "user", text, label, at: new Date().toISOString() }, { role: "assistant", text: res.text, at: new Date().toISOString() });
+      h.updated = new Date().toISOString();
+      saveHelper(pid);
+    } catch (e) {
+      toast(SAMPLE_ERR[e && e.code] || "Көмекші жауап бере алмады (" + ((e && e.code) || "қате") + ")");
+    } finally {
+      hpBusy = false; renderHelperBox(pid); renderHelperRecent();
+      const c = $("hpChat"); if (c && c.lastElementChild) c.lastElementChild.scrollIntoView({ block: "nearest" });
+    }
+  }
+  $("hpOpen").addEventListener("click", () => openHelper($("hpInput").value));
+  $("hpInput").addEventListener("keydown", e => { if (e.key === "Enter") openHelper($("hpInput").value); });
+
   // ---------- render all ----------
   function renderAll() {
     const m = metrics();
@@ -2089,7 +2230,7 @@ svg text { font-family: var(--f-mono); }
   });
 
   // ---------- tabs ----------
-  const VIEWS = ["today", "problems", "contests", "progress", "plan", "more"];
+  const VIEWS = ["today", "problems", "helper", "contests", "progress", "plan", "more"];
   (async () => { try { if (window.claude && typeof window.claude.use === "function") sampleFn = await window.claude.use("sample"); } catch (e) { sampleFn = null; } })();
   const LEGACY = { overview: "today", weeks: "plan", rating: "progress", log: "more", icpc: "more", words: "more", rules: "more" };
   function show(v) {
