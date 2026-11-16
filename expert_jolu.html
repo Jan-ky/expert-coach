@@ -440,6 +440,15 @@ svg text { font-family: var(--f-mono); }
 .plist li > .prow { flex: 1; min-width: 0; }
 .help-btn { flex: none; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 10px; padding: 0 12px; cursor: pointer; font-weight: 700; font-size: .8rem; }
 .help-btn:hover { border-color: var(--accent); color: var(--accent); }
+.note-ask { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: .8rem; color: var(--muted); }
+.note-ask.saved { color: var(--ok); font-weight: 600; }
+.notes-list { display: grid; gap: 8px; }
+.note { border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.note > summary { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 12px 14px; color: var(--ink); font-size: .92rem; font-weight: 700; }
+.note > summary::before { content: none; }
+.note .nb { padding: 0 14px 14px; display: grid; gap: 10px; }
+.note .nf { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .78rem; color: var(--muted); }
+.note.flash { box-shadow: 0 0 0 3px var(--accent-soft); border-color: var(--accent); }
 .conn { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 14px; align-items: start; margin-bottom: 16px; padding: 14px 16px; border-radius: var(--r); background: var(--warn-bg); color: var(--ink); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); }
 .conn .ci { width: 28px; height: 28px; border-radius: 50%; background: var(--warn); color: var(--surface); display: grid; place-items: center; font-weight: 800; }
 .conn b { display: block; margin-bottom: 2px; }
@@ -465,6 +474,7 @@ svg text { font-family: var(--f-mono); }
       <button role="tab" data-view="today" aria-selected="true">Бүгін</button>
       <button role="tab" data-view="problems" aria-selected="false">Есептер</button>
       <button role="tab" data-view="helper" aria-selected="false">Көмекші</button>
+      <button role="tab" data-view="notes" aria-selected="false">Жадынама</button>
       <button role="tab" data-view="contests" aria-selected="false">Жарыстар</button>
       <button role="tab" data-view="progress" aria-selected="false">Прогресс</button>
       <button role="tab" data-view="plan" aria-selected="false">Жоспар</button>
@@ -518,6 +528,19 @@ svg text { font-family: var(--f-mono); }
       <div class="seg-tabs" id="hpRecent"></div>
     </div>
     <div class="card" id="hpBox" hidden></div>
+  </section>
+
+  <!-- NOTES -->
+  <section class="view" id="v-notes" hidden>
+    <div class="card">
+      <div class="card-h"><div><h2>Жадынама</h2><p class="sub">Көмекшіден үйренген ұғымдарыңыз. Көмекші жауап берген сайын «Жадынамаға қосу» батырмасы шығады: басқаныңыз осында қысқа конспект болып сақталады.</p></div><span class="chip" id="notesCount"></span></div>
+      <div class="pick-row">
+        <div class="field" style="flex:1 1 240px"><label for="notesQ">Іздеу</label><input type="text" id="notesQ" placeholder="мысалы: set, бөлгіш, жол"></div>
+        <button class="btn sm ghost" type="button" id="notesRandom">Кездейсоқ қайталау</button>
+      </div>
+      <div class="seg-tabs" id="notesTopics"></div>
+      <div class="notes-list" id="notesList" style="margin-top:12px"></div>
+    </div>
   </section>
 
   <!-- CONTESTS -->
@@ -1693,9 +1716,9 @@ svg text { font-family: var(--f-mono); }
   async function loadReviews() {
     if (!cloud.mcp || !cloud.ok) return;
     try {
-      const r = await sql("select id, data from public.docs where id in ('reviews', 'virtual', 'helper');");
-      (r || []).forEach(x => { if (x.id === "reviews") reviews = x.data || {}; if (x.id === "virtual") virtualPick = x.data && x.data.pick || null; if (x.id === "helper") helper = x.data || {}; });
-      renderMistakes(); renderRedo(); renderVirtual(); renderHelperRecent();
+      const r = await sql("select id, data from public.docs where id in ('reviews', 'virtual', 'helper', 'notes');");
+      (r || []).forEach(x => { if (x.id === "reviews") reviews = x.data || {}; if (x.id === "virtual") virtualPick = x.data && x.data.pick || null; if (x.id === "helper") helper = x.data || {}; if (x.id === "notes") notes = x.data || {}; });
+      renderMistakes(); renderRedo(); renderVirtual(); renderHelperRecent(); renderNotes();
     } catch (e) {}
     loadSubs().then(() => { renderSpeed(); if (activeContest) renderContestBox(activeContest); }).catch(() => renderSpeed());
   }
@@ -2081,7 +2104,7 @@ svg text { font-family: var(--f-mono); }
     HP_LADDER.forEach(([label, ask], i) => ladder.append(el("button", { class: "btn sm", type: "button", disabled: hpBusy ? true : null, onclick: () => helperAsk(pid, ask, label) }, label)));
     box.append(ladder);
     const chat = el("div", { class: "chat", id: "hpChat" });
-    h.msgs.forEach(m => chat.append(bubble(m)));
+    h.msgs.forEach((m, i) => chat.append(bubble(m, pid, i)));
     if (!h.msgs.length) chat.append(el("p", { class: "empty", text: "Неден бастайсыз? Шартты түсінбесеңіз — «Шартты түсіндір». Идея таппасаңыз — «1-кеңес». Кодыңыз өтпесе — оны төменге қойып, сұрағыңызды жазыңыз." }));
     box.append(chat);
     const q = el("textarea", { id: "hpQ-" + pid, placeholder: "Сұрағыңыз: мысалы «неге 2-тестте қате шығады?» немесе «осы идеям дұрыс па: …»" });
@@ -2095,11 +2118,91 @@ svg text { font-family: var(--f-mono); }
     });
     box.append(el("div", { class: "chat-in" }, q, el("details", null, el("summary", { text: "Код қосу" }), code), el("div", { class: "row" }, send, el("span", { class: "muted", style: "font-size:.78rem", text: "Көмекші сіздің аккаунтыңыздың Claude лимитін қолданады (бір жауап — шамамен 2–5 мың токен)." }))));
   }
-  function bubble(m) {
+  function bubble(m, pid, idx) {
     const b = el("div", { class: "msg-b" + (m.role === "user" ? " me" : "") }, el("div", { class: "who", text: m.role === "user" ? "Сіз" : "Көмекші" }));
     b.append(m.role === "user" ? el("div", { class: "rich" }, el("div", { class: "t", text: m.label || m.text })) : rich(m.text));
+    if (m.role === "assistant" && pid && idx !== undefined) {
+      if (m.noteId && notes[m.noteId]) b.append(el("div", { class: "note-ask saved" }, "✓ Жадынамада: «" + notes[m.noteId].title + "»", el("button", { class: "linkbtn", type: "button", style: "margin:0", onclick: () => showNote(m.noteId), text: "Ашу" })));
+      else if (!m.noteSkip) {
+        const ask = el("div", { class: "note-ask" }, el("span", { text: "Бұл түсіндірмені жадынамаға қосасыз ба?" }));
+        const yes = el("button", { class: "btn sm", type: "button", text: "Иә, қосу" });
+        const no = el("button", { class: "btn sm ghost", type: "button", text: "Жоқ" });
+        yes.addEventListener("click", () => addNoteFromMsg(pid, idx, yes));
+        no.addEventListener("click", () => { m.noteSkip = true; saveHelper(pid); ask.remove(); });
+        ask.append(yes, no); b.append(ask);
+      }
+    }
     return b;
   }
+
+  // ---------- notes (personal knowledge base) ----------
+  let notes = {}, notesTopic = "", notesOpen = null;
+  const NOTE_TOPICS = ["STL", "Математика", "Жолдар", "Сұрыптау", "Ашкөз", "Екілік іздеу", "Графтар", "DP", "Синтаксис", "Алгоритм", "Басқа"];
+  async function saveNotesDoc(id, obj) {
+    if (!cloud.mcp || !cloud.ok) { toast("Supabase-ке қосылмаған: жадынама сақталмады"); return false; }
+    try {
+      await sql("insert into public.docs (id, data) values ('notes', '{}'::jsonb) on conflict (id) do nothing; update public.docs set data = " +
+        (obj === null ? "data - " + sqlStr(id) : "jsonb_set(coalesce(data, '{}'::jsonb), array[" + sqlStr(id) + "], " + sqlJson(obj) + ", true)") + ", updated_at = now() where id = 'notes';");
+      return true;
+    } catch (e) { toast("Жадынама сақталмады, қайталап көріңіз"); return false; }
+  }
+  async function addNoteFromMsg(pid, idx, btn) {
+    const h = helper[pid], m = h && h.msgs[idx]; if (!m) return;
+    const q = h.msgs[idx - 1] ? (h.msgs[idx - 1].label || h.msgs[idx - 1].text) : "";
+    btn.disabled = true; btn.textContent = "Конспект жасалуда…";
+    let note = null;
+    if (sampleFn && sampleFn.json) {
+      try {
+        note = await sampleFn.json([
+          "Төмендегі түсіндірмеден оқушыға арналған ҚЫСҚА жадынама (конспект) жаз, қазақ тілінде.",
+          "Тек мына JSON-ды қайтар: {\"title\": \"...\", \"topic\": \"...\", \"body\": \"...\"}",
+          "title — ұғымның атауы, 2–5 сөз (мысалы «Жиын (set)», «Жай сандар елегі»).",
+          "topic — мыналардың біреуі: " + NOTE_TOPICS.join(", ") + ".",
+          "body — 3–7 қысқа пункт («- » басталатын жолдар), қажет болса ``` ішінде 3–10 жолдық C++ мысалы. Нақты есептің шешімін ашпа, тек жалпы білімді жаз.",
+          "Оқушының сұрағы: " + q.slice(0, 500),
+          "Түсіндірме:\n<<<\n" + String(m.text).slice(0, 9000) + "\n>>>"
+        ].join("\n"), { modelTier: "quick", cache: false });
+      } catch (e) { note = null; }
+    }
+    if (!note || !note.title || !note.body) note = { title: (q || "Түсіндірме").replace(/\s*\[\+ код\]$/, "").slice(0, 80), topic: "Басқа", body: String(m.text).slice(0, 6000) };
+    const id = "n" + Date.now().toString(36);
+    const obj = { title: String(note.title).slice(0, 100), topic: NOTE_TOPICS.includes(note.topic) ? note.topic : "Басқа", body: String(note.body).slice(0, 8000), pid, q: q.slice(0, 300), at: iso(today()) };
+    if (!(await saveNotesDoc(id, obj))) { btn.disabled = false; btn.textContent = "Иә, қосу"; return; }
+    notes[id] = obj; m.noteId = id; saveHelper(pid);
+    toast("Жадынамаға қосылды: «" + obj.title + "»");
+    renderHelperBox(pid); renderNotes();
+  }
+  function showNote(id) { notesOpen = id; notesTopic = ""; $("notesQ").value = ""; go("notes"); renderNotes(); setTimeout(() => { const d = $("note-" + id); if (d) d.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60); }
+  function renderNotes() {
+    const list = $("notesList"); if (!list) return; list.textContent = "";
+    const all = Object.entries(notes).filter(([, n]) => n && n.title).sort((a, b) => String(b[1].at).localeCompare(String(a[1].at)) || b[0].localeCompare(a[0]));
+    $("notesCount").textContent = all.length + " жазба";
+    const topics = [...new Set(all.map(([, n]) => n.topic || "Басқа"))];
+    const tp = $("notesTopics"); tp.textContent = "";
+    if (topics.length > 1) ["", ...topics].forEach(t => tp.append(el("button", { type: "button", "aria-pressed": String(notesTopic === t), onclick: () => { notesTopic = t; renderNotes(); }, text: t || "Барлығы" })));
+    const q = $("notesQ").value.trim().toLowerCase();
+    const shown = all.filter(([, n]) => (!notesTopic || n.topic === notesTopic) && (!q || (n.title + " " + n.body + " " + (n.q || "")).toLowerCase().includes(q)));
+    if (!all.length) { list.append(el("p", { class: "empty", text: "Әзірге бос. Көмекшіден бір ұғымды сұрап, жауаптың астындағы «Иә, қосу» батырмасын басыңыз." })); return; }
+    if (!shown.length) { list.append(el("p", { class: "empty", text: "Бұл іздеу бойынша жазба жоқ." })); return; }
+    shown.forEach(([id, n]) => {
+      const d = el("details", { class: "note" + (id === notesOpen ? " flash" : ""), id: "note-" + id, open: id === notesOpen ? true : null },
+        el("summary", null, el("span", { text: n.title }), el("span", { class: "chip", text: n.topic || "Басқа" })));
+      const del = el("button", { class: "linkbtn", type: "button", style: "margin:0;color:var(--muted)", text: "Өшіру" });
+      let armed = false;
+      del.addEventListener("click", async () => {
+        if (!armed) { armed = true; del.textContent = "Растау"; del.style.color = "var(--bad)"; setTimeout(() => { armed = false; del.textContent = "Өшіру"; del.style.color = "var(--muted)"; }, 3000); return; }
+        if (await saveNotesDoc(id, null)) { delete notes[id]; renderNotes(); toast("Жазба өшірілді"); }
+      });
+      d.append(el("div", { class: "nb" }, rich(n.body), el("div", { class: "nf" },
+        el("span", { text: n.at ? fmt(parseISO(n.at)) : "" }),
+        n.q ? el("span", { text: "Сұрақ: " + n.q }) : null,
+        n.pid ? el("button", { class: "linkbtn", type: "button", style: "margin:0", onclick: () => openHelper(n.pid), text: n.pid + " есебінде ашу" }) : null,
+        del)));
+      list.append(d);
+    });
+  }
+  $("notesQ").addEventListener("input", () => { notesOpen = null; renderNotes(); });
+  $("notesRandom").addEventListener("click", () => { const ids = Object.keys(notes); if (!ids.length) { toast("Жадынама әзірге бос"); return; } showNote(ids[Math.floor(Math.random() * ids.length)]); });
   async function helperAsk(pid, text, label) {
     const h = helper[pid]; if (!h || hpBusy) return;
     if (!sampleFn) { toast("Бұл терезеде Claude қолжетімсіз. Бетті claude.ai ішінде ашыңыз."); return; }
@@ -2230,7 +2333,7 @@ svg text { font-family: var(--f-mono); }
   });
 
   // ---------- tabs ----------
-  const VIEWS = ["today", "problems", "helper", "contests", "progress", "plan", "more"];
+  const VIEWS = ["today", "problems", "helper", "notes", "contests", "progress", "plan", "more"];
   (async () => { try { if (window.claude && typeof window.claude.use === "function") sampleFn = await window.claude.use("sample"); } catch (e) { sampleFn = null; } })();
   const LEGACY = { overview: "today", weeks: "plan", rating: "progress", log: "more", icpc: "more", words: "more", rules: "more" };
   function show(v) {
