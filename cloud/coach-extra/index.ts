@@ -1,6 +1,7 @@
 // Expert-ке жол — extra coach jobs (Supabase Edge Function "coach-extra")
 //   POST /coach-extra?kind=virtual   header x-cron-secret   Tue/Fri: suggest a past Div. 3/4 round as a virtual contest
 //   POST /coach-extra?kind=weekly    header x-cron-secret   Sun: weekly mistakes + contest speed summary
+//   POST /coach-extra?kind=review    header x-cron-secret   daily 07:05: note repetition, redo problems, yesterday's upsolve
 //   add &force=1 to run again the same day
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -177,6 +178,82 @@ async function runWeekly(force: boolean) {
   return { sent: !!res?.ok };
 }
 
+// ---------- morning 5-minute review: spaced repetition of notes + redo problems + yesterday's upsolve ----------
+const INTERVALS = [1, 3, 7, 14, 30, 60, 120]; // days until the next showing, by how many times a note was shown
+const parseYmd = (s: string) => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d); };
+const addDaysYmd = (s: string, n: number) => ymd(parseYmd(s) + n * DAY);
+const almatyDate = (sec: number) => ymd(sec * 1000 + 5 * 3600_000);
+const shorten = (t: string, n: number) => { const s = String(t ?? "").replace(/```[a-z+]*\n?/gi, "").replace(/\n{3,}/g, "\n\n").trim(); return s.length > n ? s.slice(0, n).replace(/\s+\S*$/, "") + " …" : s; };
+async function runReview(force: boolean) {
+  const cfg = await getConfig();
+  const nowA = almatyMs(), today = ymd(nowA), yday = ymd(nowA - DAY);
+  const rs = (await getDoc("review_state")) ?? { notes: {} };
+  rs.notes = rs.notes ?? {};
+  if (!force && rs.last === today) return { skipped: "already sent today" };
+  const notes = (await getDoc("notes")) ?? {};
+  const reviews = (await getDoc("reviews")) ?? {};
+  const ext = (await getDoc("ext")) ?? {};
+  const state = (await getDoc("state")) ?? {};
+  const solved = new Set(ext.cf?.solvedIds ?? []);
+
+  // 1) the most overdue note
+  let pick: [string, any, any] | null = null, best = -1;
+  for (const [id, n] of Object.entries<any>(notes)) {
+    if (!n?.title) continue;
+    const st = rs.notes[id] ?? { c: 0, last: n.at || today };
+    const due = addDaysYmd(st.last || today, INTERVALS[Math.min(st.c, INTERVALS.length - 1)]);
+    const over = Math.round((parseYmd(today) - parseYmd(due)) / DAY);
+    if (over >= 0 && over > best) { best = over; pick = [id, n, st]; }
+  }
+  // 2) redo problems that are due
+  const redo = Object.entries<any>(reviews).filter(([pid, r]) => r?.redoAt && r.redoAt <= today && !solved.has(pid)).slice(0, 4);
+  // 3) yesterday's contests / virtuals: what is left to upsolve
+  const upsolve: string[] = [];
+  if (cfg.cf_handle) {
+    try {
+      const subs: any[] = await cf("user.status", { handle: cfg.cf_handle, from: 1, count: 300 });
+      const by: Record<string, { ok: Set<string>; bad: Record<string, string> }> = {};
+      for (const s of subs) {
+        const t = s.author?.participantType;
+        if ((t !== "CONTESTANT" && t !== "VIRTUAL" && t !== "OUT_OF_COMPETITION") || !s.problem || almatyDate(s.creationTimeSeconds) !== yday) continue;
+        const c = String(s.problem.contestId), i = s.problem.index;
+        const C = (by[c] ??= { ok: new Set(), bad: {} });
+        if (s.verdict === "OK") C.ok.add(i);
+        else if (s.verdict && s.verdict !== "COMPILATION_ERROR" && s.verdict !== "TESTING") C.bad[i] = s.verdict === "WRONG_ANSWER" ? `WA ${(s.passedTestCount ?? 0) + 1}` : s.verdict === "TIME_LIMIT_EXCEEDED" ? "TL" : s.verdict === "RUNTIME_ERROR" ? "RE" : "✗";
+      }
+      const names: Record<string, string> = {};
+      for (const r of state.ratings ?? []) if (r.contestId) names[String(r.contestId)] = r.name;
+      for (const [c, C] of Object.entries(by)) {
+        const left = Object.keys(C.bad).filter((i) => !C.ok.has(i) && !solved.has(c + i)).sort();
+        const maxOk = [...C.ok].sort().pop();
+        if (maxOk) { const nxt = String.fromCharCode(maxOk.charCodeAt(0) + 1); if (!C.ok.has(nxt) && !left.includes(nxt) && !solved.has(c + nxt)) left.push(nxt); }
+        if (!left.length) continue;
+        upsolve.push(`🏁 ${names[c] ?? "Жарыс " + c}: шешілген ${[...C.ok].sort().join(", ") || "—"}. Upsolve: ` +
+          left.map((i) => `${i}${C.bad[i] ? ` (${C.bad[i]})` : ""} https://codeforces.com/contest/${c}/problem/${i}`).join(" · "));
+      }
+    } catch (e) { console.error(e); }
+  }
+  if (!pick && !redo.length && !upsolve.length) { rs.last = today; await putDoc("review_state", rs); return { skipped: "nothing to review" }; }
+
+  const lines: string[] = ["🔁 Таңғы 5 минут: қайталау", ""];
+  if (upsolve.length) {
+    lines.push(...upsolve, "Кешегі жарыстың шешілмеген есептері — бүгінгі ең пайдалы жұмыс. Дашбордтағы «Жарыстар» бөлімінде жарысты таңдап, «Талдау» батырмасын басыңыз.", "");
+  }
+  if (pick) {
+    const [id, n, st] = pick;
+    lines.push(`📒 Жадынамадан: «${n.title}»${n.topic ? ` · ${n.topic}` : ""}`, shorten(n.body, 700), `(${st.c + 1}-рет қайталау. Есіңізде ме? Есте болмаса, дашбордтағы «Жадынама» бөлімін ашыңыз.)`, "");
+    rs.notes[id] = { c: st.c + 1, last: today };
+  }
+  if (redo.length) {
+    lines.push("↻ Бүгін разборға қарамай қайта шығаратын есептер:", ...redo.map(([pid, r]) => `• ${pid}${r.name ? " " + r.name : ""} — https://codeforces.com/contest/${pid.replace(/[A-Z]\d*$/, "")}/problem/${pid.match(/[A-Z]\d*$/)?.[0] ?? ""}`), "");
+  }
+  if (cfg.dashboard_url) lines.push(`Дашборд: ${cfg.dashboard_url}`);
+  const res = await send(cfg, lines.join("\n").replace(/\n{3,}/g, "\n\n"));
+  rs.last = today;
+  await putDoc("review_state", rs);
+  return { sent: !!res?.ok, note: pick?.[0] ?? null, redo: redo.length, upsolve: upsolve.length };
+}
+
 Deno.serve(async (req) => {
   const url = new URL(req.url);
   try {
@@ -186,6 +263,7 @@ Deno.serve(async (req) => {
     const kind = url.searchParams.get("kind"), force = url.searchParams.get("force") === "1";
     if (kind === "virtual") return json(await runVirtual(force));
     if (kind === "weekly") return json(await runWeekly(force));
+    if (kind === "review") return json(await runReview(force));
     return json({ error: "bad kind" }, 400);
   } catch (e) {
     console.error(e);
