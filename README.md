@@ -10,6 +10,7 @@ Codeforces-те **Expert (1600) деңгейіне 29.08.2027 дейін** же�
 | Бұлттағы бот | `cloud/coach/` (Supabase Edge Function `coach`) | Telegram хабарламалары 07:00 / 15:00 / 19:00, апталық жоспар, Codeforces + acmp синхрондау, жарыс ескертулері |
 | Қосымша жұмыстар | `cloud/coach-extra/` (Edge Function `coach-extra`) | Сейсенбі/жұма виртуал жарыс ұсынысы, жексенбі қателер мен жылдамдық қорытындысы |
 | Дерекқор | `supabase/migrations/`, `supabase/cron_jobs.sql` | `docs` / `config` кестелері, `patch_state`, acmp және Codeforces-ті pg_net арқылы алу, pg_cron кестесі |
+| Дашборд көзі | `tools/build/` | `dash_tpl.html` + `build_dash.py` → `expert_jolu.html` (аударма сөздігі `i18n_dict.json`, тест үшін `mk_mock2.py`) |
 | Белгішелер | `tools/make_shortcuts.py` | Жұмыс үстелі / Start / автоіске қосу белгішелері (Chrome-да жеке терезе) |
 | Жаттықтырушы ережелері | `docs/COACH_playbook.md` | Мақсат, оқу бағдарламасы, қайта жоспарлау ережелері |
 | ICPC есептері | `ICPC_2026_*` | 14 есептің қазақша және орысша аудармасы |

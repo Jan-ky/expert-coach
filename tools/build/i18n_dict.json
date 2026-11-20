@@ -3098,5 +3098,17 @@
 "✗ Талпыныс": [
 "✗ Попытка",
 "✗ Attempted"
+],
+"4A, acmp 123 немесе есептің сілтемесі (Codeforces / acmp.ru)": [
+"4A, acmp 123 или ссылка на задачу (Codeforces / acmp.ru)",
+"4A, acmp 123 or a problem link (Codeforces / acmp.ru)"
+],
+"Мысалы: 4A, acmp 123 немесе есептің сілтемесі": [
+"Например: 4A, acmp 123 или ссылка на задачу",
+"For example: 4A, acmp 123 or a problem link"
+],
+"acmp.ru-дан есеп алынбады. Нөмірін тексеріп, қайталап көріңіз.": [
+"Не удалось получить задачу с acmp.ru. Проверьте номер и попробуйте ещё раз.",
+"Could not fetch the problem from acmp.ru. Check the number and try again."
 ]
 }

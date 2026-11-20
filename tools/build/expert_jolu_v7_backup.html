@@ -1,0 +1,1186 @@
+<title>Expert-ке жол</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Layout: sticky summary header + tabbed working views; Codeforces rating colours carry meaning (newbie → expert). */
+:root {
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --surface-2: #eef1f7;
+  --ink: #151a24;
+  --muted: #5a6374;
+  --line: #dce1ea;
+  --accent: #2f4fd8;
+  --accent-ink: #ffffff;
+  --newbie: #7d8590;
+  --pupil: #1f8a3b;
+  --specialist: #03a89e;
+  --expert: #2f4fd8;
+  --warn: #b7791f;
+  --warn-bg: #fdf3e1;
+  --ok: #1f8a3b;
+  --ok-bg: #e6f4ea;
+  --bad: #c53030; --bad-bg: #fdecec;
+  --band-newbie: rgba(125,133,144,.10);
+  --band-pupil: rgba(31,138,59,.10);
+  --band-specialist: rgba(3,168,158,.11);
+  --band-expert: rgba(47,79,216,.10);
+  --heat-0: #e6e9f0;
+  --heat-1: #c7d2fe;
+  --heat-2: #8ea2f5;
+  --heat-3: #4f6ae6;
+  --heat-4: #2a3fb0;
+  --f-display: "Unbounded", "Inter", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1117; --surface: #161b24; --surface-2: #1d2330; --ink: #e7eaf0; --muted: #98a2b3; --line: #2a3140;
+    --accent: #7b93ff; --accent-ink: #0e1117;
+    --newbie: #a0a8b4; --pupil: #4cc46a; --specialist: #33d1c4; --expert: #7b93ff;
+    --warn: #e3b25a; --warn-bg: #3a2e17; --ok: #4cc46a; --ok-bg: #18301f; --bad: #f07272; --bad-bg: #3a1c1c;
+    --band-newbie: rgba(160,168,180,.08); --band-pupil: rgba(76,196,106,.09); --band-specialist: rgba(51,209,196,.09); --band-expert: rgba(123,147,255,.10);
+    --heat-0: #222938; --heat-1: #2c3a6b; --heat-2: #3b52a6; --heat-3: #5b74e0; --heat-4: #9aaeff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1117; --surface: #161b24; --surface-2: #1d2330; --ink: #e7eaf0; --muted: #98a2b3; --line: #2a3140;
+  --accent: #7b93ff; --accent-ink: #0e1117;
+  --newbie: #a0a8b4; --pupil: #4cc46a; --specialist: #33d1c4; --expert: #7b93ff;
+  --warn: #e3b25a; --warn-bg: #3a2e17; --ok: #4cc46a; --ok-bg: #18301f; --bad: #f07272; --bad-bg: #3a1c1c;
+  --band-newbie: rgba(160,168,180,.08); --band-pupil: rgba(76,196,106,.09); --band-specialist: rgba(51,209,196,.09); --band-expert: rgba(123,147,255,.10);
+  --heat-0: #222938; --heat-1: #2c3a6b; --heat-2: #3b52a6; --heat-3: #5b74e0; --heat-4: #9aaeff;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+a { color: var(--accent); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.top-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-block: 12px; }
+.brand { display: flex; flex-direction: column; min-width: 0; }
+.brand h1 { font-family: var(--f-display); font-size: 1.15rem; font-weight: 700; margin: 0; letter-spacing: .01em; }
+.brand span { color: var(--muted); font-size: .82rem; }
+.save-state { margin-left: auto; font-size: .78rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--newbie); }
+.dot.cloud { background: var(--ok); } .dot.local { background: var(--warn); } .dot.err { background: var(--bad); }
+nav.tabs { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: thin; }
+nav.tabs button { font: 500 .88rem var(--f-body); color: var(--muted); background: transparent; border: 1px solid transparent; border-radius: 999px; padding: 6px 14px; cursor: pointer; white-space: nowrap; }
+nav.tabs button:hover { color: var(--ink); background: var(--surface-2); }
+nav.tabs button[aria-selected="true"] { color: var(--accent-ink); background: var(--accent); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main { padding-block: 22px 60px; }
+section.view { display: grid; gap: 20px; }
+h2 { font-family: var(--f-display); font-weight: 500; font-size: 1.12rem; margin: 0; text-wrap: balance; }
+h3 { font-size: .95rem; margin: 0; font-weight: 600; }
+.sub { color: var(--muted); font-size: .88rem; margin: 2px 0 0; max-width: 70ch; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; min-width: 0; }
+.panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 14px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.kpis.six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 1040px) { .kpis.six { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .kpis.six { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.week.compact { grid-template-columns: 1fr; border: 0; padding: 0; box-shadow: none; }
+.week.compact .side { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
+.week.compact .wn { display: none; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.kpi .label { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.kpi .val { font-family: var(--f-mono); font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.kpi .note { font-size: .8rem; color: var(--muted); }
+.bar { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.grid2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; }
+@media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+.rank { font-weight: 700; }
+.r-newbie { color: var(--newbie); } .r-pupil { color: var(--pupil); } .r-specialist { color: var(--specialist); } .r-expert { color: var(--expert); }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: .75rem; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.chip.s1 { background: var(--warn-bg); color: var(--warn); }
+.chip.s2 { background: var(--ok-bg); color: var(--ok); }
+.chip.now { background: var(--accent); color: var(--accent-ink); }
+.checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.checklist label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); }
+.checklist input { margin-top: 3px; accent-color: var(--accent); width: 16px; height: 16px; flex: none; }
+.checklist .t { font-weight: 600; font-size: .9rem; }
+.checklist .d { color: var(--muted); font-size: .82rem; }
+.checklist label:has(input:checked) { background: var(--ok-bg); border-color: transparent; }
+.checklist label:has(input:checked) .t { text-decoration: line-through; text-decoration-color: var(--ok); }
+form.inline { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field label { font-size: .75rem; color: var(--muted); font-weight: 600; }
+input[type=number], input[type=date], input[type=text], select, textarea { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; min-width: 0; }
+input[type=number] { width: 96px; font-family: var(--f-mono); }
+textarea { width: 100%; min-height: 64px; resize: vertical; font-size: .88rem; }
+.btn { font: 600 .88rem var(--f-body); background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+.btn.ghost { background: var(--surface-2); color: var(--ink); }
+.btn.small { padding: 4px 10px; font-size: .8rem; }
+.msg { font-size: .82rem; color: var(--muted); min-height: 1.2em; }
+.msg.err { color: var(--bad); }
+.chart-wrap { overflow-x: auto; }
+svg text { font-family: var(--f-mono); }
+.phase-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.phase-tabs button { font: 500 .82rem var(--f-body); border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 99px; padding: 5px 12px; cursor: pointer; }
+.phase-tabs button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--surface-2); }
+.phase-card { display: grid; gap: 10px; }
+.phase-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .84rem; color: var(--muted); }
+.phase-meta b { color: var(--ink); font-family: var(--f-mono); font-weight: 600; }
+.weeks { display: grid; gap: 10px; }
+.week { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); padding: 14px 16px; display: grid; grid-template-columns: 64px 1fr auto; gap: 8px 16px; align-items: start; }
+.week.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.week .wn { font-family: var(--f-mono); font-size: .8rem; color: var(--muted); line-height: 1.3; }
+.week .wn b { display: block; font-size: 1.25rem; color: var(--ink); }
+.week ul { margin: 6px 0 0; padding-left: 18px; font-size: .88rem; }
+.week ul li { margin: 2px 0; }
+.week .links { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px; font-size: .82rem; }
+.week .milestone { margin-top: 8px; font-size: .82rem; font-weight: 600; color: var(--expert); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: 500 .76rem var(--f-body); border: 0; background: var(--surface); color: var(--muted); padding: 6px 9px; cursor: pointer; border-right: 1px solid var(--line); white-space: nowrap; }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"].v0 { background: var(--surface-2); color: var(--ink); }
+.seg button[aria-pressed="true"].v1 { background: var(--warn-bg); color: var(--warn); }
+.seg button[aria-pressed="true"].v2 { background: var(--ok-bg); color: var(--ok); }
+.week .side { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+.week details { grid-column: 2 / -1; }
+.week summary { font-size: .8rem; color: var(--muted); cursor: pointer; }
+@media (max-width: 640px) {
+  .week { grid-template-columns: 1fr; }
+  .week .side { align-items: flex-start; }
+  .week details { grid-column: 1; }
+  .week .wn b { display: inline; margin-right: 8px; }
+}
+table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
+td.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.table-wrap { overflow-x: auto; }
+.heat { display: grid; grid-template-columns: 28px repeat(41, 14px); gap: 3px; font-family: var(--f-mono); font-size: .62rem; color: var(--muted); }
+.heat .c { width: 14px; height: 14px; border-radius: 3px; background: var(--heat-0); border: 0; padding: 0; cursor: pointer; }
+.heat .c.future { opacity: .35; cursor: default; }
+.heat .c.today { outline: 2px solid var(--ink); outline-offset: 0; }
+.legend { display: flex; gap: 4px; align-items: center; font-size: .72rem; color: var(--muted); }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.words { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.word { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--surface); cursor: pointer; }
+.word input { accent-color: var(--ok); margin-top: 4px; flex: none; }
+.word .en { font-family: var(--f-mono); font-weight: 600; font-size: .88rem; }
+.word .kk { color: var(--muted); font-size: .82rem; }
+.word:has(input:checked) { background: var(--ok-bg); border-color: transparent; }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.rule { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
+.rule h3 { margin-bottom: 6px; }
+.rule p { margin: 0; font-size: .88rem; color: var(--muted); }
+.timeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+@media (max-width: 640px) { .timeline { grid-template-columns: 1fr; } }
+.tl { border-radius: 8px; padding: 10px 12px; background: var(--surface-2); border-top: 4px solid var(--newbie); min-width: 0; }
+.tl.now { box-shadow: 0 0 0 2px var(--accent) inset; }
+.tl .nm { font-weight: 600; font-size: .86rem; }
+.tl .dt { font-size: .75rem; color: var(--muted); }
+.tl .tg { font-family: var(--f-mono); font-size: 1.05rem; font-weight: 600; margin-top: 4px; }
+.notice { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 10px 14px; font-size: .86rem; }
+.empty { color: var(--muted); font-size: .88rem; padding: 10px 0; }
+.del { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: .8rem; padding: 2px 6px; border-radius: 6px; }
+.del.armed { color: var(--bad); background: var(--surface-2); }
+.res-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.res { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--surface); font-size: .86rem; }
+.res a { font-weight: 600; text-decoration: none; }
+.res p { margin: 3px 0 0; color: var(--muted); font-size: .8rem; }
+@media (prefers-reduced-motion: no-preference) { .bar > i { transition: width .4s ease; } }
+.coach { border-left: 4px solid var(--accent); }
+.coach-msg { font-size: 1rem; line-height: 1.55; margin: 0 0 10px; max-width: 72ch; white-space: pre-line; }
+.coach-tasks { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: .92rem; }
+.coach-hist { margin-top: 12px; }
+.coach-hist summary { font-size: .8rem; color: var(--muted); cursor: pointer; }
+.coach-hist ol { margin: 8px 0 0; padding-left: 18px; font-size: .84rem; color: var(--muted); display: grid; gap: 6px; }
+.chip.behind { background: var(--warn-bg); color: var(--warn); }
+.chip.ahead, .chip.on { background: var(--ok-bg); color: var(--ok); }
+.planned { font-size: .76rem; color: var(--warn); font-weight: 600; }
+.plat { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.plat-card { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 6px; min-width: 0; }
+.plat-card h3 { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.plat-card .big { font-family: var(--f-mono); font-size: 1.35rem; font-weight: 600; }
+.plat-card .row { font-size: .84rem; color: var(--muted); }
+.plat-card ul { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 6px; font-size: .84rem; }
+.plat-card li a { font-weight: 600; text-decoration: none; }
+.probs td { vertical-align: middle; }
+.probs tr.ok td { background: var(--ok-bg); }
+.probs tr.tried td { background: var(--bad-bg); }
+.probs tr.ok td:first-child { box-shadow: inset 4px 0 0 var(--ok); }
+.probs tr.tried td:first-child { box-shadow: inset 4px 0 0 var(--bad); }
+.probs a { font-weight: 600; }
+.probs .nm { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.probs .tg { font-size: .74rem; color: var(--muted); text-align: right; }
+.probs .st { font-size: .76rem; font-weight: 600; white-space: nowrap; }
+.probs tr.ok .st { color: var(--ok); } .probs tr.tried .st { color: var(--bad); }
+.prob-sum { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: .86rem; color: var(--muted); margin: 10px 0; }
+.prob-sum b { color: var(--ink); font-family: var(--f-mono); }
+.plat-card code { font-family: var(--f-mono); font-size: .8rem; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="top-inner">
+      <div class="brand">
+        <h1>Expert-ке жол</h1>
+        <span>358 → 1600 · 16.11.2026 – 29.08.2027 · күніне 3 сағат</span>
+      </div>
+      <div class="save-state" id="saveState"><span class="dot" id="saveDot"></span><span id="saveText">Жүктелуде…</span></div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Бөлімдер">
+      <button role="tab" data-view="overview" aria-selected="true">Шолу</button>
+      <button role="tab" data-view="problems" aria-selected="false">Есептер</button>
+      <button role="tab" data-view="weeks" aria-selected="false">Апталық жоспар</button>
+      <button role="tab" data-view="rating" aria-selected="false">Рейтинг</button>
+      <button role="tab" data-view="log" aria-selected="false">Күнделік</button>
+      <button role="tab" data-view="icpc" aria-selected="false">ICPC есептері</button>
+      <button role="tab" data-view="words" aria-selected="false">Сөздік</button>
+      <button role="tab" data-view="rules" aria-selected="false">Ережелер</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- OVERVIEW -->
+  <section class="view" id="v-overview">
+    <div class="kpis six" id="kpis"></div>
+    <div class="panel coach">
+      <div class="panel-head">
+        <div><h2>Жаттықтырушы</h2><p class="sub" id="coachMeta">Мақсат өзгермейді: 29 тамыз 2027 жылға дейін Expert (1600).</p></div>
+        <span class="chip" id="coachChip"></span>
+      </div>
+      <div id="coachBody"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div><h2>Платформалар мен жарыстар</h2><p class="sub">Codeforces пен acmp 10–30 минут сайын автоматты жаңарады. Шешілген есептер күнделікке өзі қосылады.</p></div>
+      </div>
+      <div class="plat" id="platforms"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div><h2>Бес кезең</h2><p class="sub">Әр кезеңнің соңында рейтинг осы межеге жетуі керек. Ағымдағы кезең белгіленген.</p></div>
+      </div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-head"><div><h2>Бүгінгі 3 сағат</h2><p class="sub" id="todayLabel"></p></div></div>
+        <ul class="checklist" id="todayList"></ul>
+        <form class="inline" id="quickLog" style="margin-top:14px">
+          <div class="field"><label for="qHours">Сағат (бос = авто)</label><input type="number" id="qHours" min="0" max="16" step="0.5"></div>
+          <div class="field"><label for="qSolved">Шығарған есеп</label><input type="number" id="qSolved" min="0" max="60" step="1"></div>
+          <button class="btn" type="submit">Бүгінді сақтау</button>
+        </form>
+        <div class="msg" id="quickMsg"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><h2>Осы апта</h2><p class="sub" id="weekLabel"></p></div></div>
+        <div id="thisWeek"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div><h2>Апта кестесі</h2><p class="sub">Жарыс уақыттары Астана уақытымен (UTC+5) берілген.</p></div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Күн</th><th>Не істеу керек</th></tr></thead>
+          <tbody>
+            <tr><td>Дс – Жм</td><td>Аптаның тақырыбы: 30 мин теория + есептер. Codeforces Div. 2/3/4 раундтары әдетте 19:35-те басталады. Раунд болған кеші есептің орнына жарыс жазылады.</td></tr>
+            <tr><td>Сенбі</td><td>AtCoder Beginner Contest (17:00, 100 минут) немесе Codeforces виртуал жарысы.</td></tr>
+            <tr><td>Жексенбі</td><td>Жеңіл күн: аптаның жарыстарындағы шешпеген есептерді кейін шығару (upsolve), апта қорытындысы, тақырып күйін белгілеу. Кешке Codeforces раунды болса, қатысыңыз.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEMS -->
+  <section class="view" id="v-problems" hidden>
+    <div class="panel">
+      <div class="panel-head">
+        <div><h2>Аптаның есептері</h2><p class="sub">Codeforces-те Accepted алған есеп 10 минут ішінде өзі жасыл болады, қате жіберілгені қызыл болады. Қолмен белгілеудің қажеті жоқ. Тізім — тақырып бойынша ең көп шешілген есептер, сіздің рейтинг аралығыңызда.</p></div>
+        <span class="chip" id="probSync"></span>
+      </div>
+      <div class="phase-tabs" id="probTopics"></div>
+      <div class="prob-sum" id="probSum"></div>
+      <div class="phase-tabs" id="probFilter"></div>
+      <div class="table-wrap" style="margin-top:10px"><table class="probs"><thead><tr><th>№</th><th>Атауы</th><th>Рейтинг</th><th>Шешкендер</th><th>Күйі</th></tr></thead><tbody id="probRows"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- WEEKS -->
+  <section class="view" id="v-weeks" hidden>
+    <div class="panel phase-card">
+      <div class="panel-head">
+        <div><h2>41 апталық жоспар</h2><p class="sub">Әр аптаның тақырыбын меңгергенде күйін «Меңгердім» деп белгілеңіз. Жазба жасап, қиын тұстарды сақтап қоюға болады.</p></div>
+      </div>
+      <div class="phase-tabs" id="phaseTabs"></div>
+      <div class="phase-meta" id="phaseMeta"></div>
+    </div>
+    <div class="weeks" id="weekList"></div>
+  </section>
+
+  <!-- RATING -->
+  <section class="view" id="v-rating" hidden>
+    <div class="panel">
+      <div class="panel-head">
+        <div><h2>Рейтинг пен жоспар</h2><p class="sub">Үзік сызық — жоспарланған жол, тұтас сызық — сіздің нақты рейтингіңіз. Фондағы жолақтар Codeforces дәрежелерінің түсімен берілген.</p></div>
+      </div>
+      <div class="chart-wrap"><svg id="ratingChart" viewBox="0 0 900 340" width="100%" role="img" aria-label="Рейтинг графигі"></svg></div>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-head"><h2>Жарыс нәтижесін қосу</h2></div>
+        <form class="inline" id="ratingForm">
+          <div class="field"><label for="rDate">Күні</label><input type="date" id="rDate" required></div>
+          <div class="field"><label for="rVal">Рейтинг</label><input type="number" id="rVal" min="0" max="4000" required></div>
+          <div class="field" style="flex:1 1 180px"><label for="rName">Жарыс</label><input type="text" id="rName" placeholder="Мысалы: Codeforces Round (Div. 3)"></div>
+          <button class="btn" type="submit">Қосу</button>
+        </form>
+        <div class="msg" id="ratingMsg"></div>
+        <p class="sub" style="margin-top:8px">Жаңа аккаунттың алғашқы 6 жарысында Codeforces көрсетілетін рейтингке бонус қосып отырады (+500, +350, +250, +150, +100, +50). Сондықтан басында рейтинг тез өседі. Бұл қалыпты жағдай.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Тарих</h2></div>
+        <div class="table-wrap"><table><thead><tr><th>Күні</th><th>Рейтинг</th><th>Жарыс</th><th></th></tr></thead><tbody id="ratingRows"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOG -->
+  <section class="view" id="v-log" hidden>
+    <div class="kpis" id="logKpis"></div>
+    <div class="panel">
+      <div class="panel-head">
+        <div><h2>41 апталық белсенділік</h2><p class="sub">Әр шаршы — бір күн. Түсі неғұрлым қанық болса, сол күні соғұрлым көп сағат жұмыс істедіңіз. Күнді өңдеу үшін шаршыны басыңыз.</p></div>
+        <div class="legend">аз <i style="background:var(--heat-0)"></i><i style="background:var(--heat-1)"></i><i style="background:var(--heat-2)"></i><i style="background:var(--heat-3)"></i><i style="background:var(--heat-4)"></i> көп</div>
+      </div>
+      <div class="chart-wrap"><div class="heat" id="heat"></div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Күнді жазу</h2></div>
+      <form class="inline" id="logForm">
+        <div class="field"><label for="lDate">Күні</label><input type="date" id="lDate" required></div>
+        <div class="field"><label for="lHours">Сағат (бос = авто)</label><input type="number" id="lHours" min="0" max="16" step="0.5"></div>
+        <div class="field"><label for="lSolved">Есеп саны</label><input type="number" id="lSolved" min="0" max="60"></div>
+        <div class="field" style="flex:1 1 220px"><label for="lNote">Ескертпе</label><input type="text" id="lNote" placeholder="Не үйрендім, қай жерде қиналдым"></div>
+        <button class="btn" type="submit">Сақтау</button>
+      </form>
+      <div class="msg" id="logMsg"></div>
+    </div>
+  </section>
+
+  <!-- ICPC -->
+  <section class="view" id="v-icpc" hidden>
+    <div class="panel">
+      <div class="panel-head">
+        <div><h2>ICPC 2026 Қазақстан: 14 есеп</h2><p class="sub">Қиындық — менің бағам (ресми рейтинг емес). «Апта» бағаны — сол есепке дайын болатын аптаңыз. Expert деңгейінде N, A, D, J, H шешіледі, ал F, K, I есептеріне талпынып көруге болады.</p></div>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Есеп</th><th>Тақырып</th><th>Қиындық</th><th>Апта</th><th>Күйі</th></tr></thead><tbody id="icpcRows"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- WORDS -->
+  <section class="view" id="v-words" hidden>
+    <div class="panel">
+      <div class="panel-head">
+        <div><h2>Есеп шартының сөздігі</h2><p class="sub">Шарттарда ең жиі кездесетін сөздер. Күніне 5 сөз үйреніп, жатталғанын белгілеңіз. Басында Codeforces-тегі орысша нұсқаны оқи беріңіз, бірақ кейін сол шартты ағылшынша қайта оқып шығыңыз.</p></div>
+        <span class="chip" id="wordCount"></span>
+      </div>
+      <div class="words" id="wordGrid"></div>
+    </div>
+  </section>
+
+  <!-- RULES -->
+  <section class="view" id="v-rules" hidden>
+    <div class="panel">
+      <div class="panel-head"><div><h2>Егер… онда</h2><p class="sub">Жоспардан ауытқыған кезде не істеу керегін алдын ала шешіп қойыңыз.</p></div></div>
+      <div class="rules" id="rulesGrid"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Ресурстар</h2></div>
+      <div class="res-list" id="resList"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  // ---------- constants ----------
+  const START = new Date(2026, 10, 16); // Mon 16 Nov 2026
+  const END = new Date(2027, 7, 29);    // Sun 29 Aug 2027
+  const GOAL = 1600;
+  const DAY = 86400000;
+  const cf = (tag, range) => "https://codeforces.com/problemset?tags=" + encodeURIComponent(tag) + "," + range;
+  const CSES = ["CSES Problem Set", "https://cses.fi/problemset/"];
+
+  const PHASES = [
+    { id: 1, name: "Негіз", from: 1, to: 7, target: 900, range: "800–1000", perWeek: 35, cls: "newbie", goal: "C++ және STL-ді еркін қолдану, 800–1000 есептерді тұрақты шығару" },
+    { id: 2, name: "Pupil-ге жол", from: 8, to: 16, target: 1200, range: "1000–1300", perWeek: 30, cls: "pupil", goal: "Негізгі әдістер: префикс, екілік іздеу, сандар теориясы" },
+    { id: 3, name: "Specialist-ке жол", from: 17, to: 25, target: 1400, range: "1200–1500", perWeek: 25, cls: "specialist", goal: "Графтар, DP, интерактив, ағаштар" },
+    { id: 4, name: "Орта деңгей", from: 26, to: 33, target: 1500, range: "1400–1700", perWeek: 20, cls: "specialist", goal: "DSU, MST, Дейкстра, комбинаторика, деректер құрылымдары" },
+    { id: 5, name: "Expert", from: 34, to: 41, target: 1600, range: "1600–1800", perWeek: 18, cls: "expert", goal: "Ағаштағы DP, ойындар, геометрия, жарыс жылдамдығы" }
+  ];
+
+  const W = [
+    [1, "Орта және шаблон", ["VS Code немесе CLion + g++ орнату, Codeforces-те RU/EN тілін ауыстыру", "Жылдам енгізу: ios::sync_with_stdio(false); cin.tie(nullptr);", "Бірнеше тест жағдайы (t) бар есептің құрылымы", "long long және толып кету (overflow)"], [["Codeforces: implementation 800", cf("implementation", "800-800")], ["acmp.ru — бастауыш есептер", "https://acmp.ru/"]], "ICPC N есебін қайта шығару"],
+    [2, "Математика негіздері", ["Бүтін бөлу және қалдық (/, %)", "min, max, abs; жоғары дөңгелету: (a+b-1)/b", "Жұп/тақ сандар, қарапайым формулалар", "Шекті жағдайларды тексеру әдеті (n = 1, бірдей сандар, ең үлкен мәндер)"], [["Codeforces: math 800", cf("math", "800-800")]], ""],
+    [3, "Жолдар", ["std::string, s[i], s.size(), substr", "Әріптерді санау (cnt[26])", "Палиндром, лексикографиялық салыстыру"], [["Codeforces: strings 800–900", cf("strings", "800-900")]], "ICPC A есебі"],
+    [4, "Массив және толық перебор", ["Екі еселі цикл, барлық жұптарды тексеру", "Күрделілік: n ≤ 2·10⁵ болса, O(n²) уақытқа сыймайды", "Симуляция есептері"], [["Codeforces: brute force 800–1000", cf("brute force", "800-1000")]], ""],
+    [5, "Сұрыптау және STL", ["sort, reverse, өз компараторың", "pair, vector<pair<int,int>>", "Сұрыптаудан кейінгі ашкөз идея"], [["Codeforces: sortings 900–1000", cf("sortings", "900-1000")]], ""],
+    [6, "map, set және жиілік", ["map<int,int> арқылы санау", "set: бірегей элементтер, lower_bound", "Ең жиі кездесетін элемент"], [["Codeforces: data structures 900–1100", cf("data structures", "900-1100")]], "ICPC J есебі"],
+    [7, "Ашкөз алгоритм, бүтін геометрия, қайталау", ["Ашкөз таңдаудың неге дұрыс екенін түсіндіре білу", "Қашықтықты квадрат арқылы салыстыру (sqrt-сыз)", "1-кезеңнің барлық тақырыбын қайталау"], [["Codeforces: greedy 900–1000", cf("greedy", "900-1000")]], "ICPC D есебі · бақылау: N, A, D, J шешілді ме?"],
+    [8, "Префикстік қосындылар", ["pref[i] = pref[i-1] + a[i]", "Аралық қосындысын O(1)-де табу", "Екі өлшемді префикс"], [["USACO Guide: Prefix Sums", "https://usaco.guide/silver/prefix-sums"], CSES], ""],
+    [9, "Екілік іздеу", ["lower_bound / upper_bound", "Жауап бойынша екілік іздеу", "Шекаралармен (l, r) шексіз циклға түспеу"], [["Codeforces EDU: Binary Search", "https://codeforces.com/edu/course/2/lesson/6"], ["Codeforces: binary search 1000–1300", cf("binary search", "1000-1300")]], ""],
+    [10, "Екі көрсеткіш", ["Сырғымалы терезе", "Екі сұрыпталған массивті біріктіру"], [["Codeforces EDU: Two Pointers", "https://codeforces.com/edu/course/2/lesson/9"], ["Codeforces: two pointers 1000–1300", cf("two pointers", "1000-1300")]], ""],
+    [11, "Сандар теориясы 1", ["Бөлгіштерді √n-ге дейін іздеу", "Эратосфен елегі", "gcd, lcm (std::gcd)"], [["Codeforces: number theory 1000–1300", cf("number theory", "1000-1300")], ["e-maxx (орысша)", "https://e-maxx.ru/algo/"]], ""],
+    [12, "Модуль бойынша арифметика", ["(a+b)%m, (a·b)%m, теріс қалдықтар", "Жылдам дәрежелеу (binpow)", "10⁹+7 және 998 244 353 модульдері"], [["cp-algorithms: Binary Exponentiation", "https://cp-algorithms.com/algebra/binary-exp.html"], ["Codeforces: math 1100–1300", cf("math", "1100-1300")]], ""],
+    [13, "Биттік амалдар", ["&, |, ^, <<, >>", "XOR қасиеттері", "Барлық ішкі жиындарды маска арқылы аралау"], [["Codeforces: bitmasks 1000–1300", cf("bitmasks", "1000-1300")]], ""],
+    [14, "Конструктив және жұптылық", ["Жауапты өзің құрастыру (YES/NO + мысал)", "Жұптылық (parity) арқылы дәлелдеу", "Кіші жағдайларды қолмен шешіп, заңдылық табу"], [["Codeforces: constructive 1000–1300", cf("constructive algorithms", "1000-1300")]], ""],
+    [15, "Рекурсия және перебор", ["Рекурсия және тоқтау шарты", "Ішкі жиындар мен алмастыруларды генерациялау", "next_permutation"], [CSES, ["Codeforces: brute force 1100–1300", cf("brute force", "1100-1300")]], ""],
+    [16, "Қайталау және Div. 3 виртуалдары", ["2 виртуал Div. 3 жарысы", "Ең әлсіз 2 тақырыпқа 10 есептен", "Бақылау: рейтинг шамамен 1200"], [["Codeforces жарыстары", "https://codeforces.com/contests"]], ""],
+    [17, "Графтар: DFS", ["Көршілік тізімі (vector<int> g[N])", "DFS, байланысты компоненттер", "Тордағы DFS"], [["USACO Guide: Graph Traversal", "https://usaco.guide/silver/graph-traversal"], ["Codeforces: dfs 1200–1400", cf("dfs and similar", "1200-1400")]], ""],
+    [18, "BFS және ең қысқа жол", ["queue арқылы BFS", "Салмақсыз графтағы қашықтық", "Тордағы BFS"], [CSES, ["Codeforces: graphs 1200–1400", cf("graphs", "1200-1400")]], ""],
+    [19, "DP 1", ["Күй және ауысу", "Баспалдақ және тиын есептері", "LIS, O(n²)"], [CSES, ["Codeforces: dp 1200–1400", cf("dp", "1200-1400")]], ""],
+    [20, "DP 2", ["Екі өлшемді DP: тордағы жолдар", "Рюкзак (knapsack)", "LCS"], [CSES, ["Codeforces: dp 1300–1500", cf("dp", "1300-1500")]], ""],
+    [21, "Ашкөз алгоритм 2", ["Аралықтарды сұрыптау", "Exchange argument (алмастыру арқылы дәлелдеу)", "priority_queue"], [["Codeforces: greedy 1300–1500", cf("greedy", "1300-1500")]], ""],
+    [22, "Интерактивті есептер", ["Әр сұраудан кейін endl немесе fflush", "Интерактивті екілік іздеу", "Сұраулар санын алдын ала есептеу"], [["Codeforces: interactive 1200–1600", cf("interactive", "1200-1600")]], "ICPC H есебі"],
+    [23, "Ағаштар негіздері", ["Ағаштағы DFS, ата-ана", "Ішкі ағаш өлшемі, тереңдік", "Ағаштың диаметрі"], [CSES, ["Codeforces: trees 1200–1500", cf("trees", "1200-1500")]], ""],
+    [24, "Стек, кезек, жақшалар", ["stack, deque", "Монотонды стек", "Жақшалар тізбегі: баланс және префикс минимумы"], [["Codeforces: data structures 1200–1500", cf("data structures", "1200-1500")]], "ICPC F есебіне дайындық"],
+    [25, "Қайталау және Div. 2 виртуалдары", ["Div. 2 A–C есептерін жылдам шешу", "Upsolve", "Бақылау: рейтинг шамамен 1400"], [["Codeforces жарыстары", "https://codeforces.com/contests"]], ""],
+    [26, "DSU", ["find / union, path compression", "Компоненттер санын жүргізу"], [["Codeforces EDU: DSU", "https://codeforces.com/edu/course/2/lesson/7"], ["Codeforces: dsu 1400–1700", cf("dsu", "1400-1700")]], ""],
+    [27, "Дейкстра және топологиялық сұрыптау", ["priority_queue арқылы Дейкстра", "DAG, топологиялық сұрыптау, DAG-тағы DP"], [CSES, ["Codeforces: shortest paths 1400–1700", cf("shortest paths", "1400-1700")]], ""],
+    [28, "Минималды қаңқалы ағаш (MST)", ["Краскал алгоритмі (DSU арқылы)", "Прим алгоритмі", "MST қасиеттері"], [["Codeforces: graphs 1500–1700", cf("graphs", "1500-1700")]], "ICPC M есебіне дайындық"],
+    [29, "Комбинаторика", ["Факториалдар, nCr mod p", "Ферма теоремасы арқылы кері элемент", "Санау принциптері"], [["Codeforces: combinatorics 1400–1700", cf("combinatorics", "1400-1700")]], ""],
+    [30, "DP 3", ["Маскалы DP", "Аралықтағы DP (кіріспе)"], [["Codeforces: dp 1500–1700", cf("dp", "1500-1700")]], ""],
+    [31, "Фенвик ағашы", ["Префикстік қосынды + жаңарту, O(log n)", "Инверсиялар санын табу"], [["cp-algorithms: Fenwick Tree", "https://cp-algorithms.com/data_structures/fenwick.html"], ["Codeforces: data structures 1500–1700", cf("data structures", "1500-1700")]], ""],
+    [32, "Сегменттер ағашы", ["Қосынды/минимум сұраулары", "Нүктелік жаңарту"], [["Codeforces EDU: Segment Tree", "https://codeforces.com/edu/course/2/lesson/4"], ["Codeforces: data structures 1500–1800", cf("data structures", "1500-1800")]], ""],
+    [33, "Қайталау", ["Upsolve", "Әлсіз тақырыптар", "Бақылау: рейтинг шамамен 1500"], [["Codeforces жарыстары", "https://codeforces.com/contests"]], ""],
+    [34, "Ағаштағы DP және LCA", ["Ішкі ағаштағы DP", "Binary lifting, LCA"], [CSES, ["Codeforces: trees 1600–1800", cf("trees", "1600-1800")]], ""],
+    [35, "Ойындар теориясы", ["Ұту және ұтылу күйлері", "Ним ойыны", "Sprague–Grundy теоремасы"], [["Codeforces: games 1500–1800", cf("games", "1500-1800")]], "ICPC G есебіне кіріспе"],
+    [36, "Геометрия негіздері", ["Векторлық көбейтінді, бұрылыс бағыты", "Кесінділердің қиылысуы", "long long арқылы дәл есептеу"], [CSES, ["Codeforces: geometry 1500–1800", cf("geometry", "1500-1800")]], "ICPC C есебіне кіріспе"],
+    [37, "Жолдар алгоритмдері", ["Префикс-функция (KMP)", "Z-функция", "Хэштеу"], [["e-maxx: жолдар (орысша)", "https://e-maxx.ru/algo/"], ["Codeforces: strings 1600–1800", cf("strings", "1600-1800")]], ""],
+    [38, "Аралас есептер 1600–1800", ["Математика мен конструктивтің аралас есептері", "Күн сайын рейтингі 1700-ден жоғары 1 есеп"], [["Codeforces: constructive 1600–1800", cf("constructive algorithms", "1600-1800")]], ""],
+    [39, "Жарыс симуляциясы", ["Аптасына 2 виртуал Div. 2", "A–C есептерін 60 минутта шешу"], [["Codeforces жарыстары", "https://codeforces.com/contests"]], ""],
+    [40, "Әлсіз тақырыптар аптасы", ["«Оқып жатырмын» күйінде қалған тақырыптар", "Әрқайсысына 5 есептен"], [["Codeforces Problemset", "https://codeforces.com/problemset"]], ""],
+    [41, "Қорытынды", ["Осы ICPC жинағын 5 сағат ішінде виртуал түрде шешу", "Expert рейтингіне жету үшін соңғы жарыстар"], [["Codeforces жарыстары", "https://codeforces.com/contests"]], "ICPC: N, A, D, J, H + F/K/I есептеріне талпыныс"]
+  ];
+
+  const ICPC = [
+    ["N", "Nuts and Bolts", "Математика", 800, 1], ["A", "AALEX.EXE", "Жолдар, сұрыптау", 1100, 3], ["D", "Divide and Count", "Шеңберлер, бүтін геометрия", 1200, 7],
+    ["J", "Just Stack It", "Ашкөз алгоритм, санау", 1300, 7], ["H", "Hidden Integer", "Интерактив, сандар теориясы", 1700, 22], ["K", "KitKat Kit", "Конструктив, ашкөз алгоритм", 1900, 38],
+    ["I", "Inverse Exchange", "Конструктив, жұптылық", 2000, 38], ["F", "Four Pieces", "Жақшалар, комбинаторика", 2000, 41], ["E", "Efficient Packing", "Жағдайларды қарастыру, 3D", 2100, 0],
+    ["M", "Museum", "MST, DSU, графтар", 2300, 0], ["G", "Goin’ Round", "Ойындар теориясы", 2400, 0], ["C", "Cable Network", "Есептеу геометриясы", 2500, 0],
+    ["L", "Lost on a Train", "Күйлер графы, жолдар", 2500, 0], ["B", "Binary Search Trees", "Ағаштағы DP, комбинаторика", 2700, 0]
+  ];
+
+  const WORDS = [
+    ["integer", "бүтін сан"], ["array", "массив"], ["string", "жол"], ["distinct", "әртүрлі"], ["denote", "белгілеу"], ["at most", "ең көбі"],
+    ["at least", "кемінде"], ["exceed", "асып кету"], ["guaranteed", "кепілдік беріледі"], ["consecutive", "қатарынан келетін"], ["subsequence", "ішкі тізбек"], ["substring", "ішкі жол"],
+    ["permutation", "алмастыру (перестановка)"], ["modulo", "модуль бойынша"], ["remainder", "қалдық"], ["divisible", "бөлінеді"], ["prime", "жай сан"], ["query", "сұрау"],
+    ["vertex / vertices", "төбе / төбелер"], ["edge", "қабырға"], ["tree", "ағаш"], ["root", "түбір"], ["path", "жол, маршрут"], ["adjacent", "көршілес"],
+    ["grid", "тор"], ["cell", "ұяшық"], ["row", "жол (кестеде)"], ["column", "баған"], ["segment", "кесінді"], ["interval", "аралық"],
+    ["non-negative", "теріс емес"], ["positive", "оң"], ["strictly increasing", "қатаң өсетін"], ["non-decreasing", "кемімейтін"], ["lexicographically smallest", "лексикографиялық ең кіші"], ["minimum possible", "мүмкін болатын ең аз"],
+    ["determine", "анықтау"], ["impossible", "мүмкін емес"], ["print / output", "шығару"], ["each of the following n lines", "келесі n жолдың әрқайсысы"], ["test case", "тест жағдайы"], ["sum of n over all test cases", "барлық тест жағдайларындағы n-нің қосындысы"],
+    ["pair", "жұп"], ["triple", "үштік"], ["occurrence", "кездесу"], ["frequency", "жиілік"], ["swap", "орындарын ауыстыру"], ["reverse", "кері айналдыру"],
+    ["operation", "амал, операция"], ["optimal", "оңтайлы"], ["alternately", "кезекпен"], ["parity", "жұптылық"], ["even / odd", "жұп / тақ"], ["inclusive", "қоса алғанда"],
+    ["respectively", "сәйкесінше"], ["otherwise", "әйтпесе"], ["such that", "… болатындай"], ["if there are multiple answers, print any", "бірнеше жауап болса, кез келгенін шығар"], ["intersect", "қиылысу"], ["coordinates", "координаталар"]
+  ];
+
+  const ROUTINE = [
+    ["20 мин · сөздік + теория", "5 жаңа сөз, аптаның тақырыбы бойынша қысқа оқу"],
+    ["1,5–2 сағ · есептер", "Әр есепке 30–45 мин өз бетіңізбен ойланыңыз, сосын редакционалды оқыңыз, кодты қарамай қайта жазыңыз"],
+    ["30 мин · upsolve және жазба", "Шешпеген есептің идеясын дәптерге: «не болды, неге таппадым»"],
+    ["Дашбордты жаңарту", "Сағатты, есеп санын, тақырып күйін белгілеу"]
+  ];
+
+  const RULES = [
+    ["Нәтижені тез жазғым келсе", "Telegram-дағы ботқа жазыңыз: /log 3 6 (3 сағат, 6 есеп), /done all, /topic 3 2, /status. Codeforces-тегі есептер мен рейтинг өздігінен қосылады, сағатты ғана жазсаңыз жеткілікті."],
+    ["Жарыс болса", "Codeforces жарысына 48 сағат қалғанда хабарландыру, басталарға 1 сағат қалғанда ескерту келеді. Тізімді көру: /contests. Жарыстан кейін рейтинг өзгерісі де өзі келеді."],
+    ["Есепке 40 минут отырып шыға алмасам", "Редакционалды оқыңыз да, кодты қарамай өзіңіз жазыңыз. Есепті белгілеп қойып, 2–3 күннен кейін қайта шығарыңыз."],
+    ["Бір күнді жіберіп алсам", "Келесі күні екі есе жұмыс істемеңіз, жоспарды сол жерден жалғастырыңыз. Жексенбі — буфер күн."],
+    ["Жарыстан кейін рейтинг түссе", "Бұл қалыпты жағдай. Бір жарысқа емес, соңғы 5 жарыстың үрдісіне қараңыз. Шешпеген есептерді міндетті түрде кейін шығарыңыз."],
+    ["3 апта бойы рейтинг өспесе", "Тақырыптар тізімінен әлсіз тұсыңызды табыңыз. Бір апта бойы рейтингіңізден 200 жоғары есептерді шығарыңыз."],
+    ["Емтихан немесе ауыр апта болса", "Ең азы күніне 1 сағат: 2 есеп + 5 сөз. Апта күйін «Оқып жатырмын» күйінде қалдырып, кейін аяқтаңыз."],
+    ["Ауырып қалсам немесе шаршасам", "Толық демалыңыз, 7–8 сағат ұйықтаңыз. 1 аптаға кешігу жоспарды бұзбайды: 40-апта әдейі буфер ретінде қалдырылған."],
+    ["Шартты түсінбесем", "Орысша нұсқасын оқыңыз (Codeforces → RU). Кейін ағылшынша қайта оқып, жаңа сөздерді «Сөздік» бөліміне қосыңыз."],
+    ["Жарыс уақыты сабақпен сәйкес келсе", "Сол раундты кейін виртуал түрде шығарыңыз (Codeforces → Virtual participation). Нәтижесі бірдей пайдалы."],
+    ["Көшіргім келсе (кодты қарап)", "Шешімді оқуға болады, бірақ кодты көшіруге болмайды. Идеяны түсініп, өзіңіз жазыңыз, әйтпесе білім қалмайды."],
+    ["ICPC-ге команда керек болса", "ICPC — 3 адамдық командалық жарыс. Деңгейі шамалас 2 адам тауып, сенбі сайын бірге виртуал шығарыңыз."]
+  ];
+
+  const RES = [
+    ["Codeforces (орысша интерфейс)", "https://codeforces.com/?locale=ru", "Шарттардың көбінің орысша нұсқасы бар"],
+    ["Codeforces EDU", "https://codeforces.com/edu/courses", "ITMO курсы: бейне + есептер (орысша/ағылшынша)"],
+    ["CSES Problem Set", "https://cses.fi/problemset/", "Тақырып бойынша 300+ классикалық есеп"],
+    ["USACO Guide", "https://usaco.guide/", "Bronze → Silver → Gold, тақырыптар реті бойынша"],
+    ["e-maxx.ru", "https://e-maxx.ru/algo/", "Алгоритмдер, орысша"],
+    ["cp-algorithms", "https://cp-algorithms.com/", "e-maxx-тің ағылшынша, жаңартылған нұсқасы"],
+    ["acmp.ru", "https://acmp.ru/", "Бастауыштарға арналған орысша есептер"],
+    ["AtCoder", "https://atcoder.jp/", "Сенбі 17:00 — ABC, шарттары қысқа әрі таза"]
+  ];
+
+  // ---------- state ----------
+  const EMPTY = () => ({ weeks: {}, notes: {}, ratings: [], log: {}, icpc: {}, words: {}, v: 1 });
+  let state = EMPTY();
+  let coach = null, plan = null, ext = null; // written by the cloud coach; read-only on the page
+  const solvedOf = L => !L ? 0 : Math.max(+L.s || 0, (+L.cf || 0) + (+L.acmp || 0));
+  // hours: the student's own value if entered, otherwise the estimate from Codeforces submission times (ha)
+  const hoursOf = L => !L ? 0 : (typeof L.h === "number" ? L.h : (+L.ha || 0));
+  const autoHoursHint = L => L && +L.ha > 0 ? "авто: " + L.ha : "авто";
+  function plannedTopics(cal) {
+    const s = plan && plan.schedule && plan.schedule[String(cal)];
+    if (Array.isArray(s) && s.length) return s.map(Number).filter(n => n >= 1 && n <= 41);
+    return [cal];
+  }
+  function plannedWeekOf(topic) {
+    if (!plan || !plan.schedule) return topic;
+    for (const [k, v] of Object.entries(plan.schedule)) if (Array.isArray(v) && v.map(Number).includes(topic)) return +k;
+    return null;
+  }
+  function perWeekGoal(cal) {
+    const v = plan && plan.perWeek && plan.perWeek[String(cal)];
+    return typeof v === "number" && v > 0 ? v : phaseOf(Math.max(1, cal)).perWeek;
+  }
+  const LS_KEY = "expert-jolu-state-v1";
+  function normalize(o) {
+    const s = EMPTY();
+    if (!o || typeof o !== "object") return s;
+    for (const k of ["weeks", "notes", "log", "icpc", "words"]) if (o[k] && typeof o[k] === "object" && !Array.isArray(o[k])) s[k] = { ...o[k] };
+    if (Array.isArray(o.ratings)) s.ratings = o.ratings.filter(r => r && typeof r.rating === "number" && typeof r.date === "string").map(r => ({ ...r }));
+    return s;
+  }
+
+  // ---------- dates ----------
+  const pad = n => String(n).padStart(2, "0");
+  const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  const parseISO = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+  const MONTHS = ["қаң", "ақп", "нау", "сәу", "мам", "мау", "шіл", "там", "қыр", "қаз", "қар", "жел"];
+  const fmt = d => d.getDate() + " " + MONTHS[d.getMonth()];
+  const fmtY = d => d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear();
+  const weekStart = n => new Date(START.getTime() + (n - 1) * 7 * DAY);
+  const curWeek = () => { const diff = Math.floor((today() - START) / DAY); return diff < 0 ? 0 : Math.min(41, Math.floor(diff / 7) + 1); };
+  const phaseOf = n => PHASES.find(p => n >= p.from && n <= p.to) || PHASES[0];
+  const rankOf = r => r >= 1600 ? ["Expert", "expert"] : r >= 1400 ? ["Specialist", "specialist"] : r >= 1200 ? ["Pupil", "pupil"] : ["Newbie", "newbie"];
+
+  // ---------- storage ----------
+  const store = { ref: null, mode: "local", seq: 0, saved: 0, writing: false, timer: null };
+  function setSaveState(mode, text) {
+    const dot = document.getElementById("saveDot");
+    dot.className = "dot " + (mode === "cloud" ? "cloud" : mode === "err" ? "err" : mode === "local" ? "local" : "");
+    document.getElementById("saveText").textContent = text;
+  }
+  function loadLocal() { try { const raw = localStorage.getItem(LS_KEY); if (raw) return normalize(JSON.parse(raw)); } catch (e) {} return null; }
+  function saveLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+  function hasData(s) { return s.ratings.length || Object.keys(s.weeks).length || Object.keys(s.log).length || Object.keys(s.icpc).length || Object.keys(s.words).length; }
+  // ---------- Supabase (source of truth when reachable) ----------
+  const SB_SERVER = "Supabase", SB_PROJECT = "cjsswohhmxsbfdpaevkp";
+  const cloud = { mcp: null, queue: [], writing: false, timer: null, poll: null };
+  function parseSql(res) {
+    const p = res && res.payload;
+    let txt = "";
+    if (typeof p === "string") txt = p;
+    else if (p && typeof p.result === "string") txt = p.result;
+    else if (res && Array.isArray(res.content) && res.content[0] && typeof res.content[0].text === "string") txt = res.content[0].text;
+    if (Array.isArray(p)) return p;
+    const m = txt.match(/<untrusted-data-[^>]*>\s*([\s\S]*?)\s*<\/untrusted-data-/);
+    try { return JSON.parse(m ? m[1] : txt); } catch (e) { return null; }
+  }
+  async function sql(query) {
+    return parseSql(await cloud.mcp.callTool(SB_SERVER, "execute_sql", { project_id: SB_PROJECT, query }, { cache: false }));
+  }
+  async function loadCloud() {
+    const rows = await sql("select id, data from public.docs where id in ('state','coach','plan','ext');");
+    if (!Array.isArray(rows)) throw { code: "parse" };
+    const by = Object.fromEntries(rows.map(r => [r.id, r.data]));
+    ext = by.ext && typeof by.ext === "object" ? by.ext : null;
+    if (cloud.queue.length || cloud.writing) { renderPlatforms(); return; } // don't clobber pending edits
+    if (by.state) { state = normalize(by.state); saveLocal(); }
+    coach = by.coach && by.coach.message ? by.coach : null;
+    plan = by.plan && (by.plan.schedule || by.plan.targetLine) ? by.plan : null;
+    renderAll();
+    setSaveState("cloud", "Supabase-пен синхрондалды");
+  }
+  const sqlStr = s => "'" + String(s).replace(/'/g, "''") + "'";
+  function sqlJson(v) {
+    const j = JSON.stringify(v === undefined ? null : v);
+    let tag = "j"; while (j.includes("$" + tag + "$")) tag += "x";
+    return "$" + tag + "$" + j + "$" + tag + "$::jsonb";
+  }
+  async function flushCloud() {
+    if (cloud.writing || !cloud.queue.length) return;
+    cloud.writing = true;
+    const ops = cloud.queue.splice(0, cloud.queue.length);
+    const query = ops.map(([p, v]) => "select public.patch_state(array[" + p.map(sqlStr).join(",") + "]::text[], " + sqlJson(v) + ");").join("\n");
+    setSaveState("cloud", "Сақталуда…");
+    try {
+      await sql(query);
+      setSaveState("cloud", "Supabase-ке сақталды");
+    } catch (e) {
+      const code = e && e.code;
+      if (code === "server_unavailable" || code === "upstream_error" || code === "rate_limited") {
+        cloud.queue.unshift(...ops); // patches are idempotent, safe to resend
+        cloud.writing = false;
+        setSaveState("err", "Supabase жауап бермеді, қайта жіберілуде…");
+        clearTimeout(cloud.timer); cloud.timer = setTimeout(flushCloud, 4000 + Math.random() * 3000);
+        return;
+      }
+      setSaveState("err", code === "needs_reauth" ? "Supabase қосылымын claude.ai → Settings → Connectors бөлімінен қайта қосыңыз" : "Supabase-ке сақталмады, осы құрылғыда сақталды");
+    }
+    cloud.writing = false;
+    if (cloud.queue.length) flushCloud();
+  }
+  async function initCloud() {
+    let mcp = null;
+    try { mcp = window.claude && typeof window.claude.use === "function" ? await window.claude.use("mcp") : null; } catch (e) { mcp = null; }
+    if (!mcp) return false;
+    cloud.mcp = mcp;
+    setSaveState("", "Supabase-ке қосылуда…");
+    try {
+      await loadCloud();
+    } catch (e) {
+      cloud.mcp = null;
+      const code = e && e.code;
+      if (code === "server_not_connected") setSaveState("local", "Supabase коннекторы қосылмаған");
+      return false;
+    }
+    const refresh = () => { if (document.visibilityState === "visible" && cloud.mcp) loadCloud().catch(() => {}); };
+    cloud.poll = setInterval(refresh, 60000);
+    document.addEventListener("visibilitychange", refresh);
+    return true;
+  }
+
+  function commit(path, value) {
+    store.seq++;
+    saveLocal();
+    if (cloud.mcp && path) {
+      cloud.queue.push([path, value === undefined ? null : value]);
+      clearTimeout(cloud.timer); cloud.timer = setTimeout(flushCloud, 400);
+      return;
+    }
+    clearTimeout(store.timer);
+    store.timer = setTimeout(flush, 600);
+    if (store.ref) setSaveState("cloud", "Сақталуда…");
+  }
+  async function flush() {
+    if (!store.ref) { store.saved = store.seq; return; }
+    if (store.writing) { store.timer = setTimeout(flush, 400); return; }
+    store.writing = true;
+    const target = store.seq;
+    try {
+      await store.ref.set(JSON.parse(JSON.stringify(state)));
+      store.saved = target;
+      setSaveState("cloud", "Сақталды");
+    } catch (e) {
+      const code = e && e.code;
+      if (code === "unavailable") { store.writing = false; store.timer = setTimeout(flush, 1500 + Math.random() * 1000); return; }
+      setSaveState("err", code === "quota_exceeded" ? "Орын бітті: ескі жазбаларды өшіріңіз" : "Бұлтқа сақталмады, осы құрылғыда сақталды");
+    }
+    store.writing = false;
+    if (store.seq > store.saved && store.ref) store.timer = setTimeout(flush, 300);
+  }
+  async function initStore() {
+    const local = loadLocal();
+    if (local) { state = local; renderAll(); }
+    if (await initCloud()) return;
+    let db = null;
+    try { db = window.claude && typeof window.claude.use === "function" ? await window.claude.use("db") : null; } catch (e) { db = null; }
+    if (!db) { setSaveState("local", "Осы құрылғыда сақталады"); return; }
+    let ref;
+    try { ref = db.doc("tracker/state"); } catch (e) { setSaveState("local", "Осы құрылғыда сақталады"); return; }
+    store.ref = ref;
+    setSaveState("", "Бұлтпен байланысуда…");
+    const slow = setTimeout(() => setSaveState("local", "Бұлтқа әлі қосылмады, осы құрылғыда сақталуда"), 10000);
+    ref.onSnapshot(snap => {
+      if (!snap.metadata.fromCache) clearTimeout(slow);
+      if (snap.exists) {
+        if (store.seq === store.saved && !store.writing) { state = normalize(snap.data()); saveLocal(); renderAll(); }
+        if (!snap.metadata.fromCache) setSaveState("cloud", "Бұлтта сақталады");
+      } else if (!snap.metadata.fromCache) {
+        setSaveState("cloud", "Бұлтта сақталады");
+        if (hasData(state)) commit();
+      }
+    }, err => {
+      clearTimeout(slow);
+      store.ref = null;
+      setSaveState("local", "Бұлт қолжетімсіз, осы құрылғыда сақталады");
+    });
+    try {
+      db.doc("tracker/coach").onSnapshot(s => { coach = s.exists ? s.data() : null; renderCoach(); }, () => {});
+      db.doc("tracker/plan").onSnapshot(s => { plan = s.exists ? s.data() : null; renderAll(); }, () => {});
+    } catch (e) {}
+  }
+
+  function renderCoach() {
+    const body = $("coachBody"); body.textContent = "";
+    const chip = $("coachChip");
+    if (!coach || !coach.message) {
+      chip.textContent = ""; chip.className = "chip";
+      body.append(el("p", { class: "empty", text: "Жаттықтырушы күн сайын 07:00, 15:00 және 19:00-де осы жерге бүгінгі тапсырмаларды жазып, Telegram-ға хабарлама жібереді. Жексенбі сайын жоспарды сіздің нәтижеңізге қарай қайта құрады." }));
+      return;
+    }
+    const st = coach.status === "behind" ? ["behind", "Артта қалып барасыз"] : coach.status === "ahead" ? ["ahead", "Жоспардан алдасыз"] : ["on", "Жоспар бойынша"];
+    chip.className = "chip " + st[0];
+    chip.textContent = st[1] + (typeof coach.deltaWeeks === "number" && coach.deltaWeeks !== 0 ? " · " + Math.abs(coach.deltaWeeks) + " апта" : "");
+    $("coachMeta").textContent = "Мақсат өзгермейді: 29 тамыз 2027 жылға дейін Expert (1600)" + (coach.updated ? " · жаңартылды: " + coach.updated : "");
+    body.append(el("p", { class: "coach-msg", text: String(coach.message) }));
+    if (Array.isArray(coach.tasks) && coach.tasks.length) {
+      const ol = el("ol", { class: "coach-tasks" });
+      coach.tasks.forEach(t => ol.append(el("li", { text: String(t) })));
+      body.append(el("h3", { text: "Бүгінгі тапсырмалар", style: "margin:6px 0" }), ol);
+    }
+    if (plan && plan.reason) body.append(el("p", { class: "sub", style: "margin-top:10px", text: "Жоспардағы соңғы өзгеріс (" + (plan.updated || "") + "): " + plan.reason }));
+    if (Array.isArray(coach.history) && coach.history.length) {
+      const det = el("details", { class: "coach-hist" });
+      const ol = el("ol");
+      coach.history.slice(-10).reverse().forEach(h => ol.append(el("li", { text: (h.date || "") + (h.kind ? " · " + h.kind : "") + " — " + (h.text || "") })));
+      det.append(el("summary", { text: "Бұрынғы хабарламалар" }), ol);
+      body.append(det);
+    }
+  }
+
+  // ---------- helpers ----------
+  const $ = id => document.getElementById(id);
+  const el = (tag, attrs, ...kids) => {
+    const n = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else if (v !== null && v !== undefined) n.setAttribute(k, v);
+    }
+    for (const kid of kids) if (kid !== null && kid !== undefined) n.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    return n;
+  };
+  const latestRating = () => { if (!state.ratings.length) return null; return [...state.ratings].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0).at(-1); };
+  const weekStatus = n => state.weeks[n] || 0;
+  const mastered = () => W.filter(w => weekStatus(w[0]) === 2).length;
+  function solvedInRange(a, b) { let s = 0, h = 0; for (const [d, v] of Object.entries(state.log)) { const t = parseISO(d); if (t >= a && t < b) { s += solvedOf(v); h += hoursOf(v); } } return { s, h: Math.round(h * 10) / 10 }; }
+  function streak() {
+    let d = today(), n = 0;
+    const has = x => { const v = state.log[iso(x)]; return v && (hoursOf(v) > 0 || solvedOf(v) > 0); };
+    if (!has(d)) d = new Date(d.getTime() - DAY);
+    while (has(d)) { n++; d = new Date(d.getTime() - DAY); }
+    return n;
+  }
+
+  // ---------- render: overview ----------
+  function renderOverview() {
+    const wk = curWeek(), ph = phaseOf(Math.max(1, wk));
+    const lr = latestRating();
+    const r = ext && ext.cf && ext.cf.lastSync && +ext.cf.rating > 0 ? +ext.cf.rating : (lr ? lr.rating : null);
+    const [rk, rc] = r === null ? ["—", "newbie"] : rankOf(r);
+    const daysLeft = Math.max(0, Math.ceil((END - today()) / DAY));
+    const m = mastered();
+    const expected = Math.max(0, wk - 1);
+    const diff = m - expected;
+    const ws = weekStart(Math.max(1, wk));
+    const thisWeek = solvedInRange(ws, new Date(ws.getTime() + 7 * DAY));
+    const pct = r === null ? 0 : Math.max(0, Math.min(100, (r / GOAL) * 100));
+    const k = $("kpis"); k.textContent = "";
+    const kpi = (label, val, note, cls, extra) => el("div", { class: "kpi" }, el("span", { class: "label", text: label }), el("span", { class: "val " + (cls || ""), text: val }), note ? el("span", { class: "note", text: note }) : null, extra || null);
+    k.append(
+      kpi("Қазіргі рейтинг", r === null ? "—" : String(r), r === null ? "«Рейтинг» бөліміне енгізіңіз" : rk + " · мақсатқа " + Math.max(0, GOAL - r) + " қалды", "r-" + rc, el("div", { class: "bar", style: "margin-top:6px" }, el("i", { style: "width:" + pct + "%" }))),
+      kpi("Апта", wk === 0 ? "0/41" : wk + "/41", wk === 0 ? "Жоспар 16 қарашада басталады" : ph.name + " кезеңі"),
+      kpi("Меңгерілген тақырып", m + "/41", wk <= 1 ? "Жоспар енді басталды" : diff >= 0 ? (diff === 0 ? "Жоспар бойынша" : diff + " апта алдасыз") : (-diff) + " апта артта қалдыңыз", diff < 0 && wk > 1 ? "" : ""),
+      kpi("Осы аптадағы есеп", thisWeek.s + "/" + perWeekGoal(wk), thisWeek.h + " сағат жұмыс", "", el("div", { class: "bar", style: "margin-top:6px" }, el("i", { style: "width:" + Math.min(100, thisWeek.s / perWeekGoal(wk) * 100) + "%" }))),
+      kpi("Үзіліссіз күн", String(streak()), "Қатарынан жұмыс істеген күн"),
+      kpi("Мақсатқа дейін", String(daysLeft), "күн · 29 тамыз 2027")
+    );
+    // timeline
+    const tl = $("timeline"); tl.textContent = "";
+    for (const p of PHASES) {
+      const a = weekStart(p.from), b = new Date(weekStart(p.to).getTime() + 6 * DAY);
+      tl.append(el("div", { class: "tl" + (p === ph && wk > 0 ? " now" : ""), style: "border-top-color: var(--" + p.cls + ")" },
+        el("div", { class: "nm", text: p.id + ". " + p.name }),
+        el("div", { class: "dt", text: fmt(a) + " – " + fmt(b) + " · " + (p.to - p.from + 1) + " апта" }),
+        el("div", { class: "tg r-" + rankOf(p.target)[1], text: "≥ " + p.target }),
+        el("div", { class: "dt", text: "Есептер: " + p.range })
+      ));
+    }
+    // today
+    const t = iso(today());
+    $("todayLabel").textContent = fmtY(today()) + " · әр қадамды орындаған сайын белгілеңіз";
+    const tv = state.log[t] || {};
+    const ul = $("todayList"); ul.textContent = "";
+    ROUTINE.forEach((rt, i) => {
+      const id = "rt" + i;
+      const cb = el("input", { type: "checkbox", id });
+      cb.checked = !!(tv.r && tv.r[i]);
+      cb.addEventListener("change", () => {
+        const cur = state.log[t] ? { ...state.log[t] } : {};
+        const arr = Array.isArray(cur.r) ? [...cur.r] : [false, false, false, false];
+        arr[i] = cb.checked; cur.r = arr; state.log[t] = cur; commit(["log", t], cur); renderLogKpis();
+      });
+      ul.append(el("li", null, el("label", { for: id }, cb, el("span", null, el("div", { class: "t", text: rt[0] }), el("div", { class: "d", text: rt[1] })))));
+    });
+    $("qHours").value = tv.h ?? ""; $("qHours").placeholder = autoHoursHint(tv); $("qSolved").value = tv.s ?? "";
+    $("qSolved").placeholder = ((+tv.cf || 0) + (+tv.acmp || 0)) ? "авто: " + ((+tv.cf || 0) + (+tv.acmp || 0)) : "";
+    // this week
+    const tw = $("thisWeek"); tw.textContent = "";
+    if (wk === 0) {
+      $("weekLabel").textContent = "1-апта: 16 – 22 қараша";
+      tw.append(weekCard(W[0], true));
+    } else {
+      $("weekLabel").textContent = wk + "-апта: " + fmt(ws) + " – " + fmt(new Date(ws.getTime() + 6 * DAY)) + (plan && plan.schedule ? " · бейімделген жоспар" : "");
+      const topics = plannedTopics(wk);
+      topics.forEach((t, i) => { if (i) tw.append(el("hr", { style: "border:0;border-top:1px solid var(--line);margin:12px 0" })); tw.append(weekCard(W[t - 1], true)); });
+    }
+    renderCoach();
+  }
+
+  // ---------- render: weeks ----------
+  let phaseFilter = null;
+  function seg(n) {
+    const box = el("div", { class: "seg", role: "group", "aria-label": n + "-апта күйі" });
+    ["Басталмады", "Оқып жатырмын", "Меңгердім"].forEach((lbl, v) => {
+      const b = el("button", { type: "button", class: "v" + v, "aria-pressed": String(weekStatus(n) === v), text: lbl });
+      b.addEventListener("click", () => { if (v === 0) delete state.weeks[n]; else state.weeks[n] = v; commit(["weeks", String(n)], v === 0 ? null : v); renderAll(); });
+      box.append(b);
+    });
+    return box;
+  }
+  function weekCard(w, compact) {
+    const [n, title, items, links, ms] = w;
+    const ph = phaseOf(n), a = weekStart(n);
+    const card = el("article", { class: "week" + (compact ? " compact" : (n === curWeek() ? " current" : "")) });
+    card.append(el("div", { class: "wn" }, el("b", { text: n }), fmt(a) + " – " + fmt(new Date(a.getTime() + 6 * DAY))));
+    const body = el("div", { style: "min-width:0" }, el("h3", { text: title }));
+    const ul = el("ul"); items.forEach(i => ul.append(el("li", { text: i }))); body.append(ul);
+    const lk = el("div", { class: "links" });
+    links.forEach(([lbl, url]) => lk.append(el("a", { href: url, target: "_blank", rel: "noopener", text: lbl + " ↗" })));
+    body.append(lk);
+    if (ms) body.append(el("div", { class: "milestone", text: "Межа: " + ms }));
+    card.append(body);
+    const side = el("div", { class: "side" }, seg(n), el("span", { class: "chip", text: ph.range + " · " + ph.perWeek + " есеп/апта" }));
+    const pw = plannedWeekOf(n);
+    if (plan && plan.schedule && weekStatus(n) !== 2 && pw !== n) side.append(el("span", { class: "planned", text: pw ? "Жаңа жоспарда: " + pw + "-апта" : "Жаңа жоспарда: кейінге қалдырылды" }));
+    card.append(side);
+    if (!compact) {
+      const det = el("details");
+      if (state.notes[n]) det.open = true;
+      const ta = el("textarea", { id: "note" + n, placeholder: "Қиын тұстар, есептер сілтемесі, идеялар…" });
+      ta.value = state.notes[n] || "";
+      let tmr = null;
+      ta.addEventListener("input", () => { clearTimeout(tmr); tmr = setTimeout(() => { const v = ta.value.trim(); if (v) state.notes[n] = ta.value; else delete state.notes[n]; commit(["notes", String(n)], v ? ta.value : null); }, 700); });
+      det.append(el("summary", { text: state.notes[n] ? "Жазба" : "Жазба қосу" }), ta);
+      card.append(det);
+    }
+    return card;
+  }
+  function renderWeeks() {
+    const wk = curWeek();
+    if (phaseFilter === null) phaseFilter = phaseOf(Math.max(1, wk)).id;
+    const tabs = $("phaseTabs"); tabs.textContent = "";
+    PHASES.forEach(p => {
+      const done = W.filter(w => w[0] >= p.from && w[0] <= p.to && weekStatus(w[0]) === 2).length;
+      const b = el("button", { type: "button", "aria-pressed": String(phaseFilter === p.id), text: p.id + ". " + p.name + " · " + done + "/" + (p.to - p.from + 1) });
+      b.addEventListener("click", () => { phaseFilter = p.id; renderWeeks(); });
+      tabs.append(b);
+    });
+    const p = PHASES[phaseFilter - 1];
+    const meta = $("phaseMeta"); meta.textContent = "";
+    meta.append(
+      el("span", null, "Мақсат: ", el("b", { class: "r-" + rankOf(p.target)[1], text: "≥ " + p.target })),
+      el("span", null, "Есептер: ", el("b", { text: p.range })),
+      el("span", null, "Аптасына: ", el("b", { text: p.perWeek + " есеп" })),
+      el("span", { text: p.goal })
+    );
+    const list = $("weekList"); list.textContent = "";
+    W.filter(w => w[0] >= p.from && w[0] <= p.to).forEach(w => list.append(weekCard(w, false)));
+  }
+
+  // ---------- render: rating ----------
+  const PLAN = [["2026-11-15", 358], ["2027-01-03", 900], ["2027-03-07", 1200], ["2027-05-09", 1400], ["2027-07-04", 1500], ["2027-08-29", 1600]];
+  function renderRating() {
+    const svg = $("ratingChart");
+    const NS = "http://www.w3.org/2000/svg";
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const Wd = 900, Ht = 340, L = 52, R = 16, T = 14, B = 34;
+    const x0 = parseISO("2026-11-15").getTime(), x1 = parseISO("2027-08-31").getTime();
+    const yMax = 1900;
+    const X = t => L + (t - x0) / (x1 - x0) * (Wd - L - R);
+    const Y = v => T + (1 - Math.max(0, Math.min(yMax, v)) / yMax) * (Ht - T - B);
+    const mk = (tag, a) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) n.setAttribute(k, v); svg.appendChild(n); return n; };
+    [[0, 1200, "var(--band-newbie)"], [1200, 1400, "var(--band-pupil)"], [1400, 1600, "var(--band-specialist)"], [1600, 1900, "var(--band-expert)"]].forEach(([a, b, c]) => mk("rect", { x: L, y: Y(b), width: Wd - L - R, height: Y(a) - Y(b), fill: c }));
+    [0, 400, 800, 1200, 1400, 1600, 1900].forEach(v => {
+      mk("line", { x1: L, x2: Wd - R, y1: Y(v), y2: Y(v), stroke: "var(--line)", "stroke-width": 1 });
+      const t = mk("text", { x: L - 8, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, fill: "var(--muted)" }); t.textContent = v;
+    });
+    const names = [[1200, "Pupil", "var(--pupil)"], [1400, "Specialist", "var(--specialist)"], [1600, "Expert", "var(--expert)"]];
+    names.forEach(([v, n, c]) => { const t = mk("text", { x: Wd - R - 6, y: Y(v) - 6, "text-anchor": "end", "font-size": 11, fill: c, "font-weight": 600 }); t.textContent = n; });
+    for (let m = 0; m < 10; m++) {
+      const d = new Date(2026, 10 + m, 1); if (d.getTime() < x0) continue;
+      const x = X(d.getTime());
+      mk("line", { x1: x, x2: x, y1: Ht - B, y2: Ht - B + 4, stroke: "var(--muted)" });
+      const t = mk("text", { x: x, y: Ht - B + 18, "text-anchor": "middle", "font-size": 11, fill: "var(--muted)" }); t.textContent = MONTHS[d.getMonth()];
+    }
+    const tx = X(today().getTime());
+    if (tx >= L && tx <= Wd - R) {
+      mk("line", { x1: tx, x2: tx, y1: T, y2: Ht - B, stroke: "var(--ink)", "stroke-dasharray": "2 3", "stroke-width": 1, opacity: .5 });
+      const t = mk("text", { x: tx + 4, y: T + 12, "font-size": 11, fill: "var(--muted)" }); t.textContent = "бүгін";
+    }
+    const LINE = (plan && Array.isArray(plan.targetLine) && plan.targetLine.length > 1 && plan.targetLine.every(p => Array.isArray(p) && typeof p[0] === "string" && typeof p[1] === "number")) ? plan.targetLine : PLAN;
+    mk("polyline", { points: LINE.map(([d, v]) => X(parseISO(d).getTime()) + "," + Y(v)).join(" "), fill: "none", stroke: "var(--muted)", "stroke-width": 2, "stroke-dasharray": "6 5" });
+    LINE.slice(1).forEach(([d, v]) => mk("circle", { cx: X(parseISO(d).getTime()), cy: Y(v), r: 3.5, fill: "var(--surface)", stroke: "var(--muted)", "stroke-width": 1.5 }));
+    const pts = [...state.ratings].sort((a, b) => a.date < b.date ? -1 : 1);
+    if (pts.length) {
+      const coords = pts.map(p => [X(parseISO(p.date).getTime()), Y(p.rating), p]);
+      if (coords.length > 1) {
+        const area = "M" + coords[0][0] + "," + (Ht - B) + " " + coords.map(c => "L" + c[0] + "," + c[1]).join(" ") + " L" + coords.at(-1)[0] + "," + (Ht - B) + " Z";
+        mk("path", { d: area, fill: "var(--accent)", opacity: .10 });
+      }
+      mk("polyline", { points: coords.map(c => c[0] + "," + c[1]).join(" "), fill: "none", stroke: "var(--accent)", "stroke-width": 2.5, "stroke-linejoin": "round" });
+      coords.forEach((c, i) => {
+        const last = i === coords.length - 1;
+        const dot = mk("circle", { cx: c[0], cy: c[1], r: last ? 5.5 : 3.5, fill: last ? "var(--accent)" : "var(--surface)", stroke: "var(--accent)", "stroke-width": 2 });
+        const tt = document.createElementNS(NS, "title"); tt.textContent = c[2].date + " · " + c[2].rating + (c[2].name ? " · " + c[2].name : ""); dot.appendChild(tt);
+        if (last) { const t = mk("text", { x: c[0] + 9, y: c[1] - 8, "font-size": 12, "font-weight": 600, fill: "var(--accent)" }); t.textContent = c[2].rating; }
+      });
+    } else {
+      const t = mk("text", { x: Wd / 2, y: Ht / 2, "text-anchor": "middle", "font-size": 13, fill: "var(--muted)" }); t.textContent = "Әзірге рейтинг енгізілмеген. Төмендегі формадан бірінші нәтижені қосыңыз.";
+    }
+    // table
+    const tb = $("ratingRows"); tb.textContent = "";
+    if (!state.ratings.length) tb.append(el("tr", null, el("td", { colspan: 4, class: "empty", text: "Жазба жоқ." })));
+    const sorted = state.ratings.map((r, i) => [r, i]).sort((a, b) => a[0].date < b[0].date ? 1 : -1);
+    sorted.forEach(([r, idx], k) => {
+      const prev = sorted[k + 1] ? sorted[k + 1][0].rating : null;
+      const delta = prev === null ? "" : (r.rating - prev >= 0 ? " (+" + (r.rating - prev) + ")" : " (" + (r.rating - prev) + ")");
+      const del = el("button", { class: "del", type: "button", "aria-label": "Жазбаны өшіру", text: "Өшіру" });
+      del.addEventListener("click", () => {
+        if (!del.classList.contains("armed")) { del.classList.add("armed"); del.textContent = "Растау"; setTimeout(() => { del.classList.remove("armed"); del.textContent = "Өшіру"; }, 3000); return; }
+        state.ratings.splice(idx, 1); commit(["ratings"], state.ratings); renderAll();
+      });
+      tb.append(el("tr", null, el("td", { class: "num", text: r.date }), el("td", { class: "num r-" + rankOf(r.rating)[1], text: r.rating + delta }), el("td", { text: r.name || "" }), el("td", null, del)));
+    });
+  }
+
+  // ---------- render: log ----------
+  function renderLogKpis() {
+    let s = 0, h = 0, days = 0;
+    for (const v of Object.values(state.log)) { s += solvedOf(v); h += hoursOf(v); if (hoursOf(v) > 0 || solvedOf(v) > 0) days++; }
+    const k = $("logKpis"); k.textContent = "";
+    const kpi = (label, val, note) => el("div", { class: "kpi" }, el("span", { class: "label", text: label }), el("span", { class: "val", text: val }), el("span", { class: "note", text: note }));
+    k.append(kpi("Барлық есеп", String(s), "Жоспар бойынша ~1000 есеп"), kpi("Барлық сағат", String(Math.round(h * 10) / 10), "Мақсат: ~860 сағат"), kpi("Жұмыс күндері", String(days), "Орташа: " + (days ? (Math.round(h / days * 10) / 10) : 0) + " сағ/күн"), kpi("Үзіліссіз күн", String(streak()), "Қазіргі серия"));
+  }
+  function renderHeat() {
+    const box = $("heat"); box.textContent = "";
+    const DN = ["Дс", "Сс", "Ср", "Бс", "Жм", "Сб", "Жс"];
+    box.append(el("span"));
+    for (let w = 1; w <= 41; w++) box.append(el("span", { text: (w === 1 || w % 5 === 0) ? String(w) : "", style: "text-align:center" }));
+    const td = today();
+    for (let d = 0; d < 7; d++) {
+      box.append(el("span", { text: DN[d] }));
+      for (let w = 1; w <= 41; w++) {
+        const date = new Date(START.getTime() + ((w - 1) * 7 + d) * DAY);
+        const key = iso(date), v = state.log[key];
+        const hrs = hoursOf(v);
+        const lvl = hrs <= 0 ? 0 : hrs < 1 ? 1 : hrs < 2 ? 2 : hrs < 3 ? 3 : 4;
+        const future = date > td;
+        const sv = solvedOf(v);
+        const c = el("button", { type: "button", class: "c" + (future ? " future" : "") + (key === iso(td) ? " today" : ""), style: "background: var(--heat-" + lvl + ")", "aria-label": key + ": " + hrs + " сағат" + (sv ? ", " + sv + " есеп" : "") });
+        c.title = key + " · " + hrs + " сағ" + (v && typeof v.h !== "number" && +v.ha > 0 ? " (авто)" : "") + (sv ? " · " + sv + " есеп" : "") + (v && v.cf ? " (CF " + v.cf + ")" : "") + (v && v.acmp ? " (acmp " + v.acmp + ")" : "") + (v && v.n ? " · " + v.n : "");
+        if (!future) c.addEventListener("click", () => { fillLogForm(key); $("lHours").focus(); });
+        box.append(c);
+      }
+    }
+  }
+  function fillLogForm(key) {
+    const v = state.log[key] || {};
+    $("lDate").value = key; $("lHours").value = v.h ?? ""; $("lHours").placeholder = autoHoursHint(v); $("lSolved").value = v.s ?? ""; $("lNote").value = v.n || "";
+  }
+
+  // ---------- render: icpc ----------
+  function renderIcpc() {
+    const tb = $("icpcRows"); tb.textContent = "";
+    ICPC.forEach(([id, name, topic, diff, wk]) => {
+      const st = state.icpc[id] || 0;
+      const sel = el("select", { "aria-label": id + " есебінің күйі", id: "icpc-" + id });
+      ["Әлі емес", "Талпындым", "Шештім"].forEach((l, v) => { const o = el("option", { value: v, text: l }); if (v === st) o.selected = true; sel.append(o); });
+      sel.addEventListener("change", () => { const v = +sel.value; if (v) state.icpc[id] = v; else delete state.icpc[id]; commit(["icpc", id], v || null); renderIcpc(); });
+      const chip = el("span", { class: "chip " + (st === 2 ? "s2" : st === 1 ? "s1" : ""), text: st === 2 ? "Шешілді" : st === 1 ? "Талпыныс" : "—" });
+      tb.append(el("tr", null,
+        el("td", null, el("b", { text: id }), " · " + name),
+        el("td", { text: topic }),
+        el("td", { class: "num r-" + rankOf(diff)[1], text: "~" + diff }),
+        el("td", { class: "num", text: wk ? wk + "-апта" : "Expert-тен кейін" }),
+        el("td", null, el("div", { style: "display:flex;gap:8px;align-items:center;flex-wrap:wrap" }, sel, chip))
+      ));
+    });
+  }
+
+  // ---------- render: words ----------
+  function renderWords() {
+    const g = $("wordGrid"); g.textContent = "";
+    let n = 0;
+    WORDS.forEach(([en, kk], i) => {
+      const id = "w" + i;
+      const cb = el("input", { type: "checkbox", id });
+      cb.checked = !!state.words[en]; if (cb.checked) n++;
+      cb.addEventListener("change", () => { if (cb.checked) state.words[en] = 1; else delete state.words[en]; commit(["words", en], cb.checked ? 1 : null); renderWordsCount(); });
+      g.append(el("label", { class: "word", for: id }, cb, el("span", null, el("div", { class: "en", text: en }), el("div", { class: "kk", text: kk }))));
+    });
+    renderWordsCount();
+  }
+  function renderWordsCount() { $("wordCount").textContent = Object.keys(state.words).length + "/" + WORDS.length + " жатталды"; }
+
+  function renderRules() {
+    const g = $("rulesGrid"); g.textContent = "";
+    RULES.forEach(([h, p]) => g.append(el("div", { class: "rule" }, el("h3", { text: h }), el("p", { text: p }))));
+    const r = $("resList"); r.textContent = "";
+    RES.forEach(([n, u, d]) => r.append(el("div", { class: "res" }, el("a", { href: u, target: "_blank", rel: "noopener", text: n + " ↗" }), el("p", { text: d }))));
+  }
+
+  function renderPlatforms() {
+    const box = $("platforms"); if (!box) return;
+    box.textContent = "";
+    const MON = ["қаң", "ақп", "нау", "сәу", "мам", "мау", "шіл", "там", "қыр", "қаз", "қар", "жел"];
+    const WD = ["Жс", "Дс", "Сс", "Ср", "Бс", "Жм", "Сб"];
+    const fmtSec = s => { const d = new Date(s * 1000 + 5 * 3600000); return d.getUTCDate() + " " + MON[d.getUTCMonth()] + ", " + WD[d.getUTCDay()] + " " + String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0"); };
+    const ago = s => { const m = Math.max(0, Math.round((Date.now() / 1000 - s) / 60)); return m < 60 ? m + " мин бұрын" : Math.round(m / 60) + " сағ бұрын"; };
+    const t = state.log[iso(today())] || {};
+    // Codeforces
+    const cf = ext && ext.cf;
+    const c1 = el("div", { class: "plat-card" });
+    if (cf && cf.lastSync) {
+      const [rk, rc] = rankOf(+cf.rating || 0);
+      c1.append(
+        el("h3", null, el("a", { href: "https://codeforces.com/profile/" + encodeURIComponent(cf.handle), target: "_blank", rel: "noopener", text: "Codeforces · " + cf.handle + " ↗" }), el("span", { class: "chip", text: ago(cf.lastSync) })),
+        el("div", { class: "big r-" + rc, text: String(cf.rating) + " · " + rk }),
+        el("div", { class: "row", text: "Максимум: " + cf.maxRating + " · Expert-ке " + Math.max(0, GOAL - (+cf.rating || 0)) + " қалды" }),
+        el("div", { class: "row", text: "Шешілген есептер: " + cf.solvedTotal + " · бүгін " + (+t.cf || 0) })
+      );
+      const top = Object.entries(cf.tags || {}).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => k + " " + v).join(", ");
+      if (top) c1.append(el("div", { class: "row", text: "Жиі тақырыптар: " + top }));
+    } else c1.append(el("h3", { text: "Codeforces" }), el("p", { class: "empty", text: "Деректер бірінші синхрондаудан кейін шығады. Telegram-да /cf деп жазыңыз." }));
+    // acmp
+    const a = ext && ext.acmp;
+    const c2 = el("div", { class: "plat-card" });
+    if (a && a.lastSync && typeof a.solved === "number") {
+      c2.append(
+        el("h3", null, el("a", { href: "https://acmp.ru/index.asp?main=user&id=" + encodeURIComponent(a.id), target: "_blank", rel: "noopener", text: "acmp.ru ↗" }), el("span", { class: "chip", text: ago(a.lastSync) })),
+        el("div", { class: "big", text: a.solved + " есеп" }),
+        a.place ? el("div", { class: "row", text: "Орны: " + a.place }) : null,
+        el("div", { class: "row", text: "Қосылғаннан бері: +" + Math.max(0, a.solved - (a.baseline || a.solved)) + " · бүгін " + (+t.acmp || 0) })
+      );
+    } else {
+      c2.append(el("h3", { text: "acmp.ru" }), el("p", { class: "empty" }, "Әлі қосылмаған. Telegram-дағы ботқа профиль сілтемесін жіберіңіз: ", el("code", { text: "/acmp https://acmp.ru/index.asp?main=user&id=…" })));
+    }
+    // contests
+    const c3 = el("div", { class: "plat-card" }, el("h3", { text: "Жақын жарыстар (Астана уақыты)" }));
+    const now = Date.now() / 1000;
+    const list = ((ext && ext.contests && ext.contests.list) || []).filter(c => c.start > now && !/Kotlin/i.test(c.name) && !/\(Div\. 1\)/.test(c.name)).slice(0, 5);
+    if (list.length) {
+      const ul = el("ul");
+      list.forEach(c => ul.append(el("li", null, el("a", { href: "https://codeforces.com/contests/" + c.id, target: "_blank", rel: "noopener", text: c.name + " ↗" }), el("div", { class: "row", text: fmtSec(c.start) + " · " + Math.round(c.dur / 360) / 10 + " сағ" }))));
+      c3.append(ul, el("div", { class: "row", text: "Әр жарыс басталарға 1 сағат қалғанда Telegram-ға ескерту келеді." }));
+    } else c3.append(el("p", { class: "empty", text: "Жақын арада жарыс жоқ немесе тізім әлі жүктелмеді." }));
+    box.append(c1, c2, c3);
+  }
+
+  let probTopic = 0, probFilter = "all";
+  function renderProblems() {
+    const tb = $("probRows"); if (!tb) return;
+    const sets = (ext && ext.problems && Array.isArray(ext.problems.sets)) ? ext.problems.sets : [];
+    const cfx = (ext && ext.cf) || {};
+    const solved = new Set(cfx.solvedIds || []), tried = new Set(cfx.triedIds || []);
+    const picks = coach && coach.picks && coach.picks.date === iso(today()) ? new Set(coach.picks.ids || []) : new Set();
+    $("probSync").textContent = cfx.lastSync ? "CF жаңартылды: " + Math.max(0, Math.round((Date.now() / 1000 - cfx.lastSync) / 60)) + " мин бұрын" : "";
+    const tp = $("probTopics"); tp.textContent = "";
+    tb.textContent = "";
+    if (!sets.length) { $("probSum").textContent = ""; $("probFilter").textContent = ""; tb.append(el("tr", null, el("td", { colspan: 5, class: "empty", text: "Тізім бұлттағы келесі синхрондаудан кейін шығады (10 минутқа дейін)." }))); return; }
+    if (probTopic >= sets.length) probTopic = 0;
+    if (sets.length > 1) sets.forEach((st, i) => {
+      const b = el("button", { type: "button", "aria-pressed": String(i === probTopic), text: st.topic + ". " + st.title });
+      b.addEventListener("click", () => { probTopic = i; renderProblems(); });
+      tp.append(b);
+    });
+    const set = sets[probTopic];
+    const list = (set.list || []).slice().sort((a, b) => a.rating - b.rating || b.cnt - a.cnt);
+    const nOk = list.filter(p => solved.has(p.id)).length, nTry = list.filter(p => !solved.has(p.id) && tried.has(p.id)).length;
+    const sum = $("probSum"); sum.textContent = "";
+    const bar = el("div", { class: "bar", style: "flex:1 1 160px;max-width:260px" }, el("i", { style: "width:" + Math.round(100 * nOk / Math.max(1, list.length)) + "%;background:var(--ok)" }));
+    sum.append(el("span", null, "«" + set.title + "» · ", el("b", { text: set.lo + "–" + set.hi })), el("span", null, "Шешілді ", el("b", { text: nOk + "/" + list.length })), bar, el("span", null, "Талпыныс: ", el("b", { text: String(nTry) })),
+      el("a", { href: "https://codeforces.com/problemset?tags=" + encodeURIComponent(set.tag) + "," + set.lo + "-" + set.hi, target: "_blank", rel: "noopener", text: "Codeforces-те толық тізім ↗" }));
+    const pf = $("probFilter"); pf.textContent = "";
+    [["all", "Барлығы"], ["todo", "Шешілмеген"], ["ok", "Шешілген"], ["today", "Бүгінгі тапсырма"]].forEach(([k, l]) => {
+      if (k === "today" && !picks.size) return;
+      const b = el("button", { type: "button", "aria-pressed": String(probFilter === k), text: l });
+      b.addEventListener("click", () => { probFilter = k; renderProblems(); });
+      pf.append(b);
+    });
+    const shown = list.filter(p => probFilter === "all" || (probFilter === "ok" ? solved.has(p.id) : probFilter === "todo" ? !solved.has(p.id) : picks.has(p.id)));
+    if (!shown.length) tb.append(el("tr", null, el("td", { colspan: 5, class: "empty", text: probFilter === "ok" ? "Бұл тізімнен әлі шешілген есеп жоқ." : "Бұл сүзгіде есеп жоқ." })));
+    shown.forEach(p => {
+      const m = String(p.id).match(/^(\d+)([A-Z]\d*)$/);
+      const url = m ? "https://codeforces.com/problemset/problem/" + m[1] + "/" + m[2] : "https://codeforces.com/problemset";
+      const ok = solved.has(p.id), tr0 = !ok && tried.has(p.id);
+      tb.append(el("tr", { class: ok ? "ok" : tr0 ? "tried" : "" },
+        el("td", { class: "num" }, el("a", { href: url, target: "_blank", rel: "noopener", text: p.id })),
+        el("td", null, el("div", { class: "nm" }, el("span", null, el("a", { href: url, target: "_blank", rel: "noopener", text: p.name }), picks.has(p.id) ? el("span", { class: "chip s1", style: "margin-left:8px", text: "бүгін" }) : null), el("span", { class: "tg", text: (p.tags || []).filter(t => !t.startsWith("*")).join(", ") }))),
+        el("td", { class: "num r-" + rankOf(p.rating)[1], text: String(p.rating) }),
+        el("td", { class: "num", text: "×" + p.cnt }),
+        el("td", null, el("span", { class: "st", text: ok ? "✓ Шешілді" : tr0 ? "✗ Талпыныс" : "—" }))
+      ));
+    });
+  }
+
+  function renderAll() { renderProblems(); renderPlatforms(); renderOverview(); renderWeeks(); renderRating(); renderLogKpis(); renderHeat(); renderIcpc(); renderWords(); }
+
+  // ---------- forms ----------
+  $("quickLog").addEventListener("submit", e => {
+    e.preventDefault();
+    const t = iso(today()), cur = state.log[t] ? { ...state.log[t] } : {};
+    const h = $("qHours").value, s = $("qSolved").value;
+    if (h !== "") cur.h = +h; else delete cur.h;
+    if (s !== "") cur.s = +s;
+    state.log[t] = cur; commit(["log", t], cur); renderAll();
+    $("quickMsg").className = "msg"; $("quickMsg").textContent = h === "" ? "Сақталды. Сағат Codeforces бойынша автоматты бағаланады." : "Бүгінгі күн сақталды.";
+  });
+  $("logForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const d = $("lDate").value; if (!d) return;
+    if (parseISO(d) > today()) { $("logMsg").className = "msg err"; $("logMsg").textContent = "Болашақ күнді жазуға болмайды."; return; }
+    const cur = state.log[d] ? { ...state.log[d] } : {};
+    const h = $("lHours").value, s = $("lSolved").value, n = $("lNote").value.trim();
+    if (h !== "") cur.h = +h; else delete cur.h;
+    if (s !== "") cur.s = +s; else delete cur.s;
+    if (n) cur.n = n; else delete cur.n;
+    if (Object.keys(cur).length) state.log[d] = cur; else delete state.log[d];
+    commit(["log", d], Object.keys(cur).length ? cur : null); renderAll();
+    $("logMsg").className = "msg"; $("logMsg").textContent = d + " сақталды.";
+  });
+  $("ratingForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const d = $("rDate").value, v = $("rVal").value;
+    if (!d || v === "") { $("ratingMsg").className = "msg err"; $("ratingMsg").textContent = "Күнін және рейтингті енгізіңіз."; return; }
+    state.ratings.push({ date: d, rating: Math.round(+v), name: $("rName").value.trim() });
+    commit(["ratings"], state.ratings); renderAll();
+    $("rVal").value = ""; $("rName").value = "";
+    $("ratingMsg").className = "msg"; $("ratingMsg").textContent = "Нәтиже қосылды.";
+  });
+
+  // ---------- tabs ----------
+  const VIEWS = ["overview", "problems", "weeks", "rating", "log", "icpc", "words", "rules"];
+  function show(v) {
+    if (!VIEWS.includes(v)) v = "overview";
+    VIEWS.forEach(x => { $("v-" + x).hidden = x !== v; });
+    document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === v)));
+  }
+  document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => { if (location.hash !== "#" + b.dataset.view) location.hash = b.dataset.view; else show(b.dataset.view); window.scrollTo({ top: 0 }); }));
+  window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+
+  // ---------- boot ----------
+  $("rDate").value = iso(today());
+  fillLogForm(iso(today()));
+  renderRules();
+  renderAll();
+  show(location.hash.slice(1));
+  setSaveState("", "Жүктелуде…");
+  initStore();
+})();
+</script>
