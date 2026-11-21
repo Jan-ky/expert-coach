@@ -12,6 +12,9 @@ rep('["Дашбордты жаңарту", "Сағатты, есеп санын,
 rep('"Telegram-дағы ботқа жазыңыз: /log 3 6 (3 сағат, 6 есеп), /done all, /topic 3 2, /status. Codeforces-тегі есептер мен рейтинг өздігінен қосылады, сағатты ғана жазсаңыз жеткілікті."',
     '"Ештеңе жазудың қажеті жоқ: Codeforces есептері, рейтинг, acmp және сағат өзі саналады. Telegram-дағы бот батырмаларымен тек тақырып күйін белгілеп, керек болса сағатты түзетесіз."')
 
+# the header shows only a dot while everything is synced; the full status text stays available as a tooltip
+rep('document.getElementById("saveText").textContent = text;', 'document.getElementById("saveText").textContent = text; document.getElementById("saveState").title = text;')
+
 # --- cloud connection: never silently fall back to the artifact db in an MCP view; keep edits queued until connected
 rep("""    ext = by.ext && typeof by.ext === "object" ? by.ext : null;
     if (cloud.queue.length || cloud.writing) { renderPlatforms(); return; } // don't clobber pending edits""",
