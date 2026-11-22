@@ -23,6 +23,7 @@
     return wrap([]);
   } };
   const sample = async (prompt, opts) => {
+    window.__prompts = (window.__prompts || []).concat([prompt]);
     if (opts && opts.tools) { const a = await opts.tools.find(t => t.name === "search_my_data").execute({ query: "set жиын" }); const b = await opts.tools.find(t => t.name === "find_codeforces_problems").execute({ tag: "dp", min_rating: 800, max_rating: 1500, count: 3 }); const c = await opts.tools.find(t => t.name === "read_page").execute({ url: "https://cp-algorithms.com/data_structures/disjoint_set_union.html" });
       const t = "Табылды: " + a.results.length + " жазба. Есептер: " + b.problems.map(p => p.id).join(", ") + ". Мақала: " + c.title + "\nДереккөздер: https://cp-algorithms.com/data_structures/disjoint_set_union.html."; opts.onText && opts.onText({ text: t }); return { text: t }; } window.__lastPrompt = prompt; const t = "1) Идеяңа баға: жартылай дұрыс.\n2) Қате: циклде i<=n.\n```cpp\nint main(){}\n```\nҚАТЕ_ТҮРІ: шекті жағдай\nЕСТЕ_САҚТА: Индекс шекарасын тексер."; for (let i = 20; i <= t.length + 19; i += 20) { opts.onText && opts.onText({ text: t.slice(0, i) }); await new Promise(r => setTimeout(r, 30)); } return { text: t }; };
   sample.json = async () => ({ title: "Жиын (set)", topic: "STL", body: "- Бірегей элементтер\n- insert, count, size\n```cpp\nset<int> s; s.insert(5);\n```" });
