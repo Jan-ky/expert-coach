@@ -17,7 +17,7 @@ HEAD = """<!doctype html>
 <link rel="icon" href="/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 </head>
 <body>
 """
@@ -31,6 +31,8 @@ API = """
       const m = String(error.message || "");
       // right after the email link the token can still be settling: refresh the session once and retry
       if (!again && /permission denied|JWT|token/i.test(m)) { try { await sb.auth.refreshSession(); } catch (e) {} return rpc(fn, args, true); }
+      // still refused and no session left: the browser lost the sign-in, ask for it again instead of showing stale data
+      if (/permission denied|JWT|token/i.test(m)) { const { data: s2 } = await sb.auth.getSession(); if (!s2.session) { showLogin(); throw { code: "session_expired", detail: m }; } }
       throw /not_owner/.test(m) ? { code: "not_owner", detail: m } : /JWT|token/i.test(m) ? { code: "session_expired", detail: m } : { code: "upstream_error", retryable: true, detail: m };
     }
     return data;
@@ -47,7 +49,7 @@ API = """
   const toContents = input => (typeof input === "string" ? [{ role: "user", content: input }] : input).map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: String(m.content) }] }));
   async function aiCall(body) {
     const { data } = await sb.auth.getSession();
-    if (!data.session) throw { code: "session_expired" };
+    if (!data.session) { showLogin(); throw { code: "session_expired" }; }
     const r = await fetch(SB_URL + "/functions/v1/ai", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + data.session.access_token, apikey: SB_KEY }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw { code: j.error || "upstream_error", message: j.message || "" };
@@ -90,20 +92,34 @@ API = """
     setSaveState("local", "Кіру керек");
     const box = el("div", { class: "login", role: "dialog", "aria-modal": "true", "aria-labelledby": "loginT" });
     const email = el("input", { type: "email", id: "loginEmail", autocomplete: "email", required: true, placeholder: "you@example.com" });
+    const code = el("input", { type: "text", id: "loginCode", inputmode: "numeric", autocomplete: "one-time-code", maxlength: "8", placeholder: "123456" });
     const msg = el("p", { class: "msg", id: "loginMsg" });
-    const btn = el("button", { class: "btn", type: "submit", text: "Сілтеме жіберу" });
+    const btn = el("button", { class: "btn", type: "submit", text: "Код жіберу" });
+    const codeRow = el("div", { class: "field", hidden: true }, el("label", { for: "loginCode", text: "Поштаға келген код" }), code);
+    let step = "email";
     const form = el("form", { class: "login-card" },
       el("div", { class: "brand", html: document.querySelector(".brand").innerHTML }),
       el("h2", { id: "loginT", text: "Кіру" }),
-      el("p", { class: "sub", text: "Поштаңызды жазыңыз, кіруге арналған сілтеме жібереміз. Құпиясөз керек емес." }),
-      el("div", { class: "field" }, el("label", { for: "loginEmail", text: "Электрондық пошта" }), email), btn, msg);
+      el("p", { class: "sub", text: "Поштаңызды жазыңыз: кіру коды мен сілтемесі бар хат жібереміз. Құпиясөз керек емес." }),
+      el("div", { class: "field" }, el("label", { for: "loginEmail", text: "Электрондық пошта" }), email), codeRow, btn, msg);
     form.addEventListener("submit", async e => {
       e.preventDefault();
-      btn.disabled = true; msg.className = "msg"; msg.textContent = "Жіберілуде…";
-      const { error } = await sb.auth.signInWithOtp({ email: email.value.trim(), options: { emailRedirectTo: location.origin + location.pathname } });
+      btn.disabled = true; msg.className = "msg";
+      if (step === "email") {
+        msg.textContent = "Жіберілуде…";
+        const { error } = await sb.auth.signInWithOtp({ email: email.value.trim(), options: { emailRedirectTo: location.origin + location.pathname } });
+        btn.disabled = false;
+        if (error) { msg.className = "msg err"; msg.textContent = /rate|seconds/i.test(error.message) ? "Хат жақында жіберілді. Бірнеше минуттан кейін қайталаңыз." : "Жіберілмеді: " + error.message; return; }
+        step = "code"; codeRow.hidden = false; email.readOnly = true; btn.textContent = tr("Кіру");
+        msg.textContent = "Хат жіберілді. Кодты осында енгізіңіз (немесе хаттағы сілтемені осы браузерде ашыңыз). Спам бумасын да тексеріңіз.";
+        setTimeout(() => code.focus(), 50);
+        return;
+      }
+      msg.textContent = "Тексерілуде…";
+      const { error } = await sb.auth.verifyOtp({ email: email.value.trim(), token: code.value.trim(), type: "email" });
       btn.disabled = false;
-      if (error) { msg.className = "msg err"; msg.textContent = /rate/i.test(error.message) ? "Хат жақында жіберілді. Бірнеше минуттан кейін қайталаңыз." : "Жіберілмеді: " + error.message; return; }
-      msg.textContent = "Сілтеме жіберілді. Поштаңызды ашып, сілтемені басыңыз (спам бумасын да тексеріңіз).";
+      if (error) { msg.className = "msg err"; msg.textContent = "Код дұрыс емес немесе мерзімі өтті. Қайта тексеріп көріңіз."; return; }
+      location.reload();
     });
     box.append(form);
     document.body.append(box);
@@ -139,6 +155,8 @@ def make(page):
     if (!mcp) { cloudProblem("no_mcp"); return false; }
     cloud.mcp = mcp;""", """    const { data: ses } = await sb.auth.getSession();
     if (!ses.session) { showLogin(); return true; }
+    const { data: who, error: werr } = await sb.auth.getUser();
+    if (werr || !who || !who.user) { showLogin(); return true; }
     cloud.mcp = { web: true };""")
     rep("""(async () => { try { if (window.claude && typeof window.claude.use === "function") sampleFn = await window.claude.use("sample"); } catch (e) { sampleFn = null; } })();""",
         "sampleFn = webSample;")
