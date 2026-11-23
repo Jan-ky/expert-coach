@@ -12,6 +12,11 @@ rep('["Дашбордты жаңарту", "Сағатты, есеп санын,
 rep('"Telegram-дағы ботқа жазыңыз: /log 3 6 (3 сағат, 6 есеп), /done all, /topic 3 2, /status. Codeforces-тегі есептер мен рейтинг өздігінен қосылады, сағатты ғана жазсаңыз жеткілікті."',
     '"Ештеңе жазудың қажеті жоқ: Codeforces есептері, рейтинг, acmp және сағат өзі саналады. Telegram-дағы бот батырмаларымен тек тақырып күйін белгілеп, керек болса сағатты түзетесіз."')
 
+# the core's two database calls go through the page's api layer (SQL in the artifact, RPC in the web app)
+rep("""const rows = await sql("select id, data from public.docs where id in ('state','coach','plan','ext');");""", """const rows = await api.load(["state", "coach", "plan", "ext"]);""")
+rep(r"""    const query = ops.map(([p, v]) => "select public.patch_state(array[" + p.map(sqlStr).join(",") + "]::text[], " + sqlJson(v) + ");").join("\n");""" + "\n", "")
+rep("""      await sql(query);""", """      await api.patch(ops);""")
+
 # the header shows only a dot while everything is synced; the full status text stays available as a tooltip
 rep('document.getElementById("saveText").textContent = text;', 'document.getElementById("saveText").textContent = text; document.getElementById("saveState").title = text;')
 
@@ -118,8 +123,13 @@ try:
 except FileNotFoundError:
     print("NO TABLE YET")
 sys.path.insert(0, SP)
-import i18n
+import i18n, web_build, os
+web = web_build.make(out)
+web, wstrings, wmissing = i18n.process(web, SP + "/i18n_dict.json")
+os.makedirs(SF + "/web", exist_ok=True)
+open(SF + "/web/index.html", "w", encoding="utf-8", newline="\n").write(web)
 out, strings, missing = i18n.process(out, SP + "/i18n_dict.json")
+strings = set(strings) | set(wstrings); missing = sorted(set(missing) | set(wmissing))
 json.dump(sorted(strings), open(SP + "/i18n_strings.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 json.dump(missing, open(SP + "/i18n_missing.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 print("i18n strings", len(strings), "missing", len(missing))

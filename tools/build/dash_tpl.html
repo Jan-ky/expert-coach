@@ -146,7 +146,7 @@ nav.tabs button:focus-visible { outline-offset: -4px; border-radius: 8px; }
 .chip.warn { background: var(--warn-bg); color: var(--warn); box-shadow: none; }
 .chip.bad { background: var(--bad-bg); color: var(--bad); box-shadow: none; }
 .chip.acc { background: var(--accent-soft); color: var(--accent); box-shadow: none; }
-input[type=text], input[type=number], input[type=date], select, textarea { height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font-size: .875rem; min-width: 0; transition: border-color .12s, box-shadow .12s; }
+input[type=text], input[type=email], input[type=number], input[type=date], select, textarea { height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font-size: .875rem; min-width: 0; transition: border-color .12s, box-shadow .12s; }
 textarea { display: block; height: auto; min-height: 84px; padding: 10px 12px; width: 100%; line-height: 1.5; resize: vertical; }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
 input::placeholder, textarea::placeholder { color: var(--faint); }
@@ -1477,16 +1477,30 @@ svg text { font-family: var(--f-mono); }
     });
   }
 
+  // ---------- data access: the only place that knows how the database is reached ----------
+  // claude.ai artifact: SQL through the Supabase connector. The web build swaps this block for supabase-js RPCs.
+  /*@@API-START@@*/
+  const api = {
+    load: ids => sql("select id, data from public.docs where id in (" + ids.map(sqlStr).join(",") + ");"),
+    patch: ops => sql(ops.map(([p, v]) => "select public.patch_state(array[" + p.map(sqlStr).join(",") + "]::text[], " + sqlJson(v) + ");").join("\n")),
+    docSet: (doc, key, v) => sql("insert into public.docs (id, data) values (" + sqlStr(doc) + ", '{}'::jsonb) on conflict (id) do nothing; update public.docs set data = " +
+      (v === null ? "data - " + sqlStr(key) : "jsonb_set(coalesce(data, '{}'::jsonb), array[" + sqlStr(key) + "], " + sqlJson(v) + ", true)") + ", updated_at = now() where id = " + sqlStr(doc) + ";"),
+    fetch: async url => { const r = await sql("select public.cf_request(" + sqlStr(url) + ") as id;"); return r && r[0] && r[0].id; },
+    read: async (id, mode, lo, hi) => {
+      const f = mode === "page" ? "public.web_page_text(" + Number(id) + ")" : mode === "problems" ? "public.cf_problems(" + Number(id) + ", " + (lo | 0) + ", " + (hi | 0) + ", 150)" : "public.cf_response(" + Number(id) + ", " + sqlStr(mode) + ")";
+      const q = await sql("select " + f + " as r;"); return q && q[0] && q[0].r;
+    },
+    sync: () => sql("select net.http_post(url := 'https://cjsswohhmxsbfdpaevkp.supabase.co/functions/v1/coach/cron?kind=sync&force=1', headers := jsonb_build_object('content-type','application/json','x-cron-secret',(select value from public.config where key='cron_secret')), body := '{}'::jsonb, timeout_milliseconds := 60000);")
+  };
+  /*@@API-END@@*/
   // ---------- Codeforces through the database ----------
   async function cfFetch(url, mode, timeoutMs) {
     if (!cloud.mcp || !cloud.ok) throw { code: "offline" };
-    const r = await sql("select public.cf_request(" + sqlStr(url) + ") as id;");
-    const id = r && r[0] && r[0].id; if (!id) throw { code: "cf_request" };
+    const id = await api.fetch(url); if (!id) throw { code: "cf_request" };
     const t0 = Date.now();
     while (Date.now() - t0 < (timeoutMs || 25000)) {
       await new Promise(res => setTimeout(res, 1600));
-      const q = await sql("select public.cf_response(" + Number(id) + ", " + sqlStr(mode) + ") as r;");
-      const v = q && q[0] && q[0].r;
+      const v = await api.read(id, mode);
       if (v && !v.pending) { if (v.error) throw { code: "cf_error", message: String(v.error).slice(0, 200) }; return v; }
     }
     throw { code: "timeout" };
@@ -1498,7 +1512,7 @@ svg text { font-family: var(--f-mono); }
   async function loadReviews() {
     if (!cloud.mcp || !cloud.ok) return;
     try {
-      const r = await sql("select id, data from public.docs where id in ('reviews', 'virtual', 'helper', 'notes');");
+      const r = await api.load(["reviews", "virtual", "helper", "notes"]);
       (r || []).forEach(x => { if (x.id === "reviews") reviews = x.data || {}; if (x.id === "virtual") virtualPick = x.data && x.data.pick || null; if (x.id === "helper") helper = x.data || {}; if (x.id === "notes") notes = x.data || {}; });
       renderMistakes(); renderRedo(); renderVirtual(); renderHelperRecent(); renderNotes();
     } catch (e) {}
@@ -1566,7 +1580,7 @@ svg text { font-family: var(--f-mono); }
   async function saveReview(pid, obj) {
     reviews[pid] = obj; renderMistakes(); renderRedo();
     if (!cloud.mcp || !cloud.ok) { toast("Supabase-ке қосылмаған: тек осы бетте сақталды"); return; }
-    try { await sql("insert into public.docs (id, data) values ('reviews', '{}'::jsonb) on conflict (id) do nothing; update public.docs set data = jsonb_set(coalesce(data, '{}'::jsonb), array[" + sqlStr(pid) + "], " + sqlJson(obj) + ", true), updated_at = now() where id = 'reviews';"); }
+    try { await api.docSet("reviews", pid, obj); }
     catch (e) { toast("Талдау сақталмады, қайталап көріңіз"); }
   }
   async function loadSubs(force) {
@@ -1891,7 +1905,7 @@ svg text { font-family: var(--f-mono); }
     if (!cloud.mcp || !cloud.ok) return;
     const h = helper[pid]; if (!h) return;
     const slim = { ...h, msgs: (h.msgs || []).slice(-30).map(m => ({ ...m, text: String(m.text).slice(0, 9000) })) };
-    try { await sql("insert into public.docs (id, data) values ('helper', '{}'::jsonb) on conflict (id) do nothing; update public.docs set data = jsonb_set(coalesce(data, '{}'::jsonb), array[" + sqlStr(pid) + "], " + sqlJson(slim) + ", true), updated_at = now() where id = 'helper';"); }
+    try { await api.docSet("helper", pid, slim); }
     catch (e) { toast("Сөйлесу сақталмады, бірақ осы бетте тұр"); }
   }
   async function openHelper(input, name) {
@@ -1962,8 +1976,7 @@ svg text { font-family: var(--f-mono); }
   async function saveNotesDoc(id, obj) {
     if (!cloud.mcp || !cloud.ok) { toast("Supabase-ке қосылмаған: жадынама сақталмады"); return false; }
     try {
-      await sql("insert into public.docs (id, data) values ('notes', '{}'::jsonb) on conflict (id) do nothing; update public.docs set data = " +
-        (obj === null ? "data - " + sqlStr(id) : "jsonb_set(coalesce(data, '{}'::jsonb), array[" + sqlStr(id) + "], " + sqlJson(obj) + ", true)") + ", updated_at = now() where id = 'notes';");
+      await api.docSet("notes", id, obj);
       return true;
     } catch (e) { toast("Жадынама сақталмады, қайталап көріңіз"); return false; }
   }
@@ -2073,15 +2086,13 @@ svg text { font-family: var(--f-mono); }
   }
   document.querySelectorAll("#hpMode button").forEach(b => b.addEventListener("click", () => setHpMode(b.dataset.m)));
   // a request through the database (the page itself cannot reach other sites); reader(id) is the SQL that reads the answer
-  async function dbFetch(url, reader, timeoutMs) {
+  async function dbFetch(url, how, timeoutMs) {
     if (!cloud.mcp || !cloud.ok) throw { code: "offline" };
-    const r = await sql("select public.cf_request(" + sqlStr(url) + ") as id;");
-    const id = r && r[0] && r[0].id; if (!id) throw { code: "cf_request" };
+    const id = await api.fetch(url); if (!id) throw { code: "cf_request" };
     const t0 = Date.now();
     while (Date.now() - t0 < (timeoutMs || 25000)) {
       await new Promise(res => setTimeout(res, 1500));
-      const q = await sql("select " + reader(Number(id)) + " as r;");
-      const v = q && q[0] && q[0].r;
+      const v = await api.read(id, how.mode, how.lo, how.hi);
       if (v && !v.pending) { if (v.error) throw { code: "fetch", message: String(v.error).slice(0, 160) }; return v; }
     }
     throw { code: "timeout" };
@@ -2118,7 +2129,7 @@ svg text { font-family: var(--f-mono); }
       inputSchema: { type: "object", properties: { tag: { type: "string" }, min_rating: { type: "integer" }, max_rating: { type: "integer" }, count: { type: "integer" } }, required: ["min_rating", "max_rating"] },
       execute: async ({ tag, min_rating, max_rating, count }) => {
         const lo = Math.max(800, Math.min(3500, +min_rating || 800)), hi = Math.max(lo, Math.min(3500, +max_rating || lo)), n = Math.max(1, Math.min(15, +count || 8));
-        const v = await dbFetch("https://codeforces.com/api/problemset.problems?lang=ru" + (tag ? "&tags=" + encodeURIComponent(String(tag).trim()) : ""), id => "public.cf_problems(" + id + ", " + lo + ", " + hi + ", 150)", 30000);
+        const v = await dbFetch("https://codeforces.com/api/problemset.problems?lang=ru" + (tag ? "&tags=" + encodeURIComponent(String(tag).trim()) : ""), { mode: "problems", lo, hi }, 30000);
         const solved = solvedSet();
         return { problems: (v.problems || []).filter(p => !solved.has(p.id)).slice(0, n).map(p => ({ id: p.id, name: p.name, rating: p.rating, tags: p.tags, solvers: p.cnt, url: probUrl(p.id) })) };
       } },
@@ -2128,14 +2139,14 @@ svg text { font-family: var(--f-mono); }
         url = String(url || "").trim();
         if (!/^https:\/\/(cp-algorithms\.com|e-maxx\.ru|usaco\.guide|codeforces\.com\/blog\/entry\/\d+)/.test(url)) throw new Error("only cp-algorithms.com, e-maxx.ru, usaco.guide and codeforces.com/blog/entry pages");
         const blog = /codeforces\.com\/blog/.test(url);
-        const v = await dbFetch(url, id => blog ? "public.cf_response(" + id + ", 'blog')" : "public.web_page_text(" + id + ")");
+        const v = await dbFetch(url, { mode: blog ? "blog" : "page" });
         return { url, title: ent(v.title || ""), text: ent(v.text || "").slice(0, 12000) };
       } },
     { name: "wikipedia", description: "Wikipedia-дан іздеу: ең сәйкес 3 мақаланың кіріспесі мен сілтемесін береді. lang: kk, ru немесе en (қазақша мақала аз болса, ru не en қолдан).",
       inputSchema: { type: "object", properties: { query: { type: "string" }, lang: { type: "string", enum: ["kk", "ru", "en"] } }, required: ["query"] },
       execute: async ({ query, lang }) => {
         const L = ["kk", "ru", "en"].includes(lang) ? lang : "ru";
-        const v = await dbFetch("https://" + L + ".wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch=" + encodeURIComponent(String(query || "").slice(0, 200)) + "&gsrlimit=3&prop=extracts%7Cinfo&inprop=url&exintro=1&explaintext=1&exlimit=3&exchars=1500", id => "public.cf_response(" + id + ", 'json')");
+        const v = await dbFetch("https://" + L + ".wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch=" + encodeURIComponent(String(query || "").slice(0, 200)) + "&gsrlimit=3&prop=extracts%7Cinfo&inprop=url&exintro=1&explaintext=1&exlimit=3&exchars=1500", { mode: "json" });
         const pages = Object.values((v.data && v.data.query && v.data.query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
         return { results: pages.map(p => ({ title: p.title, url: p.fullurl, extract: p.extract || "" })) };
       } },
@@ -2319,7 +2330,7 @@ svg text { font-family: var(--f-mono); }
     lastSyncReq = Date.now();
     btn.disabled = true; btn.classList.add("spin"); btn.querySelector("span").textContent = "Тексерілуде…";
     try {
-      await sql("select net.http_post(url := 'https://cjsswohhmxsbfdpaevkp.supabase.co/functions/v1/coach/cron?kind=sync&force=1', headers := jsonb_build_object('content-type','application/json','x-cron-secret',(select value from public.config where key='cron_secret')), body := '{}'::jsonb, timeout_milliseconds := 60000);");
+      await api.sync();
       setTimeout(async () => {
         try { await loadCloud(); toast("Жаңартылды"); } catch (e) { toast("Жүктеу сәтсіз болды, кейінірек қайталаңыз"); }
         btn.disabled = false; btn.classList.remove("spin"); btn.querySelector("span").textContent = "Тексеру";
