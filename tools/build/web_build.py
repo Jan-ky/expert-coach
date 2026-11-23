@@ -127,7 +127,7 @@ API = """
     setTimeout(() => email.focus(), 50);
   }
   sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_IN" && loginShown) location.reload(); });
-  async function signOut() { try { await sb.auth.signOut(); } catch (e) {} try { localStorage.removeItem("expert-cloud-cache"); } catch (e) {} location.reload(); }
+  async function signOut() { try { await sb.auth.signOut({ scope: "local" }); } catch (e) {} try { localStorage.removeItem("expert-cloud-cache"); } catch (e) {} location.reload(); }
 """ % (SB_URL, SB_KEY)
 
 CSS = """
