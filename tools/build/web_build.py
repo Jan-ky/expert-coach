@@ -25,10 +25,12 @@ HEAD = """<!doctype html>
 API = """
   const SB_URL = "%s", SB_KEY = "%s";
   const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit" } });
-  async function rpc(fn, args) {
+  async function rpc(fn, args, again) {
     const { data, error } = await sb.rpc(fn, args);
     if (error) {
       const m = String(error.message || "");
+      // right after the email link the token can still be settling: refresh the session once and retry
+      if (!again && /permission denied|JWT|token/i.test(m)) { try { await sb.auth.refreshSession(); } catch (e) {} return rpc(fn, args, true); }
       throw /not_owner/.test(m) ? { code: "not_owner", detail: m } : /JWT|token/i.test(m) ? { code: "session_expired", detail: m } : { code: "upstream_error", retryable: true, detail: m };
     }
     return data;
