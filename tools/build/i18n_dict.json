@@ -3178,5 +3178,181 @@
 "✓ Жадынамада: «": [
 "✓ В памятке: «",
 "✓ In notes: “"
+],
+"Codeforces ник": [
+"Ник на Codeforces",
+"Codeforces handle"
+],
+"Codeforces никін тексеріңіз (латын әріптері, сандар, _ . -).": [
+"Проверьте ник на Codeforces (латинские буквы, цифры, _ . -).",
+"Check the Codeforces handle (Latin letters, digits, _ . -)."
+],
+"Gemini API кілті": [
+"Ключ Gemini API",
+"Gemini API key"
+],
+"Gemini кілті жарамсыз: ⚙ Баптауларда жаңа кілт қойыңыз.": [
+"Ключ Gemini недействителен: укажите новый в ⚙ Настройках.",
+"The Gemini key is invalid: add a new one in ⚙ Settings."
+],
+"Gemini кілті қосылмаған: жоғарғы жақтағы ⚙ Баптаулар → Gemini API кілті.": [
+"Ключ Gemini не добавлен: ⚙ Настройки вверху → Ключ Gemini API.",
+"No Gemini key yet: ⚙ Settings at the top → Gemini API key."
+],
+"Supabase жауап бермеді, қайталаңыз": [
+"Supabase не ответил, повторите",
+"Supabase did not respond, try again"
+],
+"Telegram қосылды": [
+"Telegram подключён",
+"Telegram connected"
+],
+"Telegram-ды қосу": [
+"Подключить Telegram",
+"Connect Telegram"
+],
+"acmp профилінің сілтемесін немесе id санын жазыңыз.": [
+"Укажите ссылку на профиль acmp или его id.",
+"Enter the acmp profile link or its id."
+],
+"acmp.ru профилі (міндетті емес)": [
+"Профиль acmp.ru (необязательно)",
+"acmp.ru profile (optional)"
+],
+"{d} дейін": [
+"до {d}",
+"until {d}"
+],
+"Ажырату": [
+"Отключить",
+"Disconnect"
+],
+"Баптаулар": [
+"Настройки",
+"Settings"
+],
+"Басталу күні бүгіннен 120 күн бұрын немесе 60 күннен кейін болмауы керек.": [
+"Дата начала — не раньше чем за 120 дней и не позже чем через 60 дней от сегодня.",
+"The start date must be within 120 days before or 60 days after today."
+],
+"Бастау": [
+"Начать",
+"Start"
+],
+"Батырманы басыңыз, ботта Start басыңыз да, осында «Тексеру» басыңыз.": [
+"Нажмите кнопку, в боте нажмите Start, затем здесь — «Проверить».",
+"Tap the button, press Start in the bot, then tap Check here."
+],
+"Жабу": [
+"Закрыть",
+"Close"
+],
+"Жобаның ортақ кілті қолданылады.": [
+"Используется общий ключ проекта.",
+"The project's shared key is used."
+],
+"Жоспар осы деректерден құрылады: 41 апта, мақсат — Codeforces Expert (1600). Есептер мен рейтинг Codeforces пен acmp-тан өзі алынады.": [
+"План строится по этим данным: 41 неделя, цель — Codeforces Expert (1600). Задачи и рейтинг подтягиваются с Codeforces и acmp автоматически.",
+"Your plan is built from this: 41 weeks, goal Codeforces Expert (1600). Problems and rating come from Codeforces and acmp automatically."
+],
+"Жоспардың басталу күні": [
+"Дата начала плана",
+"Plan start date"
+],
+"Кілт пішіні дұрыс емес: Google AI Studio-дан көшірілген толық кілтті қойыңыз.": [
+"Неверный формат ключа: вставьте полный ключ из Google AI Studio.",
+"Wrong key format: paste the full key from Google AI Studio."
+],
+"Кілт сақталды": [
+"Ключ сохранён",
+"Key saved"
+],
+"Кілт қосылмаған: Көмекші мен іздеу жұмыс істемейді.": [
+"Ключ не добавлен: Помощник и поиск не работают.",
+"No key yet: the Helper and search will not work."
+],
+"Кілт өшірілді": [
+"Ключ удалён",
+"Key removed"
+],
+"Кілтті өшіру": [
+"Удалить ключ",
+"Remove key"
+],
+"Профиль": [
+"Профиль",
+"Profile"
+],
+"Профиль сілтемесі немесе id саны": [
+"Ссылка на профиль или id",
+"Profile link or id"
+],
+"Профильді толтырыңыз": [
+"Заполните профиль",
+"Fill in your profile"
+],
+"Профильді өзгерту": [
+"Изменить профиль",
+"Edit profile"
+],
+"Рейтинг жоқ болса, 0 қалдырыңыз": [
+"Если рейтинга нет, оставьте 0",
+"Leave 0 if you have no rating"
+],
+"Русский": [
+"Русский",
+"Русский"
+],
+"Қазақша": [
+"Қазақша",
+"Қазақша"
+],
+"Сақталмады, қайталаңыз": [
+"Не сохранилось, повторите",
+"Not saved, try again"
+],
+"Сақталмады, қайталаңыз.": [
+"Не сохранилось, повторите.",
+"Not saved, try again."
+],
+"Сіздің кілтіңіз сақталған (шифрланған, қайта көрсетілмейді).": [
+"Ваш ключ сохранён (зашифрован, повторно не показывается).",
+"Your key is saved (encrypted, never shown again)."
+],
+"Сілтеме дайындалуда…": [
+"Готовим ссылку…",
+"Preparing the link…"
+],
+"Сілтеме жасалмады, баптауларды қайта ашыңыз.": [
+"Ссылка не создана, откройте настройки заново.",
+"Could not create the link, reopen Settings."
+],
+"Тегін кілтті Google AI Studio-да алыңыз:": [
+"Бесплатный ключ можно получить в Google AI Studio:",
+"Get a free key in Google AI Studio:"
+],
+"Тіл": [
+"Язык",
+"Language"
+],
+"Қазіргі Codeforces рейтингі": [
+"Текущий рейтинг на Codeforces",
+"Current Codeforces rating"
+],
+"Қосылмаған.": [
+"Не подключён.",
+"Not connected."
+],
+"Қосылған: таңғы, күндізгі және кешкі хабарламалар ботқа келеді.": [
+"Подключён: утренние, дневные и вечерние сообщения приходят в бот.",
+"Connected: morning, midday and evening messages arrive in the bot."
+],
+"Әлі қосылмады: ботта Start басыңыз": [
+"Ещё не подключён: нажмите Start в боте",
+"Not connected yet: press Start in the bot"
+],
+"Әр кезеңнің соңындағы рейтинг межесі. Мақсат өзгермейді: {d} дейін 1600.": [
+"Рейтинг, которого нужно достичь к концу каждого этапа. Цель не меняется: 1600 до {d}.",
+"The rating to reach by the end of each phase. The goal does not change: 1600 by {d}."
 ]
 }

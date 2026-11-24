@@ -127,8 +127,114 @@ API = """
     setTimeout(() => email.focus(), 50);
   }
   sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_IN" && loginShown) location.reload(); });
-  async function signOut() { try { await sb.auth.signOut({ scope: "local" }); } catch (e) {} try { localStorage.removeItem("expert-cloud-cache"); } catch (e) {} location.reload(); }
+  async function signOut() { try { await sb.auth.signOut({ scope: "local" }); } catch (e) {} clearLocal(); location.reload(); }
 """ % (SB_URL, SB_KEY)
+
+USERS = r"""
+  // ---------- registered users: own profile, own plan dates, settings (Gemini key, Telegram) ----------
+  api.me = () => rpc("dash_me", {});
+  let me = null;
+  const ymdS = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  // same 41-week plan as the server: start date + 286 days, checkpoints lifted to the start rating
+  function applyProfile(p) {
+    if (!p || !p.start_date) return;
+    const [y, mo, d] = String(p.start_date).slice(0, 10).split("-").map(Number);
+    START = new Date(y, mo - 1, d); END = new Date(y, mo - 1, d + 286);
+    const r0 = Math.max(0, +p.start_rating || 0), base = [900, 1200, 1400, 1500], fr = [0.35, 0.6, 0.8, 0.9];
+    PLAN_LINE = [[ymdS(new Date(y, mo - 1, d - 1)), r0],
+      ...[7, 16, 25, 33].map((w, i) => [ymdS(new Date(y, mo - 1, d + w * 7 - 1)), Math.min(1600, Math.round(Math.max(base[i], r0 + (1600 - r0) * fr[i]) / 10) * 10)]),
+      [ymdS(END), 1600]];
+  }
+  function lsProfile() { try { return JSON.parse(localStorage.getItem("expert-profile") || "null"); } catch (e) { return null; } }
+  // another account signed in on this device: drop the previous person's cached data
+  function clearLocal() { try { Object.keys(localStorage).filter(k => k.startsWith("expert-") && k !== "expert-lang").forEach(k => localStorage.removeItem(k)); } catch (e) {} }
+  const errText = e => { const m = String((e && (e.detail || e.message)) || e || ""); return /bad_start_date/.test(m) ? "Басталу күні бүгіннен 120 күн бұрын немесе 60 күннен кейін болмауы керек." : /cf_handle|check constraint/.test(m) ? "Codeforces никін тексеріңіз (латын әріптері, сандар, _ . -)." : /bad_key/.test(m) ? "Кілт пішіні дұрыс емес: Google AI Studio-дан көшірілген толық кілтті қойыңыз." : "Сақталмады, қайталаңыз."; };
+  function showProfileForm(first) {
+    const p = (me && me.profile) || {};
+    const f = (id, label, input, hint) => el("div", { class: "field" }, el("label", { for: id, text: label }), input, hint ? el("p", { class: "set-st", text: hint }) : null);
+    const cfI = el("input", { id: "pfCf", required: true, autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "tourist", value: p.cf_handle || "" });
+    const acI = el("input", { id: "pfAcmp", autocomplete: "off", inputmode: "url", placeholder: "https://acmp.ru/index.asp?main=user&id=123456", value: p.acmp_id || "" });
+    const sdI = el("input", { id: "pfStart", type: "date", required: true, value: p.start_date ? String(p.start_date).slice(0, 10) : ymdS(new Date()) });
+    const rI = el("input", { id: "pfRating", type: "number", min: "0", max: "4000", inputmode: "numeric", value: String(p.start_rating != null ? p.start_rating : 0) });
+    const lI = el("select", { id: "pfLang" }, el("option", { value: "kk", text: "Қазақша" }), el("option", { value: "ru", text: "Русский" }), el("option", { value: "en", text: "English" }));
+    lI.value = p.lang || LANG;
+    const msg = el("p", { class: "msg" });
+    const btn = el("button", { class: "btn", type: "submit", text: first ? "Бастау" : "Сақтау" });
+    const form = el("form", { class: "login-card" },
+      el("div", { class: "brand", html: document.querySelector(".brand").innerHTML }),
+      el("h2", { text: first ? "Профиль" : "Профильді өзгерту" }),
+      el("p", { class: "sub", text: "Жоспар осы деректерден құрылады: 41 апта, мақсат — Codeforces Expert (1600). Есептер мен рейтинг Codeforces пен acmp-тан өзі алынады." }),
+      f("pfCf", "Codeforces ник", cfI),
+      f("pfAcmp", "acmp.ru профилі (міндетті емес)", acI, "Профиль сілтемесі немесе id саны"),
+      f("pfStart", "Жоспардың басталу күні", sdI),
+      f("pfRating", "Қазіргі Codeforces рейтингі", rI, "Рейтинг жоқ болса, 0 қалдырыңыз"),
+      f("pfLang", "Тіл", lI), btn, msg);
+    const box = el("div", { class: "login", role: "dialog", "aria-modal": "true" }, form);
+    if (!first) form.append(el("button", { class: "btn ghost", type: "button", text: "Жабу", onclick: () => box.remove() }));
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const acRaw = acI.value.trim(), ac = acRaw ? ((acRaw.match(/id=(\d+)/) || acRaw.match(/^\s*(\d{1,9})\s*$/) || [])[1] || "") : "";
+      if (acRaw && !ac) { msg.className = "msg err"; msg.textContent = tr("acmp профилінің сілтемесін немесе id санын жазыңыз."); return; }
+      btn.disabled = true; msg.className = "msg"; msg.textContent = tr("Сақталуда…");
+      try {
+        me = await rpc("dash_profile_save", { p: { cf_handle: cfI.value.trim(), acmp_id: ac, start_date: sdI.value, start_rating: Math.max(0, Math.min(4000, parseInt(rI.value, 10) || 0)), lang: lI.value } });
+        try { localStorage.setItem("expert-profile", JSON.stringify(me.profile)); localStorage.setItem("expert-lang", lI.value); if (first) localStorage.setItem("expert-open-settings", "1"); } catch (x) {}
+        location.reload();
+      } catch (x) { btn.disabled = false; msg.className = "msg err"; msg.textContent = tr(errText(x)); }
+    });
+    document.body.append(box); translateStatic(box);
+    setTimeout(() => cfI.focus(), 50);
+  }
+  async function showSettings() {
+    if (!me) { try { me = await api.me(); } catch (e) { toast("Supabase жауап бермеді, қайталаңыз"); return; } }
+    document.querySelectorAll(".login.settings").forEach(x => x.remove());
+    const card = el("div", { class: "login-card" });
+    const box = el("div", { class: "login settings", role: "dialog", "aria-modal": "true", "aria-labelledby": "setT" }, card);
+    const close = () => box.remove();
+    box.addEventListener("click", e => { if (e.target === box) close(); });
+    box.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+    const st = (ok, text) => el("p", { class: "set-st" + (ok ? " ok" : "") }, el("span", { class: "dotc" }), el("span", { text }));
+    // Gemini key
+    const keyI = el("input", { type: "password", id: "setKey", autocomplete: "off", spellcheck: "false", placeholder: "AIza…", "aria-label": "Gemini API кілті" });
+    const kMsg = el("p", { class: "msg" });
+    const saveKey = async v => {
+      kMsg.className = "msg"; kMsg.textContent = tr("Сақталуда…");
+      try { me = await rpc("dash_set_gemini_key", { k: v }); showSettings(); toast(v ? "Кілт сақталды" : "Кілт өшірілді"); }
+      catch (e) { kMsg.className = "msg err"; kMsg.textContent = tr(errText(e)); }
+    };
+    const kForm = el("form", { class: "set-row" }, keyI, el("button", { class: "btn", type: "submit", text: "Сақтау" }));
+    kForm.addEventListener("submit", e => { e.preventDefault(); if (keyI.value.trim()) saveKey(keyI.value.trim()); });
+    const gem = el("section", { class: "set-sec" },
+      el("h3", { text: "Gemini API кілті" }),
+      me.own_key ? st(true, "Сіздің кілтіңіз сақталған (шифрланған, қайта көрсетілмейді).") : me.owner && me.has_key ? st(true, "Жобаның ортақ кілті қолданылады.") : st(false, "Кілт қосылмаған: Көмекші мен іздеу жұмыс істемейді."),
+      el("p", { class: "set-st set-note" }, el("span", { text: "Тегін кілтті Google AI Studio-да алыңыз:" }), el("a", { href: "https://aistudio.google.com/apikey", target: "_blank", rel: "noopener", text: "aistudio.google.com/apikey" })),
+      kForm, kMsg,
+      me.own_key ? el("div", { class: "set-row" }, el("button", { class: "btn sm ghost", type: "button", text: "Кілтті өшіру", onclick: () => saveKey(null) })) : null);
+    // Telegram
+    const tgS = el("section", { class: "set-sec" }, el("h3", { text: "Telegram" }));
+    if (me.tg_linked) {
+      tgS.append(st(true, "Қосылған: таңғы, күндізгі және кешкі хабарламалар ботқа келеді."));
+      if (!me.owner) tgS.append(el("div", { class: "set-row" }, el("button", { class: "btn sm ghost", type: "button", text: "Ажырату", onclick: async () => { try { me = await rpc("dash_tg_unlink", {}); showSettings(); } catch (e) { toast("Сақталмады, қайталаңыз"); } } })));
+    } else if (me.profile) {
+      tgS.append(st(false, "Қосылмаған."));
+      const row = el("div", { class: "set-row" }, el("span", { class: "set-st", text: "Сілтеме дайындалуда…" }));
+      tgS.append(row, el("p", { class: "set-st", text: "Батырманы басыңыз, ботта Start басыңыз да, осында «Тексеру» басыңыз." }));
+      rpc("dash_tg_code", {}).then(r => {
+        row.textContent = "";
+        row.append(el("a", { class: "btn", href: "https://t.me/" + encodeURIComponent(r.bot || "CoachExpert_bot") + "?start=" + encodeURIComponent(r.code), target: "_blank", rel: "noopener", text: "Telegram-ды қосу" }),
+          el("button", { class: "btn ghost", type: "button", text: "Тексеру", onclick: async () => { try { me = await api.me(); if (me.tg_linked) { toast("Telegram қосылды"); showSettings(); } else toast("Әлі қосылмады: ботта Start басыңыз"); } catch (e) { toast("Supabase жауап бермеді, қайталаңыз"); } } }));
+      }).catch(() => { row.textContent = tr("Сілтеме жасалмады, баптауларды қайта ашыңыз."); });
+    }
+    // profile
+    const prof = me.profile ? el("section", { class: "set-sec" }, el("h3", { text: "Профиль" }),
+      el("p", { class: "set-st", text: "Codeforces: " + me.profile.cf_handle + (me.profile.acmp_id ? " · acmp " + me.profile.acmp_id : "") + " · " + String(me.profile.start_date).slice(0, 10) }),
+      el("div", { class: "set-row" }, el("button", { class: "btn sm ghost", type: "button", text: "Профильді өзгерту", onclick: () => { close(); showProfileForm(false); } }))) : null;
+    card.append(el("div", { class: "set-head" }, el("h2", { id: "setT", text: "Баптаулар" }), el("button", { class: "icon-btn", type: "button", title: "Жабу", onclick: close, html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' })),
+      gem, tgS, prof);
+    document.body.append(box); translateStatic(box);
+    setTimeout(() => (me.own_key || (me.owner && me.has_key) ? card.querySelector(".icon-btn") : keyI).focus(), 50);
+  }
+"""
 
 CSS = """
 .login { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: var(--bg); }
@@ -136,9 +242,25 @@ CSS = """
 .login-card .brand { margin-bottom: 6px; }
 .login-card .btn { height: 42px; }
 .login-card .msg { margin-top: 0; }
+.login { overflow-y: auto; }
+.login.settings { background: color-mix(in srgb, var(--bg) 84%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.login-card select { width: 100%; }
+.set-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.set-sec { display: grid; gap: 9px; padding-top: 16px; border-top: 1px solid var(--line); }
+.set-sec h3 { font-size: .9375rem; }
+.set-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.set-row input { flex: 1 1 180px; min-width: 0; }
+.set-st { font-size: .8125rem; color: var(--muted); display: flex; align-items: baseline; gap: 8px; }
+.set-st.set-note { display: block; }
+.set-st.set-note a { margin-left: 4px; }
+.set-st .dotc { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); transform: translateY(-1px); }
+.set-st.ok .dotc { background: var(--ok); }
+.set-st a { color: var(--accent); }
+@media (max-width: 460px) { .top-in .brand > :not(svg) { display: none; } .top-in .tools { gap: 6px; } .top-in .icon-btn { width: 30px; height: 30px; } #langSw button { padding: 0 6px; } }
 """
 
-LOGOUT = """<button class="icon-btn" id="logoutBtn" type="button" title="Шығу"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg><span class="sr">Шығу</span></button>
+LOGOUT = """<button class="icon-btn" id="setBtn" type="button" title="Баптаулар"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="sr">Баптаулар</span></button>
+      <button class="icon-btn" id="logoutBtn" type="button" title="Шығу"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg><span class="sr">Шығу</span></button>
       <div class="seg xs" id="langSw\""""
 
 
@@ -150,6 +272,7 @@ def make(page):
     # data layer + AI + sign-in instead of the claude.ai connector
     a = page.index("  /*@@API-START@@*/"); b = page.index("  /*@@API-END@@*/")
     page = page[:a] + API + page[b:]
+    rep("  // ---------- sign-in (email link) ----------", USERS + "  // ---------- sign-in (email link) ----------")
     rep("""    let mcp = null;
     try { mcp = window.claude && typeof window.claude.use === "function" ? await window.claude.use("mcp") : null; } catch (e) { mcp = null; }
     if (!mcp) { cloudProblem("no_mcp"); return false; }
@@ -157,6 +280,11 @@ def make(page):
     if (!ses.session) { showLogin(); return true; }
     const { data: who, error: werr } = await sb.auth.getUser();
     if (werr || !who || !who.user) { showLogin(); return true; }
+    if (lsGet("expert-uid") !== who.user.id) { clearLocal(); lsSet("expert-uid", who.user.id); location.reload(); return true; }
+    try { me = await api.me(); } catch (e) { cloudProblem((e && e.code) || "upstream_error", e && e.detail); return true; }
+    if (!me.owner && !me.profile) { setSaveState("local", "Профильді толтырыңыз"); showProfileForm(true); return true; }
+    if (me.profile) { lsSet("expert-profile", JSON.stringify(me.profile)); const was = START.getTime(); applyProfile(me.profile); if (START.getTime() !== was) renderAll(); }
+    if (lsGet("expert-open-settings")) { try { localStorage.removeItem("expert-open-settings"); } catch (e) {} setTimeout(showSettings, 300); }
     cloud.mcp = { web: true };""")
     rep("""(async () => { try { if (window.claude && typeof window.claude.use === "function") sampleFn = await window.claude.use("sample"); } catch (e) { sampleFn = null; } })();""",
         "sampleFn = webSample;")
@@ -166,10 +294,17 @@ def make(page):
     parse: ["Supabase жауабын оқи алмадым",""")
     rep("""    if (code !== "no_mcp") actions.append(el("button", { class: "btn sm ghost", type: "button", onclick: openPermissions, text: "Рұқсаттар" }));""",
         """    if (code === "not_owner" || code === "session_expired") actions.append(el("button", { class: "btn sm ghost", type: "button", onclick: signOut, text: "Шығу" }));""")
-    rep('rate_limited: "Claude лимиті: біраз күтіп, қайталаңыз."', 'rate_limited: "ИИ лимиті таусылды: біраз күтіп, қайталаңыз.", no_key: "Gemini кілті Supabase-ке әлі қосылмаған.", not_owner: "Бұл аккаунтқа рұқсат жоқ.", upstream_error: "ИИ уақытша жауап бермеді, қайталаңыз.", bad_request: "ИИ сұрауды қабылдамады, қайталаңыз."')
+    rep('rate_limited: "Claude лимиті: біраз күтіп, қайталаңыз."', 'rate_limited: "ИИ лимиті таусылды: біраз күтіп, қайталаңыз.", no_key: "Gemini кілті қосылмаған: жоғарғы жақтағы ⚙ Баптаулар → Gemini API кілті.", bad_key: "Gemini кілті жарамсыз: ⚙ Баптауларда жаңа кілт қойыңыз.", not_owner: "Бұл аккаунтқа рұқсат жоқ.", upstream_error: "ИИ уақытша жауап бермеді, қайталаңыз.", bad_request: "ИИ сұрауды қабылдамады, қайталаңыз."')
     rep('"Бір жауап ≈ 2–5 мың токен (Claude лимитіңізден)."', '"Gemini арқылы, күніне 200 сұрауға дейін."')
     # header: sign-out button; styles; document skeleton
     rep('<div class="seg xs" id="langSw"', LOGOUT)
-    rep('  $("syncBtn").addEventListener("click", async () => {', '  $("logoutBtn").addEventListener("click", signOut);\n  $("syncBtn").addEventListener("click", async () => {')
+    rep('  $("syncBtn").addEventListener("click", async () => {', '  $("logoutBtn").addEventListener("click", signOut); $("setBtn").addEventListener("click", showSettings);\n  $("syncBtn").addEventListener("click", async () => {')
     rep("</style>\n\n<header", CSS + "</style>\n\n<header")
+    # boot: the cached profile's dates before the first paint
+    rep("""  renderAll();
+  show(location.hash.slice(1));
+  setSaveState("", "Жүктелуде…");""", """  applyProfile(lsProfile());
+  renderAll();
+  show(location.hash.slice(1));
+  setSaveState("", "Жүктелуде…");""")
     return HEAD + page + "\n</body>\n</html>\n"

@@ -1,5 +1,5 @@
 // AI for the web app: the browser sends Gemini-format `contents` (+ optional tool declarations),
-// this function checks the signed-in owner, counts a daily limit and calls Gemini with the key from secrets.
+// this function checks the signed-in user, counts a daily limit and calls Gemini with that user's own key (owner: project secret).
 // Tool calls are executed by the page (they read the owner's data through dash_* functions) and sent back as functionResponse parts.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -17,6 +17,8 @@ let modelCache: { at: number; list: string[] } | null = null;
 async function models(key: string, quickFirst: boolean): Promise<string[]> {
   if (!modelCache || Date.now() - modelCache.at > 6 * 3600e3) {
     const r = await fetch(`${API}/models?pageSize=200`, { headers: { "x-goog-api-key": key } });
+    // a user's bad key must not poison the shared model list
+    if (!r.ok) return ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
     const names: string[] = r.ok ? ((await r.json()).models || [])
       .filter((m: any) => (m.supportedGenerationMethods || []).includes("generateContent"))
       .map((m: any) => String(m.name).replace(/^models\//, "")) : [];
@@ -42,9 +44,10 @@ Deno.serve(async (req) => {
   if (!uid) return json({ error: "auth" }, 401);
   const { data: cfg } = await sb.from("config").select("key, value").in("key", ["owner_uid", "ai_daily_limit"]);
   const conf = Object.fromEntries((cfg || []).map((r: any) => [r.key, r.value]));
-  if (conf.owner_uid !== uid) return json({ error: "not_owner" }, 403);
-  const key = Deno.env.get("GEMINI_API_KEY");
-  if (!key) return json({ error: "no_key", message: "GEMINI_API_KEY is not set in Supabase secrets" }, 500);
+  // every signed-in user brings their own Gemini key (kept encrypted in Vault); the owner falls back to the project secret
+  const { data: own } = await sb.rpc("user_gemini_key", { u: uid });
+  const key = (typeof own === "string" && own) || (conf.owner_uid === uid ? Deno.env.get("GEMINI_API_KEY") : "");
+  if (!key) return json({ error: "no_key", message: "Add your Gemini API key in Settings" }, 400);
 
   // daily limit (Almaty date)
   const day = new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
@@ -77,7 +80,8 @@ Deno.serve(async (req) => {
   }
   if (!r || !r.ok) {
     const st = r ? r.status : 0;
-    const code = st === 429 || st === 503 ? "rate_limited" : st === 400 ? "bad_request" : "upstream_error";
+    const badKey = /api key/i.test(String(out?.error?.message || "")) || st === 401 || st === 403;
+    const code = badKey ? "bad_key" : st === 429 || st === 503 ? "rate_limited" : st === 400 ? "bad_request" : "upstream_error";
     return json({ error: code, message: out?.error?.message?.slice(0, 300) || String(st) }, st === 429 || st === 503 ? 429 : 502);
   }
   const cand = out.candidates?.[0];

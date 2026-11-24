@@ -763,7 +763,7 @@ svg text { font-family: var(--f-mono); }
   <!-- PLAN -->
   <section class="view" id="v-plan" hidden>
     <div class="card">
-      <div class="card-h"><div><h2>Бес кезең</h2><p class="sub">Әр кезеңнің соңындағы рейтинг межесі. Мақсат өзгермейді: 29 тамыз 2027 жылға дейін 1600.</p></div></div>
+      <div class="card-h"><div><h2>Бес кезең</h2><p class="sub" id="phasesSub">Әр кезеңнің соңындағы рейтинг межесі. Мақсат өзгермейді: 29 тамыз 2027 жылға дейін 1600.</p></div></div>
       <div class="phases" id="phases"></div>
     </div>
     <div class="card" id="weekNow"></div>
@@ -811,7 +811,9 @@ svg text { font-family: var(--f-mono); }
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
   const probUrl = id => { if (/^acmp\d+$/.test(String(id))) return "https://acmp.ru/index.asp?main=task&id_task=" + String(id).slice(4); const m = String(id).match(/^(\d+)([A-Z]\d*)$/); return m ? "https://codeforces.com/problemset/problem/" + m[1] + "/" + m[2] : "https://codeforces.com/problemset"; };
-  const PLAN_LINE = [["2026-11-15", 358], ["2027-01-03", 900], ["2027-03-07", 1200], ["2027-05-09", 1400], ["2027-07-04", 1500], ["2027-08-29", 1600]];
+  let PLAN_LINE = [["2026-11-15", 358], ["2027-01-03", 900], ["2027-03-07", 1200], ["2027-05-09", 1400], ["2027-07-04", 1500], ["2027-08-29", 1600]];
+  // the goal date in the plan (the owner's 29.08.2027; a registered user's own end date)
+  const goalDmy = () => String(END.getDate()).padStart(2, "0") + "." + String(END.getMonth() + 1).padStart(2, "0") + "." + END.getFullYear();
   const DN = ["Дс", "Сс", "Ср", "Бс", "Жм", "Сб", "Жс"];
   const WD = ["Жс", "Дс", "Сс", "Ср", "Бс", "Жм", "Сб"];
   const MON_FULL = ["қаңтар", "ақпан", "наурыз", "сәуір", "мамыр", "маусым", "шілде", "тамыз", "қыркүйек", "қазан", "қараша", "желтоқсан"];
@@ -905,7 +907,7 @@ svg text { font-family: var(--f-mono); }
           el("span", { class: "rk", style: "color:var(--h-" + rk[1] + ")", text: rk[0] })),
         el("p", { class: "hero-to", html: fillT(esc("{g} Expert-ке дейін {n} ұпай"), { g: '<b class="g">1600</b>', n: "<b>" + Math.max(0, GOAL - (r || 0)) + "</b>" }) })),
       el("dl", { class: "hero-facts" },
-        fact("Қалды", m.daysLeft + " күн", "29.08.2027 дейін"),
+        fact("Қалды", m.daysLeft + " күн", "{d} дейін".replace("{d}", goalDmy())),
         fact("Апта", Math.max(1, m.cal) + " / 41", topicTitle, null, topicTitle),
         fact("Жоспар", stTxt, el("span", null, el("i", { class: "tri", "aria-hidden": "true" }), "меже ≈ " + m.target), "st-" + (m.cal < 1 ? "on" : m.status)),
         fact("Серия", m.streak + " күн", "ең ұзағы " + m.best + " күн"))));
@@ -1158,7 +1160,7 @@ svg text { font-family: var(--f-mono); }
   function renderRatingChart(m) {
     const svg = $("ratingChart");
     const Wd = 900, Ht = 320, L = 46, R = 16, T = 14, B = 30;
-    const x0 = new Date(2026, 10, 1).getTime(), x1 = END.getTime();
+    const x0 = new Date(START.getFullYear(), START.getMonth(), 1).getTime(), x1 = END.getTime();
     const X = t => L + (t - x0) / (x1 - x0) * (Wd - L - R);
     const ymin = 0, ymax = 1800, Y = v => T + (1 - (v - ymin) / (ymax - ymin)) * (Ht - T - B);
     let s = "";
@@ -1167,7 +1169,7 @@ svg text { font-family: var(--f-mono); }
     });
     [0, 400, 800, 1200, 1400, 1600].forEach(v => { s += '<line x1="' + L + '" x2="' + (Wd - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--line)" stroke-width="1"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end" font-size="11" fill="var(--faint)">' + v + "</text>"; });
     [["Pupil", 1200, "pupil"], ["Specialist", 1400, "specialist"], ["Expert", 1600, "expert"]].forEach(([n, v, c]) => { s += '<text x="' + (Wd - R - 6) + '" y="' + (Y(v) - 6) + '" text-anchor="end" font-size="11" font-weight="600" fill="var(--' + c + ')">' + n + "</text>"; });
-    for (let mo = 0; mo < 11; mo++) { const d = new Date(2026, 10 + mo, 1); if (d.getTime() > x1) break; s += '<text x="' + X(d.getTime()) + '" y="' + (Ht - 10) + '" text-anchor="middle" font-size="11" fill="var(--faint)">' + MONTHS[d.getMonth()] + "</text>"; }
+    for (let mo = 0; mo < 12; mo++) { const d = new Date(START.getFullYear(), START.getMonth() + mo, 1); if (d.getTime() > x1) break; s += '<text x="' + X(d.getTime()) + '" y="' + (Ht - 10) + '" text-anchor="middle" font-size="11" fill="var(--faint)">' + MONTHS[d.getMonth()] + "</text>"; }
     const tx = X(m.t0.getTime());
     s += '<line x1="' + tx + '" x2="' + tx + '" y1="' + T + '" y2="' + (Ht - B) + '" stroke="var(--faint)" stroke-dasharray="2 4"/><text x="' + (tx + 5) + '" y="' + (T + 12) + '" font-size="11" fill="var(--faint)">' + esc("бүгін") + "</text>";
     const pl = m.line.map(([d, v]) => X(parseISO(d).getTime()).toFixed(1) + "," + Y(v).toFixed(1)).join(" ");
@@ -1700,7 +1702,7 @@ svg text { font-family: var(--f-mono); }
   /*i18n-off*/
   // every AI answer follows the dashboard language (ҚАЗ / РУС / ENG)
   const AI_LANG = () => ({ ru: "ОРЫС тілінде (отвечай на русском языке)", en: "АҒЫЛШЫН тілінде (answer in English)" })[LANG] || "ҚАЗАҚ тілінде";
-  const studentLine = () => { const rm = ratingModel(); return "Оқушы туралы: Codeforces рейтингі " + rm.shown + " (Newbie), мақсаты — 29.08.2027 дейін Expert (1600). C++ тілінде жазады. Барлық жауапты тек " + AI_LANG() + " жаз, оқушының хабарламалары қай тілде болса да (алгоритм терминдерін жақшада ағылшынша беруге болады). Markdown тақырыптарын (#) қолданба, бөлімдерді нөмірле. Кодты ``` ішінде бер."; };
+  const studentLine = () => { const rm = ratingModel(); return "Оқушы туралы: Codeforces рейтингі " + rm.shown + " (" + ((ext && ext.cf && ext.cf.rank) || "newbie") + "), мақсаты — {d} дейін Expert (1600). C++ тілінде жазады. Барлық жауапты тек ".replace("{d}", goalDmy()) + AI_LANG() + " жаз, оқушының хабарламалары қай тілде болса да (алгоритм терминдерін жақшада ағылшынша беруге болады). Markdown тақырыптарын (#) қолданба, бөлімдерді нөмірле. Кодты ``` ішінде бер."; };
   function editorialPrompt(pid, name, statement) {
     return [
       "Сен — тәжірибелі competitive programming жаттықтырушысысың. " + studentLine(),
@@ -2158,7 +2160,7 @@ svg text { font-family: var(--f-mono); }
     const rm = ratingModel(), m = metrics();
     return [
       "Сен — оқушының дашбордындағы іздеу көмекшісісің (competitive programming бойынша жеке көмекші).",
-      "Оқушы: Codeforces рейтингі " + rm.shown + ", мақсаты — 29.08.2027 дейін Expert (1600), C++ жазады. Бүгін " + iso(m.t0) + ", жоспардың " + Math.max(1, m.cal) + "-аптасы: " + m.topics.map(n => (W[n - 1] || [])[1]).join(" + ") + ".",
+      "Оқушы: Codeforces рейтингі " + rm.shown + ", мақсаты — {d} дейін Expert (1600), C++ жазады. Бүгін ".replace("{d}", goalDmy()) + iso(m.t0) + ", жоспардың " + Math.max(1, m.cal) + "-аптасы: " + m.topics.map(n => (W[n - 1] || [])[1]).join(" + ") + ".",
       "Ережелер:",
       "- Жауапты әрқашан " + AI_LANG() + " жаз (бұл дашбордтың тілі), сұрақ қай тілде қойылса да. Алгоритм терминдерін жақшада ағылшынша беруге болады.",
       "- Нақты және қысқа жаз (әдетте 80–250 сөз). Тізім керек болса — тізім бер.",
@@ -2245,6 +2247,7 @@ svg text { font-family: var(--f-mono); }
     renderHero(m); renderMission(m); renderNorm(m); renderCoachCard(); renderContestCard(); renderWordsCard();
     renderKpis(m); renderRatingChart(m); renderWeekChart(m); renderTopics(m); renderBadges(m); renderHeat(m); renderRatingRows();
     renderPhases(m); renderWeekNow(m); renderWeekList(m);
+    $("phasesSub").textContent = "Әр кезеңнің соңындағы рейтинг межесі. Мақсат өзгермейді: {d} дейін 1600.".replace("{d}", goalDmy());
     renderIcpc(); renderWords();
     renderRateGuide(); renderUpcoming(); renderMistakes(); renderRedo(); renderSpeed(); renderVirtual();
     renderHelperRecent();

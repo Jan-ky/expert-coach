@@ -5,6 +5,7 @@
 //   /coach/setup                                      header x-setup-key, body {token, chat_id}
 //   GET /coach/health
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { AsyncLocalStorage } from "node:async_hooks";
 import {
   type Ext, type Contest, syncCF, syncAcmp, syncContests, syncProblemSets, pickProblems, parseAcmpId,
   fmtStart, fmtDur, relevantContest,
@@ -15,10 +16,7 @@ const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 });
 
 const DAY = 86_400_000;
-const START = Date.UTC(2026, 10, 16);
-const END = Date.UTC(2027, 7, 29);
 const GOAL = 1600;
-const TOTAL_DAYS = Math.round((END - START) / DAY) + 1;
 
 type Kind = "morning" | "midday" | "evening" | "weekly";
 type Log = { h?: number; ha?: number; s?: number; n?: string; r?: boolean[]; cf?: number; acmp?: number };
@@ -95,6 +93,45 @@ const DEFAULT_LINE: [string, number][] = [
   ["2027-05-09", 1400], ["2027-07-04", 1500], ["2027-08-29", 1600],
 ];
 const CHECKPOINTS = ["2027-01-03", "2027-03-07", "2027-05-09", "2027-07-04"];
+
+// ---------- whose data: the owner (docs/config, the original setup) or a registered user (user_docs/profiles) ----------
+// Every run happens inside als.run(tenant, ...), so storage, config, dates and messages follow that person.
+type Tenant = { uid: string | null; start: number; end: number; line: [string, number][]; checkpoints: string[]; profile?: any };
+const OWNER_T: Tenant = { uid: null, start: Date.UTC(2026, 10, 16), end: Date.UTC(2027, 7, 29), line: DEFAULT_LINE, checkpoints: CHECKPOINTS };
+const als = new AsyncLocalStorage<Tenant>();
+const T = () => als.getStore() ?? OWNER_T;
+const START_ = () => T().start, END_ = () => T().end;
+const totalDays = () => Math.round((END_() - START_()) / DAY) + 1;
+const MON_KK = ["қаңтар", "ақпан", "наурыз", "сәуір", "мамыр", "маусым", "шілде", "тамыз", "қыркүйек", "қазан", "қараша", "желтоқсан"];
+const dateKk = (ms: number) => { const d = new Date(ms); return `${d.getUTCDate()} ${MON_KK[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const dmy = (ms: number) => { const d = new Date(ms); return `${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}.${d.getUTCFullYear()}`; };
+// a registered user's plan: the same 41-week curriculum from their start date to 1600; checkpoints lifted to their start rating
+function userTenant(p: any): Tenant {
+  const start = parseYmd(String(p.start_date).slice(0, 10));
+  const end = start + 286 * DAY;
+  const r0 = Math.max(0, Number(p.start_rating) || 0);
+  const ends = [7, 16, 25, 33].map((w) => start + (w * 7 - 1) * DAY);
+  const base = [900, 1200, 1400, 1500], fr = [0.35, 0.6, 0.8, 0.9];
+  const line: [string, number][] = [[ymd(start - DAY), r0],
+    ...ends.map((t, i) => [ymd(t), Math.min(GOAL, Math.round(Math.max(base[i], r0 + (GOAL - r0) * fr[i]) / 10) * 10)] as [string, number]),
+    [ymd(end), GOAL]];
+  return { uid: String(p.uid), start, end, line, checkpoints: ends.map(ymd), profile: p };
+}
+async function tenantFor(uid: string): Promise<Tenant | null> {
+  const { data } = await sb.from("profiles").select("*").eq("uid", uid).maybeSingle();
+  return data ? userTenant(data) : null;
+}
+// run fn for every registered user (sequentially, isolated errors, within the function's time budget)
+async function forUsers(fn: () => Promise<any>, filter: (p: any) => boolean, t0: number) {
+  const { data } = await sb.from("profiles").select("*").order("created_at");
+  const out: Record<string, unknown> = {};
+  for (const p of data ?? []) {
+    if (!filter(p)) continue;
+    if (Date.now() - t0 > 100_000) { out[p.uid] = "skipped: time"; continue; }
+    try { out[p.uid] = await als.run(userTenant(p), fn); } catch (e) { out[p.uid] = { error: String(e).slice(0, 200) }; console.error("user", p.uid, e); }
+  }
+  return out;
+}
 const ROUTINE = ["сөздік + теория", "есептер", "upsolve + жазба", "дашбордты жаңарту"];
 const KIND_KK: Record<Kind, string> = { morning: "таңғы", midday: "түскі", evening: "кешкі", weekly: "апталық" };
 const MOTIVATION = [
@@ -163,19 +200,33 @@ function normalize(o: unknown): State {
 }
 
 async function getDoc(id: string): Promise<any> {
-  const { data, error } = await sb.from("docs").select("data").eq("id", id).maybeSingle();
+  const t = T();
+  const { data, error } = t.uid
+    ? await sb.from("user_docs").select("data").eq("uid", t.uid).eq("id", id).maybeSingle()
+    : await sb.from("docs").select("data").eq("id", id).maybeSingle();
   if (error) throw error;
   return data?.data ?? null;
 }
 async function putDoc(id: string, data: unknown) {
-  const { error } = await sb.from("docs").upsert({ id, data, updated_at: new Date().toISOString() });
+  const t = T(), at = new Date().toISOString();
+  const { error } = t.uid
+    ? await sb.from("user_docs").upsert({ uid: t.uid, id, data, updated_at: at })
+    : await sb.from("docs").upsert({ id, data, updated_at: at });
   if (error) throw error;
 }
 async function patchState(path: string[], value: unknown): Promise<State> {
-  const { data, error } = await sb.rpc("patch_state", { p: path, v: value === undefined ? null : value });
+  const t = T(), v = value === undefined ? null : value;
+  const { data, error } = t.uid ? await sb.rpc("patch_user_state", { u: t.uid, p: path, v }) : await sb.rpc("patch_state", { p: path, v });
   if (error) throw error;
   return normalize(data);
 }
+// acmp for a user: their own profile id, the request id kept in their ext (the owner's path reads config)
+const acmpRpc = (ext: any) => async (name: string) => {
+  if (!T().uid) return rpc(name);
+  if (name === "acmp_request") { const { data } = await sb.rpc("acmp_request_id", { aid: T().profile?.acmp_id ?? null }); ext.acmpRid = data; return data; }
+  if (name === "acmp_parse") { if (!ext.acmpRid) return null; const { data } = await sb.rpc("acmp_parse_rid", { rid: ext.acmpRid }); return data; }
+  return null;
+};
 async function rpc(name: string): Promise<any> {
   const { data, error } = await sb.rpc(name);
   if (error) throw error;
@@ -184,9 +235,26 @@ async function rpc(name: string): Promise<any> {
 async function getConfig(): Promise<Record<string, string>> {
   const { data, error } = await sb.from("config").select("key,value");
   if (error) throw error;
-  return Object.fromEntries((data ?? []).map((r: any) => [r.key, r.value]));
+  const cfg: Record<string, string> = Object.fromEntries((data ?? []).map((r: any) => [r.key, r.value]));
+  const t = T();
+  if (t.uid) {
+    const p = t.profile ?? {};
+    cfg.chat_id = p.tg_chat_id ? String(p.tg_chat_id) : "";
+    cfg.cf_handle = p.cf_handle ?? ""; cfg.acmp_id = p.acmp_id ?? "";
+    cfg.dashboard_url = cfg.web_url ?? cfg.dashboard_url ?? "";
+  }
+  return cfg;
 }
 async function setConfig(key: string, value: string) {
+  const t = T();
+  if (t.uid) {
+    if (key !== "acmp_id" && key !== "chat_id") return; // registered users never touch global settings
+    const col: Record<string, unknown> = key === "acmp_id" ? { acmp_id: value } : { tg_chat_id: Number(value) };
+    const { error } = await sb.from("profiles").update({ ...col, updated_at: new Date().toISOString() }).eq("uid", t.uid);
+    if (error) throw error;
+    Object.assign(t.profile ?? {}, col);
+    return;
+  }
   const { error } = await sb.from("config").upsert({ key, value });
   if (error) throw error;
 }
@@ -276,13 +344,13 @@ function interp(line: [string, number][], ms: number) {
 
 // ---------- metrics ----------
 function metrics(state: State, plan: Plan | null, now: Now, ext?: Ext | null) {
-  const dayNo = Math.floor((now.ms - START) / DAY) + 1;
+  const dayNo = Math.floor((now.ms - START_()) / DAY) + 1;
   const cal = dayNo < 1 ? 0 : Math.min(41, Math.floor((dayNo - 1) / 7) + 1);
   const c = Math.max(1, cal);
   const sched = plan?.schedule?.[String(c)];
   const topics = Array.isArray(sched) && sched.length ? sched.map(Number).filter((n) => n >= 1 && n <= 41) : [c];
   const perWeek = typeof plan?.perWeek?.[String(c)] === "number" ? plan!.perWeek![String(c)] : phaseOf(c).per;
-  const weekStart = START + (c - 1) * 7 * DAY;
+  const weekStart = START_() + (c - 1) * 7 * DAY;
   let weekS = 0, weekH = 0, weekDays = 0;
   for (let i = 0; i < 7; i++) {
     const L = state.log[ymd(weekStart + i * DAY)];
@@ -295,14 +363,14 @@ function metrics(state: State, plan: Plan | null, now: Now, ext?: Ext | null) {
   const ratings = [...state.ratings].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   const cfRating = ext?.cf?.lastSync && num(ext.cf.rating) > 0 ? num(ext.cf.rating) : null;
   const rating = cfRating ?? (ratings.length ? ratings[ratings.length - 1].rating : null);
-  const line = validLine(plan?.targetLine) ? plan!.targetLine! : DEFAULT_LINE;
+  const line = validLine(plan?.targetLine) ? plan!.targetLine! : T().line;
   const target = interp(line, now.ms);
   const today: Log = state.log[ymd(now.ms)] ?? {};
   const yesterday: Log | null = state.log[ymd(now.ms - DAY)] ?? null;
   const has = (x: number) => { const L = state.log[ymd(x)]; return !!L && (hoursOf(L) > 0 || solvedOf(L) > 0); };
   let streak = 0; let d = now.ms; if (!has(d)) d -= DAY; while (has(d)) { streak++; d -= DAY; }
-  let missed = 0; d = now.ms - DAY; while (d >= START && !has(d) && missed < 60) { missed++; d -= DAY; }
-  const daysLeft = Math.max(0, Math.round((END - now.ms) / DAY));
+  let missed = 0; d = now.ms - DAY; while (d >= START_() && !has(d) && missed < 60) { missed++; d -= DAY; }
+  const daysLeft = Math.max(0, Math.round((END_() - now.ms) / DAY));
   const dailyTarget = Math.max(1, Math.ceil(perWeek / 6));
   return {
     dayNo, cal, c, topics, perWeek, weekStart, weekS, weekH, weekDays, mastered, expected, delta, status,
@@ -312,7 +380,11 @@ function metrics(state: State, plan: Plan | null, now: Now, ext?: Ext | null) {
 }
 type M = ReturnType<typeof metrics>;
 
-const motivation = (m: M, k: number) => MOTIVATION[((Math.max(0, m.dayNo) * 7) + k) % MOTIVATION.length];
+const motivation = (m: M, k: number) => {
+  // the owner's lines name his dates; for other users drop the date-specific ones and fix the day count
+  const pool = T().uid ? MOTIVATION.filter((x) => !/тамыз|Тамыз|жазға/.test(x)) : MOTIVATION;
+  return pool[((Math.max(0, m.dayNo) * 7) + k) % pool.length].replace("287 күндік", `${totalDays()} күндік`);
+};
 const statusLine = (m: M) =>
   m.status === "behind" ? `⚠️ Жоспардан ${Math.abs(m.delta)} апта артта қалып барасыз. Осы аптаның тақырыбын аяқтауға басымдық беріңіз.`
   : m.status === "ahead" ? `🚀 Жоспардан ${m.delta} апта алдасыз — қарқынды сақтаңыз.`
@@ -356,7 +428,7 @@ function contestsDigest(ext: Ext | null, hours: number): string[] {
 
 function morningMsg(m: M, now: Now, dash: string, probs: Prob[] = [], ext: Ext | null = null): [string, string[]] {
   if (m.dayNo < 1) {
-    const msg = `☀️ Қайырлы таң! Жоспар 16 қарашада басталады. Мақсат: 29.08.2027 дейін Codeforces Expert (1600).\nБүгін дайындал: компилятор, Codeforces (RU), ICPC N есебінің коды.\nДашборд: ${dash}`;
+    const msg = `☀️ Қайырлы таң! Жоспар ${dateKk(START_())} күні басталады. Мақсат: ${dmy(END_())} дейін Codeforces Expert (1600).\nБүгін дайындал: компилятор, Codeforces (RU), ICPC N есебінің коды.\nДашборд: ${dash}`;
     return [msg, ["C++ ортасын тексеру", "Codeforces тілін RU ету", "ICPC N есебінің кодын табу"]];
   }
   const y = m.yesterday;
@@ -368,7 +440,7 @@ function morningMsg(m: M, now: Now, dash: string, probs: Prob[] = [], ext: Ext |
   const digest = contestsDigest(ext, 36);
   const extra = now.dow === 6 ? "\n🏁 Бүгін 17:00-де AtCoder Beginner Contest — қатысыңыз." : now.dow === 0 ? "\n🧘 Бүгін жеңіл күн: upsolve және апта қорытындысы." : "";
   const msg = [
-    `☀️ Қайырлы таң! ${m.dayNo}-күн / ${TOTAL_DAYS} · Expert-ке ${m.daysLeft} күн қалды.`,
+    `☀️ Қайырлы таң! ${m.dayNo}-күн / ${totalDays()} · Expert-ке ${m.daysLeft} күн қалды.`,
     `Нәтиже: ${yLine}`,
     `${m.cal}-апта: ${m.topics.map(title).join(" + ")}. Аптада ${m.weekS}/${m.perWeek} есеп, тағы ${Math.max(0, m.perWeek - m.weekS)} қалды.`,
     "",
@@ -462,7 +534,7 @@ function replan(state: State, m: M, now: Now, plan: Plan | null): { plan: Plan; 
   // problem goals
   const avgOf = (wk: number) => {
     if (wk < 1) return null;
-    const ws = START + (wk - 1) * 7 * DAY; let s = 0;
+    const ws = START_() + (wk - 1) * 7 * DAY; let s = 0;
     for (let i = 0; i < 7; i++) s += solvedOf(state.log[ymd(ws + i * DAY)]);
     return s;
   };
@@ -486,11 +558,11 @@ function replan(state: State, m: M, now: Now, plan: Plan | null): { plan: Plan; 
   // target line: today → fixed end
   const r0 = m.rating ?? 358;
   const line: [string, number][] = [[ymd(now.ms), r0]];
-  for (const cp of CHECKPOINTS) {
+  for (const cp of T().checkpoints) {
     const t = parseYmd(cp);
-    if (t > now.ms) line.push([cp, Math.round((r0 + (GOAL - r0) * (t - now.ms) / (END - now.ms)) / 10) * 10]);
+    if (t > now.ms) line.push([cp, Math.round((r0 + (GOAL - r0) * (t - now.ms) / (END_() - now.ms)) / 10) * 10]);
   }
-  line.push(["2027-08-29", GOAL]);
+  line.push([ymd(END_()), GOAL]);
 
   const behindBy = unm.filter((n) => n < firstWeek).length;
   let reason: string;
@@ -527,7 +599,7 @@ function weeklyMsg(m: M, state: State, rp: ReturnType<typeof replan>, dash: stri
     `Жоспар: ${rp.reason}`,
     rp.nextTopics.length ? `Келесі апта (${m.cal + 1}-апта): ${rp.nextTopics.map(title).join(" + ")} · мақсат ${rp.nextGoal} есеп.` : "",
     "",
-    `🎯 Мақсат өзгермейді: 29.08.2027 дейін Expert (1600). Қалды: ${m.daysLeft} күн.`,
+    `🎯 Мақсат өзгермейді: ${dmy(END_())} дейін Expert (1600). Қалды: ${m.daysLeft} күн.`,
     `Дашборд: ${dash}`,
   ].filter((x) => x !== "").join("\n");
 }
@@ -582,7 +654,7 @@ async function runCron(kind: Kind, force: boolean) {
   else if (kind === "midday") message = middayMsg(m, dash);
   else if (kind === "evening") message = eveningMsg(m, now, state);
   else {
-    if (m.dayNo < 1) message = "📊 Жоспар ертең басталады. Бірінші апталық қорытынды 22 қарашада келеді.";
+    if (m.dayNo < 1) message = `📊 Жоспар жақында басталады. Бірінші апталық қорытынды ${dateKk(START_() + 6 * DAY)} күні келеді.`;
     else {
       const rp = replan(state, m, now, plan);
       await putDoc("plan", rp.plan);
@@ -662,7 +734,7 @@ async function runSync(force: boolean) {
     });
     await syncProblemSets(ext, wanted, force);
   } catch (e) { errors.push(String(e)); console.error(e); }
-  try { state = normalize((await syncAcmp(cfg.acmp_id, ext, state, now.ms, force, patchState, rpc)).state); } catch (e) { errors.push(String(e)); console.error(e); }
+  try { state = normalize((await syncAcmp(cfg.acmp_id, ext, state, now.ms, force, patchState, acmpRpc(ext))).state); } catch (e) { errors.push(String(e)); console.error(e); }
   try {
     const c = await syncContests(ext, force);
     const nowSec = Date.now() / 1000;
@@ -677,12 +749,12 @@ async function runSync(force: boolean) {
       c.notified![String(x.id)] = n;
     }
   } catch (e) { errors.push(String(e)); console.error(e); }
-  if ((ext.commandsVersion ?? 0) < COMMANDS_VERSION && cfg.telegram_token) {
+  if (!T().uid && (ext.commandsVersion ?? 0) < COMMANDS_VERSION && cfg.telegram_token) {
     const res = await tg(cfg, "setMyCommands", { commands: COMMANDS });
     if (res?.ok) ext.commandsVersion = COMMANDS_VERSION;
   }
   const xa = ext as any;
-  if ((xa.webhookVersion ?? 0) < WEBHOOK_VERSION && cfg.telegram_token && cfg.webhook_secret) {
+  if (!T().uid && (xa.webhookVersion ?? 0) < WEBHOOK_VERSION && cfg.telegram_token && cfg.webhook_secret) {
     const hook = await tg(cfg, "setWebhook", { url: webhookUrl(), secret_token: cfg.webhook_secret, allowed_updates: ["message", "callback_query"] });
     if (hook?.ok) {
       xa.webhookVersion = WEBHOOK_VERSION;
@@ -845,7 +917,7 @@ async function handleCommandRaw(text: string): Promise<string | Reply> {
       }
       const cfg = await getConfig();
       if (!cfg.acmp_id) return "acmp әлі қосылмаған. Профиль сілтемесін жіберіңіз: /acmp https://acmp.ru/index.asp?main=user&id=...";
-      try { await syncAcmp(cfg.acmp_id, ext, stateNow, now.ms, true, patchState, rpc); await putDoc("ext", ext); } catch (e) { return `acmp-тан дерек алынбады: ${String(e).slice(0, 120)}`; }
+      try { await syncAcmp(cfg.acmp_id, ext, stateNow, now.ms, true, patchState, acmpRpc(ext)); await putDoc("ext", ext); } catch (e) { return `acmp-тан дерек алынбады: ${String(e).slice(0, 120)}`; }
       const a = ext.acmp!;
       if (a.error) return `acmp: ${a.error}. Сілтемені тексеріңіз (id=${cfg.acmp_id}).`;
       if (typeof a.solved !== "number") return "acmp сұрауы жіберілді, нәтиже 10 минут ішінде дашбордта көрінеді.";
@@ -947,7 +1019,7 @@ async function handleCommandRaw(text: string): Promise<string | Reply> {
     case "/status": {
       const m = metricsX(stateNow, plan, now);
       return [
-        `📍 ${m.dayNo >= 1 ? `${m.dayNo}-күн, ${m.cal}-апта` : "Жоспар 16 қарашада басталады"} · Expert-ке ${m.daysLeft} күн`,
+        `📍 ${m.dayNo >= 1 ? `${m.dayNo}-күн, ${m.cal}-апта` : `Жоспар ${dateKk(START_())} күні басталады`} · Expert-ке ${m.daysLeft} күн`,
         ratingLine(m),
         `Тақырыптар: ${m.mastered}/41 меңгерілді · ${statusLine(m)}`,
         daySummary(m),
@@ -970,7 +1042,7 @@ async function handleCommandRaw(text: string): Promise<string | Reply> {
         lines.push(`${w}-апта: ${tp.map((n) => `${n}. ${title(n)}${stateNow.weeks[String(n)] === 2 ? " ✅" : ""}`).join(" + ")}`);
       }
       if (plan?.reason) lines.push("", `Соңғы өзгеріс: ${plan.reason}`);
-      lines.push("", "🎯 Мақсат өзгермейді: 29.08.2027 дейін Expert (1600).");
+      lines.push("", `🎯 Мақсат өзгермейді: ${dmy(END_())} дейін Expert (1600).`);
       return lines.join("\n");
     }
     default:
@@ -991,29 +1063,68 @@ Deno.serve(async (req) => {
     if (route === "cron" && req.method === "POST") {
       if (!cfg.cron_secret || req.headers.get("x-cron-secret") !== cfg.cron_secret) return json({ error: "forbidden" }, 403);
       const kindRaw = url.searchParams.get("kind") ?? "";
-      if (kindRaw === "sync") return json(await runSync(url.searchParams.get("force") === "1"));
+      const force = url.searchParams.get("force") === "1", only = url.searchParams.get("uid"), t0 = Date.now();
+      if (only) {
+        // one registered user (sign-up, "check now" button): sync only
+        const t = await tenantFor(only);
+        if (!t) return json({ error: "no profile" }, 404);
+        return json(await als.run(t, () => runSync(force)));
+      }
+      if (kindRaw === "sync") {
+        const owner = await runSync(force);
+        const users = await forUsers(() => runSync(false), (p) => !!p.cf_handle, t0);
+        return json({ owner, users });
+      }
       const kind = kindRaw as Kind;
       if (!["morning", "midday", "evening", "weekly"].includes(kind)) return json({ error: "bad kind" }, 400);
-      return json(await runCron(kind, url.searchParams.get("force") === "1"));
+      const owner = await runCron(kind, force);
+      const users = await forUsers(() => runCron(kind, force), (p) => !!p.tg_chat_id, t0);
+      return json({ owner, users });
     }
 
     if (route === "telegram" && req.method === "POST") {
       if (!cfg.webhook_secret || req.headers.get("x-telegram-bot-api-secret-token") !== cfg.webhook_secret) return json({ error: "forbidden" }, 403);
       const upd = await req.json().catch(() => null);
-      const cq = upd?.callback_query;
-      if (cq) {
-        if (String(cq.message?.chat?.id) !== String(cfg.chat_id)) return json({ ok: true }); // only the owner
-        if (cq.data === "noop") { await tg(cfg, "answerCallbackQuery", { callback_query_id: cq.id }); return json({ ok: true }); }
-        try { await handleCallback(cq, cfg); } catch (e) { console.error(e); await tg(cfg, "answerCallbackQuery", { callback_query_id: cq.id, text: "⚠️ Қате шықты, қайталаңыз" }); }
+      const cq = upd?.callback_query, msg = upd?.message;
+      const chat = String(cq?.message?.chat?.id ?? msg?.chat?.id ?? "");
+      if (!chat) return json({ ok: true });
+      // whose chat: the owner's (config) or a registered user's (profiles.tg_chat_id)
+      let tenant: Tenant | null = chat === String(cfg.chat_id) ? OWNER_T : null;
+      if (!tenant) {
+        const { data: pr } = await sb.from("profiles").select("*").eq("tg_chat_id", chat).maybeSingle();
+        if (pr) tenant = userTenant(pr);
+      }
+      if (!tenant) {
+        // not linked yet: "/start CODE" from the dashboard's "Connect Telegram" link
+        const code = typeof msg?.text === "string" ? (msg.text.trim().match(/^\/start\s+([A-Za-z0-9]{6,20})$/) ?? [])[1] : undefined;
+        if (code) {
+          const { data: pr } = await sb.from("profiles").select("*").eq("tg_code", code.toUpperCase()).maybeSingle();
+          if (pr) {
+            await sb.from("profiles").update({ tg_chat_id: Number(chat), tg_code: null, updated_at: new Date().toISOString() }).eq("uid", pr.uid);
+            pr.tg_chat_id = Number(chat);
+            await als.run(userTenant(pr), async () => {
+              const tcfg = await getConfig();
+              await send(tcfg, "✅ Telegram қосылды! Енді таңғы жоспар (07:00), күндізгі (15:00) және кешкі (19:00) хабарламалар осында келеді.\n\n" + HELP_SHORT, MAIN_KB);
+            });
+            return json({ ok: true });
+          }
+        }
+        if (msg) await tg(cfg, "sendMessage", { chat_id: chat, text: `Сәлем! Бұл бот «Expert-ке жол» дашбордымен бірге жұмыс істейді.\nТіркеліп, «Баптаулар → Telegram қосу» батырмасын басыңыз: ${cfg.web_url ?? ""}`, disable_web_page_preview: true });
         return json({ ok: true });
       }
-      const msg = upd?.message;
-      if (!msg || typeof msg.text !== "string") return json({ ok: true });
-      if (String(msg.chat?.id) !== String(cfg.chat_id)) return json({ ok: true }); // only the owner
-      let reply: Reply;
-      try { reply = await handleCommand(msg.text); } catch (e) { reply = { text: "⚠️ Сақтау кезінде қате шықты, кейінірек қайталаңыз." }; console.error(e); }
-      await send(cfg, reply.text, reply.kb ?? MAIN_KB);
-      return json({ ok: true });
+      return await als.run(tenant, async () => {
+        const tcfg = await getConfig();
+        if (cq) {
+          if (cq.data === "noop") { await tg(tcfg, "answerCallbackQuery", { callback_query_id: cq.id }); return json({ ok: true }); }
+          try { await handleCallback(cq, tcfg); } catch (e) { console.error(e); await tg(tcfg, "answerCallbackQuery", { callback_query_id: cq.id, text: "⚠️ Қате шықты, қайталаңыз" }); }
+          return json({ ok: true });
+        }
+        if (!msg || typeof msg.text !== "string") return json({ ok: true });
+        let reply: Reply;
+        try { reply = await handleCommand(msg.text); } catch (e) { reply = { text: "⚠️ Сақтау кезінде қате шықты, кейінірек қайталаңыз." }; console.error(e); }
+        await send(tcfg, reply.text, reply.kb ?? MAIN_KB);
+        return json({ ok: true });
+      });
     }
 
     if (route === "setup" && req.method === "POST") {
