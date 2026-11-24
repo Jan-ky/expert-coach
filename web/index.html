@@ -245,8 +245,10 @@ details.fold > .fold-b { padding: 0 20px 20px; }
 .ladder .tg { position: absolute; top: 17px; margin-left: -5px; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid var(--h-target); }
 
 /* ---------- today ---------- */
-.today-grid { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-.today-grid .col { display: grid; gap: 20px; min-width: 0; }
+.today-grid { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+/* both columns end on one line: the last card of the shorter column grows to fill the gap */
+.today-grid .col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.today-grid .col > .card:last-child { flex: 1 1 auto; }
 .segs { display: flex; gap: 4px; margin: -4px 0 14px; }
 .segs i { flex: 1; height: 4px; border-radius: 99px; background: var(--sunken); }
 .segs i.ok { background: var(--ok); } .segs i.bad { background: var(--bad); }
