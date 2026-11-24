@@ -1,5 +1,5 @@
 // Account ownership check for the web app. A signed-in user proves a Codeforces or acmp account is theirs by
-// submitting code that does not compile to a randomly picked problem; only then is the account used (synced).
+// submitting anything (any verdict) to a randomly picked problem after the check starts; only then is the account used.
 //   POST /verify {kind: "cf"|"acmp", action: "start"|"check"}   Authorization: Bearer <user JWT>
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -10,7 +10,7 @@ const CORS = {
 };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, "content-type": "application/json" } });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-// easy, well-known problems; the submission just has to fail compilation
+// easy, well-known problems; any new submission to the given one counts
 const CF = ["4A", "71A", "158A", "231A", "282A", "112A", "263A", "339A", "281A", "236A", "266A", "50A", "118A", "546A", "977A", "791A", "617A", "59A", "677A", "467A"];
 const ACMP = Array.from({ length: 20 }, (_, i) => i + 1);
 const WINDOW = 1800; // seconds to make the submission
@@ -57,8 +57,19 @@ Deno.serve(async (req) => {
       const j = await cf("user.info", "handles=" + encodeURIComponent(claim));
       if (j?.status !== "OK") return json({ error: "cf_not_found" }, 400);
     }
+    // a restart while the window is still open keeps the same problem, so a submission already made still counts
+    const prev = ver[kind];
+    if (prev && prev.target === claim && now - prev.at < WINDOW) return json({ ok: true, problem: prev.problem, at: prev.at, expires: prev.at + WINDOW });
     const ch: Record<string, unknown> = { target: claim, problem: kind === "cf" ? pick(CF) : pick(ACMP), at: now };
-    if (kind === "acmp") { const { data: rid } = await sb.rpc("acmp_status_request", { aid: claim }); ch.rid = rid; } // submissions before the check
+    if (kind === "acmp") {
+      // remember the newest submission before the check: only submissions after it count
+      const { data: rid } = await sb.rpc("acmp_status_request", { aid: claim }); ch.rid = rid;
+      for (let i = 0; i < 10; i++) {
+        await sleep(1200);
+        const p = (await sb.rpc("acmp_status_parse", { rid })).data;
+        if (p && !p.pending) { if (Array.isArray(p.rows)) ch.base = p.rows.length ? Math.max(...p.rows.map((x: any) => Number(x.id))) : 0; break; }
+      }
+    }
     ver[kind] = ch;
     await sb.from("profiles").update({ verify: ver, updated_at: new Date().toISOString() }).eq("uid", uid);
     return json({ ok: true, problem: ch.problem, at: now, expires: now + WINDOW });
@@ -72,15 +83,18 @@ Deno.serve(async (req) => {
     const j = await cf("user.status", `handle=${encodeURIComponent(claim)}&from=1&count=30`);
     if (j?.status !== "OK") return json({ error: "cf_unavailable" }, 502);
     found = (j.result as any[]).some((s) =>
-      s.verdict === "COMPILATION_ERROR" && `${s.problem?.contestId ?? ""}${s.problem?.index ?? ""}` === ch.problem && s.creationTimeSeconds >= ch.at - 60);
+      `${s.problem?.contestId ?? ""}${s.problem?.index ?? ""}` === ch.problem && s.creationTimeSeconds >= ch.at - 60);
   } else {
-    const base = ch.rid ? (await sb.rpc("acmp_status_parse", { rid: ch.rid })).data : null;
-    const baseMax = Array.isArray(base?.rows) && base.rows.length ? Math.max(...base.rows.map((x: any) => Number(x.id))) : 0;
+    let baseMax = typeof ch.base === "number" ? ch.base : 0;
+    if (typeof ch.base !== "number" && ch.rid) {
+      const base = (await sb.rpc("acmp_status_parse", { rid: ch.rid })).data;
+      if (Array.isArray(base?.rows) && base.rows.length) baseMax = Math.max(...base.rows.map((x: any) => Number(x.id)));
+    }
     const { data: rid2 } = await sb.rpc("acmp_status_request", { aid: claim });
     let p: any = null;
     for (let i = 0; i < 12; i++) { await sleep(1500); p = (await sb.rpc("acmp_status_parse", { rid: rid2 })).data; if (p && !p.pending) break; }
     if (!p || p.pending || p.status !== 200) return json({ error: "acmp_unavailable" }, 502);
-    found = (p.rows as any[]).some((x) => Number(x.id) > baseMax && Number(x.task) === Number(ch.problem) && /compil|компил|\bCE\b/i.test(String(x.res ?? "")));
+    found = (p.rows as any[]).some((x) => Number(x.id) > baseMax && Number(x.task) === Number(ch.problem));
   }
   if (!found) return json({ error: "not_found" }, 404);
 
