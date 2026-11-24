@@ -9,6 +9,7 @@ HEAD = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#11161f">
+<script>try{var t=localStorage.getItem("expert-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -289,6 +290,20 @@ USERS = r"""
     sec.append(...[row("cf"), row("acmp")].filter(Boolean));
     return sec;
   }
+  function themeSection() {
+    let cur = "auto"; try { cur = localStorage.getItem("expert-theme") || "auto"; } catch (e) {}
+    const seg = el("div", { class: "seg", role: "group", "aria-label": "Көрініс" });
+    [["auto", "Авто"], ["light", "Жарық"], ["dark", "Қараңғы"]].forEach(([v, label]) => {
+      const b = el("button", { type: "button", "aria-pressed": String(v === cur), text: label });
+      b.addEventListener("click", () => {
+        try { if (v === "auto") localStorage.removeItem("expert-theme"); else localStorage.setItem("expert-theme", v); } catch (e) {}
+        if (v === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", v);
+        seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      });
+      seg.append(b);
+    });
+    return el("section", { class: "set-sec" }, el("h3", { text: "Көрініс" }), seg, el("p", { class: "set-st set-note", text: "Авто — құрылғының баптауы бойынша." }));
+  }
   async function showSettings() {
     if (!me) { try { me = await api.me(); } catch (e) { toast("Supabase жауап бермеді, қайталаңыз"); return; } }
     document.querySelectorAll(".login.settings").forEach(x => x.remove());
@@ -348,7 +363,7 @@ USERS = r"""
       el("p", { class: "set-st", text: "Codeforces: " + (me.profile.cf_claim || "") + (me.profile.acmp_claim ? " · acmp " + me.profile.acmp_claim : "") + " · " + String(me.profile.start_date).slice(0, 10) }),
       el("div", { class: "set-row" }, el("button", { class: "btn sm ghost", type: "button", text: "Профильді өзгерту", onclick: () => { close(); showProfileForm(false); } }))) : null;
     card.append(...[el("div", { class: "set-head" }, el("h2", { id: "setT", text: "Баптаулар" }), el("button", { class: "icon-btn", type: "button", title: "Жабу", onclick: close, html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' })),
-      me.profile && !me.owner ? accountsSection() : null, gem, tgS, pwS, prof].filter(Boolean));
+      themeSection(), me.profile && !me.owner ? accountsSection() : null, gem, tgS, pwS, prof].filter(Boolean));
     document.body.append(box); translateStatic(box);
     setTimeout(() => (me.own_key || (me.owner && me.has_key) ? card.querySelector(".icon-btn") : keyI).focus(), 50);
   }
