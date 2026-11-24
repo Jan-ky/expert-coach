@@ -2115,8 +2115,8 @@ svg text { font-family: var(--f-mono); }
     const prof = me.profile ? el("section", { class: "set-sec" }, el("h3", { text: tr("Профиль") }),
       el("p", { class: "set-st", text: "Codeforces: " + (me.profile.cf_claim || "") + (me.profile.acmp_claim ? " · acmp " + me.profile.acmp_claim : "") + " · " + String(me.profile.start_date).slice(0, 10) }),
       el("div", { class: "set-row" }, el("button", { class: "btn sm ghost", type: "button", text: tr("Профильді өзгерту"), onclick: () => { close(); showProfileForm(false); } }))) : null;
-    card.append(el("div", { class: "set-head" }, el("h2", { id: "setT", text: tr("Баптаулар") }), el("button", { class: "icon-btn", type: "button", title: tr("Жабу"), onclick: close, html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' })),
-      me.profile && !me.owner ? accountsSection() : null, gem, tgS, pwS, prof);
+    card.append(...[el("div", { class: "set-head" }, el("h2", { id: "setT", text: tr("Баптаулар") }), el("button", { class: "icon-btn", type: "button", title: tr("Жабу"), onclick: close, html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' })),
+      me.profile && !me.owner ? accountsSection() : null, gem, tgS, pwS, prof].filter(Boolean));
     document.body.append(box); translateStatic(box);
     setTimeout(() => (me.own_key || (me.owner && me.has_key) ? card.querySelector(".icon-btn") : keyI).focus(), 50);
   }
