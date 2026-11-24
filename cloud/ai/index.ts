@@ -10,24 +10,26 @@ const CORS = {
 };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, "content-type": "application/json" } });
 const API = "https://generativelanguage.googleapis.com/v1beta";
-let modelCache: { at: number; quick: string; main: string } | null = null;
+let modelCache: { at: number; list: string[] } | null = null;
 
-// pick models: secrets GEMINI_MODEL / GEMINI_MODEL_QUICK, otherwise the newest available "flash" models
-async function models(key: string) {
-  const main = Deno.env.get("GEMINI_MODEL"), quick = Deno.env.get("GEMINI_MODEL_QUICK");
-  if (main && quick) return { main, quick };
-  if (modelCache && Date.now() - modelCache.at < 6 * 3600e3) return { main: main || modelCache.main, quick: quick || modelCache.quick };
-  const r = await fetch(`${API}/models?pageSize=200`, { headers: { "x-goog-api-key": key } });
-  const names: string[] = r.ok ? ((await r.json()).models || [])
-    .filter((m: any) => (m.supportedGenerationMethods || []).includes("generateContent"))
-    .map((m: any) => String(m.name).replace(/^models\//, "")) : [];
-  const ver = (n: string) => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || "0");
-  const stable = names.filter(n => /^gemini-\d/.test(n) && !/(preview|exp|tts|image|live|audio|embedding|thinking)/.test(n));
-  const pick = (re: RegExp, not?: RegExp) => stable.filter(n => re.test(n) && !(not && not.test(n))).sort((a, b) => ver(b) - ver(a))[0];
-  const m = pick(/flash/, /lite/) || "gemini-2.5-flash";
-  const q = pick(/flash-lite/) || m;
-  modelCache = { at: Date.now(), main: m, quick: q };
-  return { main: main || m, quick: quick || q };
+// candidate models, best first: secret GEMINI_MODEL, then the newest stable "flash" models, then "flash-lite".
+// A busy model (503/429/500) falls through to the next one.
+async function models(key: string, quickFirst: boolean): Promise<string[]> {
+  if (!modelCache || Date.now() - modelCache.at > 6 * 3600e3) {
+    const r = await fetch(`${API}/models?pageSize=200`, { headers: { "x-goog-api-key": key } });
+    const names: string[] = r.ok ? ((await r.json()).models || [])
+      .filter((m: any) => (m.supportedGenerationMethods || []).includes("generateContent"))
+      .map((m: any) => String(m.name).replace(/^models\//, "")) : [];
+    const ver = (n: string) => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || "0");
+    const stable = names.filter(n => /^gemini-\d/.test(n) && !/(preview|exp|tts|image|live|audio|embedding|thinking)/.test(n)).sort((a, b) => ver(b) - ver(a));
+    const flash = stable.filter(n => /flash/.test(n) && !/lite/.test(n)), lite = stable.filter(n => /flash-lite/.test(n));
+    modelCache = { at: Date.now(), list: [...flash.slice(0, 3), ...lite.slice(0, 2)] };
+    if (!modelCache.list.length) modelCache.list = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+  }
+  const fixed = Deno.env.get(quickFirst ? "GEMINI_MODEL_QUICK" : "GEMINI_MODEL");
+  let list = [...modelCache.list];
+  if (quickFirst) list = [...list.filter(n => /lite/.test(n)), ...list.filter(n => !/lite/.test(n))];
+  return fixed ? [fixed, ...list.filter(n => n !== fixed)] : list;
 }
 
 Deno.serve(async (req) => {
@@ -58,8 +60,6 @@ Deno.serve(async (req) => {
   if (!Array.isArray(contents) || !contents.length) return json({ error: "no_contents" }, 400);
   if (JSON.stringify(contents).length > 400_000) return json({ error: "prompt_too_large" }, 413);
 
-  const m = await models(key);
-  const model = tier === "quick" ? m.quick : m.main;
   const payload: any = { contents, generationConfig: { temperature: 0.4, maxOutputTokens: 8192 } };
   if (system) payload.systemInstruction = { parts: [{ text: String(system) }] };
   if (Array.isArray(tools) && tools.length) payload.tools = [{ functionDeclarations: tools }];
@@ -68,12 +68,17 @@ Deno.serve(async (req) => {
   const call = (mod: string) => fetch(`${API}/models/${mod}:generateContent`, {
     method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(payload),
   });
-  let r = await call(model);
-  if (r.status === 404) { modelCache = null; const m2 = await models(key); r = await call(tier === "quick" ? m2.quick : m2.main); }
-  const out = await r.json().catch(() => ({}));
-  if (!r.ok) {
-    const code = r.status === 429 ? "rate_limited" : r.status === 400 ? "bad_request" : "upstream_error";
-    return json({ error: code, message: out?.error?.message?.slice(0, 300) || String(r.status) }, r.status === 429 ? 429 : 502);
+  let r: Response | null = null, out: any = {}, model = "";
+  for (const mod of await models(key, tier === "quick")) {
+    model = mod;
+    r = await call(mod);
+    out = await r.json().catch(() => ({}));
+    if (r.ok || ![404, 429, 500, 503].includes(r.status)) break;
+  }
+  if (!r || !r.ok) {
+    const st = r ? r.status : 0;
+    const code = st === 429 || st === 503 ? "rate_limited" : st === 400 ? "bad_request" : "upstream_error";
+    return json({ error: code, message: out?.error?.message?.slice(0, 300) || String(st) }, st === 429 || st === 503 ? 429 : 502);
   }
   const cand = out.candidates?.[0];
   if (!cand?.content?.parts?.length) return json({ error: cand?.finishReason === "SAFETY" ? "refused" : "empty_completion" }, 502);
