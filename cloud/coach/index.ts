@@ -710,6 +710,9 @@ async function runSync(force: boolean) {
   const now = nowAlmaty();
   const ext: Ext = (await getDoc("ext")) ?? {};
   let state = normalize(await getDoc("state"));
+  // a registered user without a verified account sees no platform data (no stale or someone else's numbers)
+  if (T().uid && !cfg.cf_handle) { delete ext.cf; delete ext.problems; }
+  if (T().uid && !cfg.acmp_id) delete ext.acmp;
   const msgs: string[] = [];
   const firstCf = !ext.cf?.lastSync;
   const errors: string[] = [];
@@ -910,6 +913,8 @@ async function handleCommandRaw(text: string): Promise<string | Reply> {
       return lines.filter(Boolean).join("\n");
     }
     case "/acmp": {
+      // registered users prove an acmp account on the site (a compilation-error submission); the bot can't change it
+      if (T().uid) return "acmp аккаунты сайтта расталады: ⚙ Баптаулар → Codeforces / acmp → «Растау».";
       if (args.length) {
         const id = parseAcmpId(args.join(" "));
         if (!id) return "acmp профилінің сілтемесін жіберіңіз, мысалы: /acmp https://acmp.ru/index.asp?main=user&id=123456";

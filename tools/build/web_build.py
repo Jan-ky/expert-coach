@@ -195,8 +195,8 @@ USERS = r"""
   function showProfileForm(first) {
     const p = (me && me.profile) || {};
     const f = (id, label, input, hint) => el("div", { class: "field" }, el("label", { for: id, text: label }), input, hint ? el("p", { class: "set-st", text: hint }) : null);
-    const cfI = el("input", { type: "text", id: "pfCf", required: true, autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "tourist", value: p.cf_handle || "" });
-    const acI = el("input", { type: "text", id: "pfAcmp", autocomplete: "off", inputmode: "url", placeholder: "https://acmp.ru/index.asp?main=user&id=123456", value: p.acmp_id || "" });
+    const cfI = el("input", { type: "text", id: "pfCf", required: true, autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "tourist", value: p.cf_claim || p.cf_handle || "" });
+    const acI = el("input", { type: "text", id: "pfAcmp", autocomplete: "off", inputmode: "url", placeholder: "https://acmp.ru/index.asp?main=user&id=123456", value: p.acmp_claim || p.acmp_id || "" });
     const sdI = el("input", { id: "pfStart", type: "date", required: true, value: p.start_date ? String(p.start_date).slice(0, 10) : ymdS(new Date()) });
     const rI = el("input", { id: "pfRating", type: "number", min: "0", max: "4000", inputmode: "numeric", value: String(p.start_rating != null ? p.start_rating : 0) });
     const lI = el("select", { id: "pfLang" }, el("option", { value: "kk", text: "Қазақша" }), el("option", { value: "ru", text: "Русский" }), el("option", { value: "en", text: "English" }));
@@ -227,6 +227,67 @@ USERS = r"""
     });
     document.body.append(box); translateStatic(box);
     setTimeout(() => cfI.focus(), 50);
+  }
+  // ---------- account ownership (Codeforces / acmp): a compilation-error submission to a given problem ----------
+  async function verifyCall(kind, action) {
+    const { data } = await sb.auth.getSession();
+    if (!data.session) { showLogin(); throw { code: "session_expired" }; }
+    const r = await fetch(SB_URL + "/functions/v1/verify", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + data.session.access_token, apikey: SB_KEY }, body: JSON.stringify({ kind, action }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw { code: j.error || "upstream_error" };
+    return j;
+  }
+  const VERIFY_ERR = {
+    not_found: "Компиляция қатесі бар жіберілім әлі табылмады. Жіберіп болған соң бірнеше секунд күтіп, қайта «Тексеру» басыңыз.",
+    expired: "Уақыт өтіп кетті (30 минут). «Қайта бастау» басыңыз.",
+    taken: "Бұл аккаунт басқа қолданушыға расталған. Өз аккаунтыңызды жазыңыз.",
+    cf_not_found: "Codeforces-те мұндай ник жоқ. Профильдегі никті тексеріңіз.",
+    cf_unavailable: "Codeforces уақытша жауап бермей тұр, бір минуттан кейін қайталаңыз.",
+    acmp_unavailable: "acmp.ru уақытша жауап бермей тұр, бір минуттан кейін қайталаңыз.",
+    no_claim: "Алдымен профильге аккаунтты жазыңыз.",
+    no_challenge: "«Растау» батырмасын басып, тексеруді бастаңыз."
+  };
+  function accountsSection() {
+    const p = me.profile, sec = el("section", { class: "set-sec" }, el("h3", { text: "Codeforces / acmp" }));
+    const row = (kind) => {
+      const claim = kind === "cf" ? p.cf_claim : p.acmp_claim, done = kind === "cf" ? p.cf_handle : p.acmp_id;
+      if (!claim) return null;
+      const name = kind === "cf" ? "Codeforces" : "acmp", same = done && (kind === "cf" ? String(done).toLowerCase() === String(claim).toLowerCase() : String(done) === String(claim));
+      const box = el("div", { class: "acc" });
+      if (same) { box.append(el("p", { class: "set-st ok" }, el("span", { class: "dotc" }), el("span", { text: name + ": " + claim + " · " + tr("расталған") }))); return box; }
+      box.append(el("p", { class: "set-st" }, el("span", { class: "dotc" }), el("span", { text: name + ": " + claim + " · " + tr("расталмаған, деректер алынбайды") })));
+      if (done) box.append(el("p", { class: "set-st set-note", text: tr("Қазір қолданылып тұрғаны:") + " " + done }));
+      const msg = el("p", { class: "msg" });
+      const ch = p.verify && p.verify[kind];
+      const live = ch && Date.now() / 1000 - ch.at < 1800;
+      const startBtn = el("button", { class: live ? "btn sm ghost" : "btn sm", type: "button", text: live ? "Қайта бастау" : "Растау" });
+      startBtn.addEventListener("click", async () => {
+        startBtn.disabled = true; msg.className = "msg"; msg.textContent = tr("Күте тұрыңыз…");
+        try { const r = await verifyCall(kind, "start"); p.verify = Object.assign({}, p.verify, { [kind]: { problem: r.problem, at: r.at } }); showSettings(); }
+        catch (e) { startBtn.disabled = false; msg.className = "msg err"; msg.textContent = tr(VERIFY_ERR[e.code] || "Қате шықты, қайталаңыз."); }
+      });
+      if (live) {
+        const url = kind === "cf" ? "https://codeforces.com/problemset/problem/" + String(ch.problem).replace(/[A-Z]+[0-9]*$/, "") + "/" + (String(ch.problem).match(/[A-Z]+[0-9]*$/) || [""])[0] : "https://acmp.ru/index.asp?main=task&id_task=" + ch.problem;
+        const left = Math.max(0, Math.round((ch.at + 1800 - Date.now() / 1000) / 60));
+        const checkBtn = el("button", { class: "btn sm", type: "button", text: "Тексеру" });
+        checkBtn.addEventListener("click", async () => {
+          checkBtn.disabled = true; msg.className = "msg"; msg.textContent = tr("Тексерілуде… (acmp-та 20 секундқа дейін)");
+          try { await verifyCall(kind, "check"); me = await api.me(); toast(tr("Аккаунт расталды")); showSettings(); setTimeout(() => location.reload(), 20000); }
+          catch (e) { checkBtn.disabled = false; msg.className = "msg err"; msg.textContent = tr(VERIFY_ERR[e.code] || "Қате шықты, қайталаңыз."); }
+        });
+        box.append(el("ol", { class: "steps" },
+          el("li", null, el("span", { text: tr("Есепті ашыңыз:") + " " }), el("a", { href: url, target: "_blank", rel: "noopener", text: (kind === "cf" ? "Codeforces " : "acmp №") + ch.problem })),
+          el("li", { text: tr("Осы аккаунттан кез келген компиляцияланбайтын код жіберіңіз (мысалы, тек бір сөз: verify).") }),
+          el("li", { text: tr("Мұнда «Тексеру» басыңыз. Қалған уақыт:") + " " + left + " " + tr("мин") })),
+          el("div", { class: "set-row" }, checkBtn, startBtn));
+      } else {
+        box.append(el("p", { class: "set-st set-note", text: tr("Аккаунт сіздікі екенін растаңыз: кездейсоқ есепке компиляция қатесі бар код жібересіз. Бұл рейтингке әсер етпейді.") }), el("div", { class: "set-row" }, startBtn));
+      }
+      box.append(msg);
+      return box;
+    };
+    sec.append(...[row("cf"), row("acmp")].filter(Boolean));
+    return sec;
   }
   async function showSettings() {
     if (!me) { try { me = await api.me(); } catch (e) { toast("Supabase жауап бермеді, қайталаңыз"); return; } }
@@ -284,10 +345,10 @@ USERS = r"""
       el("p", { class: "set-st set-note", text: "Құпиясөз қойсаңыз, кез келген құрылғыда, телефондағы қосымшада да пошта мен құпиясөз арқылы кіресіз." }), pForm, pMsg);
     // profile
     const prof = me.profile ? el("section", { class: "set-sec" }, el("h3", { text: "Профиль" }),
-      el("p", { class: "set-st", text: "Codeforces: " + me.profile.cf_handle + (me.profile.acmp_id ? " · acmp " + me.profile.acmp_id : "") + " · " + String(me.profile.start_date).slice(0, 10) }),
+      el("p", { class: "set-st", text: "Codeforces: " + (me.profile.cf_claim || "") + (me.profile.acmp_claim ? " · acmp " + me.profile.acmp_claim : "") + " · " + String(me.profile.start_date).slice(0, 10) }),
       el("div", { class: "set-row" }, el("button", { class: "btn sm ghost", type: "button", text: "Профильді өзгерту", onclick: () => { close(); showProfileForm(false); } }))) : null;
     card.append(el("div", { class: "set-head" }, el("h2", { id: "setT", text: "Баптаулар" }), el("button", { class: "icon-btn", type: "button", title: "Жабу", onclick: close, html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' })),
-      gem, tgS, pwS, prof);
+      me.profile && !me.owner ? accountsSection() : null, gem, tgS, pwS, prof);
     document.body.append(box); translateStatic(box);
     setTimeout(() => (me.own_key || (me.owner && me.has_key) ? card.querySelector(".icon-btn") : keyI).focus(), 50);
   }
@@ -313,6 +374,9 @@ CSS = """
 .set-st .dotc { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); transform: translateY(-1px); }
 .set-st.ok .dotc { background: var(--ok); }
 .set-st a { color: var(--accent); }
+.acc { display: grid; gap: 8px; }
+.steps { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: .8125rem; color: var(--ink); }
+.steps a { color: var(--accent); font-weight: 600; }
 .login-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; }
 .linkbtn { border: 0; background: none; padding: 4px 0; color: var(--accent); font: inherit; font-size: .8125rem; font-weight: 600; cursor: pointer; }
 .linkbtn:hover { text-decoration: underline; }
@@ -345,6 +409,7 @@ def make(page):
     try { me = await api.me(); } catch (e) { cloudProblem((e && e.code) || "upstream_error", e && e.detail); return true; }
     if (!me.owner && !me.profile) { setSaveState("local", "Профильді толтырыңыз"); showProfileForm(true); return true; }
     if (me.profile) { lsSet("expert-profile", JSON.stringify(me.profile)); const was = START.getTime(); applyProfile(me.profile); if (START.getTime() !== was) renderAll(); }
+    if (!me.owner && me.profile && !me.profile.cf_handle) lsSet("expert-open-settings", "1");
     if (lsGet("expert-open-settings")) { try { localStorage.removeItem("expert-open-settings"); } catch (e) {} setTimeout(showSettings, 300); }
     cloud.mcp = { web: true };""")
     rep("""(async () => { try { if (window.claude && typeof window.claude.use === "function") sampleFn = await window.claude.use("sample"); } catch (e) { sampleFn = null; } })();""",
