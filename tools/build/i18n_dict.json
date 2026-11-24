@@ -3375,10 +3375,6 @@
 "Подождите…",
 "Please wait…"
 ],
-"Пошта мен құпиясөз ойлап табыңыз. Поштаны растау үшін бір рет сілтемесі бар хат келеді.": [
-"Укажите почту и придумайте пароль. Для подтверждения почты один раз придёт письмо со ссылкой.",
-"Enter your email and choose a password. You will get one email with a link to confirm it."
-],
 "Пошта мен құпиясөзді жазыңыз.": [
 "Введите почту и пароль.",
 "Enter your email and password."
@@ -3570,5 +3566,29 @@
 "Бұл есепке жаңа жіберілім әлі табылмады. Жіберіп болған соң бірнеше секунд күтіп, қайта «Тексеру» басыңыз.": [
 "Новая посылка на эту задачу пока не найдена. После отправки подождите несколько секунд и снова нажмите «Проверить».",
 "No new submission to this problem yet. After submitting, wait a few seconds and tap Check again."
+],
+"Пошта мен құпиясөз ойлап табыңыз. Поштаны растау үшін бір рет сілтемесі бар хат келеді. Кейін профильді толтырып, Codeforces аккаунтыңызды растайсыз.": [
+"Укажите почту и придумайте пароль. Для подтверждения почты один раз придёт письмо со ссылкой. Затем вы заполните профиль и подтвердите аккаунт Codeforces.",
+"Enter your email and choose a password. You will get one email with a link to confirm it. Then you fill in your profile and verify your Codeforces account."
+],
+"Тіркелгеннен кейін (2–3 минут):": [
+"После регистрации (2–3 минуты):",
+"After signing up (2–3 minutes):"
+],
+"⚙ Баптаулар өзі ашылады: Codeforces (және acmp) тұсындағы «Растау» батырмасын басыңыз.": [
+"Откроются ⚙ Настройки: нажмите «Подтвердить» у Codeforces (и acmp).",
+"⚙ Settings open by themselves: tap Verify next to Codeforces (and acmp)."
+],
+"Сайт бір оңай есеп береді. Сол есепке өз аккаунтыңыздан кез келген шешім жіберіңіз: дұрыс болсын, қате болсын — бәрібір.": [
+"Сайт даст одну лёгкую задачу. Отправьте на неё любое решение со своего аккаунта: правильное или нет — неважно.",
+"The site gives you one easy problem. Submit any solution to it from your account: right or wrong, it doesn't matter."
+],
+"«Тексеру» басыңыз. Аккаунт расталған соң есептер мен рейтинг өзі жүктеледі.": [
+"Нажмите «Проверить». Когда аккаунт подтверждён, задачи и рейтинг подтянутся сами.",
+"Tap Check. Once the account is verified, your problems and rating load by themselves."
+],
+"Қаласаңыз, сол жерде Gemini кілтін (Көмекші үшін) және Telegram-ды қосыңыз.": [
+"По желанию там же добавьте ключ Gemini (для Помощника) и подключите Telegram.",
+"Optionally add a Gemini key (for the Helper) and connect Telegram there too."
 ]
 }

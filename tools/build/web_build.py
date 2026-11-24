@@ -104,7 +104,7 @@ API = """
     const link = (text, m) => el("button", { class: "linkbtn", type: "button", text, onclick: () => { mode = m; msg.textContent = ""; msg.className = "msg"; draw(); } });
     const T = {
       signin: ["Кіру", "Пошта мен құпиясөзді жазыңыз.", "Кіру"],
-      signup: ["Тіркелу", "Пошта мен құпиясөз ойлап табыңыз. Поштаны растау үшін бір рет сілтемесі бар хат келеді.", "Тіркелу"],
+      signup: ["Тіркелу", "Пошта мен құпиясөз ойлап табыңыз. Поштаны растау үшін бір рет сілтемесі бар хат келеді. Кейін профильді толтырып, Codeforces аккаунтыңызды растайсыз.", "Тіркелу"],
       reset: ["Құпиясөзді қалпына келтіру", "Поштаңызға жаңа құпиясөз қоюға сілтеме жібереміз. Сілтемені Safari немесе негізгі браузерде ашыңыз.", "Сілтеме жіберу"],
       magic: ["Сілтеме арқылы кіру", "Құпиясөзсіз: поштаңызға кіру сілтемесі келеді, соны басыңыз.", "Сілтеме жіберу"],
       newpass: ["Жаңа құпиясөз", "Жаңа құпиясөзді екі рет жазыңыз (кемінде 8 таңба).", "Сақтау"]
@@ -208,6 +208,13 @@ USERS = r"""
       el("div", { class: "brand", html: document.querySelector(".brand").innerHTML }),
       el("h2", { text: first ? "Профиль" : "Профильді өзгерту" }),
       el("p", { class: "sub", text: "Жоспар осы деректерден құрылады: 41 апта, мақсат — Codeforces Expert (1600). Есептер мен рейтинг Codeforces пен acmp-тан өзі алынады." }),
+      first ? el("div", { class: "guide" },
+        el("b", { text: "Тіркелгеннен кейін (2–3 минут):" }),
+        el("ol", { class: "steps" },
+          el("li", { text: "⚙ Баптаулар өзі ашылады: Codeforces (және acmp) тұсындағы «Растау» батырмасын басыңыз." }),
+          el("li", { text: "Сайт бір оңай есеп береді. Сол есепке өз аккаунтыңыздан кез келген шешім жіберіңіз: дұрыс болсын, қате болсын — бәрібір." }),
+          el("li", { text: "«Тексеру» басыңыз. Аккаунт расталған соң есептер мен рейтинг өзі жүктеледі." }),
+          el("li", { text: "Қаласаңыз, сол жерде Gemini кілтін (Көмекші үшін) және Telegram-ды қосыңыз." }))) : null,
       f("pfCf", "Codeforces ник", cfI),
       f("pfAcmp", "acmp.ru профилі (міндетті емес)", acI, "Профиль сілтемесі немесе id саны"),
       f("pfStart", "Жоспардың басталу күні", sdI),
@@ -390,13 +397,15 @@ CSS = """
 .set-st.ok .dotc { background: var(--ok); }
 .set-st a { color: var(--accent); }
 .acc { display: grid; gap: 8px; }
+.guide { display: grid; gap: 8px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); font-size: .8125rem; }
+.guide b { font-weight: 600; }
 .steps { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: .8125rem; color: var(--ink); }
 .steps a { color: var(--accent); font-weight: 600; }
 .login-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; }
 .linkbtn { border: 0; background: none; padding: 4px 0; color: var(--accent); font: inherit; font-size: .8125rem; font-weight: 600; cursor: pointer; }
 .linkbtn:hover { text-decoration: underline; }
 .msg.ok { color: var(--ok); }
-@media (max-width: 460px) { .top-in .brand > :not(svg) { display: none; } .top-in .tools { gap: 6px; } .top-in .icon-btn { width: 30px; height: 30px; } #langSw button { padding: 0 6px; } }
+@media (max-width: 460px) { .top-in .brand > :not(svg) { display: none; } #saveText { display: none; } .top-in .tools { gap: 6px; } .top-in .icon-btn { width: 30px; height: 30px; } #langSw button { padding: 0 6px; } }
 """
 
 LOGOUT = """<button class="icon-btn" id="setBtn" type="button" title="Баптаулар"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="sr">Баптаулар</span></button>
