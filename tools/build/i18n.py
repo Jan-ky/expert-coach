@@ -67,7 +67,8 @@ class StaticCollector(HTMLParser):
 
 
 def process(page, dict_path):
-    a = page.index("<script>") + len("<script>"); b = page.rindex("</script>")
+    # the app code is the last inline script (the head may hold small ones, e.g. the theme boot script)
+    a = page.rindex("<script>") + len("<script>"); b = page.rindex("</script>")
     html, js = page[:a], page[a:b]
     strings = set()
     StaticCollector(strings).feed(html)
