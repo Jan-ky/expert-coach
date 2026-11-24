@@ -85,48 +85,91 @@ API = """
     const text = (content.parts || []).filter(p => !p.thought).map(p => p.text || "").join("").trim().replace(/^```(?:json)?\\s*|```$/g, "");
     return JSON.parse(text);
   };
-  // ---------- sign-in (email link) ----------
+  // ---------- sign-in: email + password (link sign-in and password reset by email as fallbacks) ----------
   let loginShown = false;
-  function showLogin() {
+  // a password-reset link brings the person back here with type=recovery: ask for the new password
+  const RECOVERY = /type=recovery/.test(location.hash);
+  const authErr = m => { m = String(m || ""); return /invalid login credentials/i.test(m) ? "Пошта немесе құпиясөз қате. Құпиясөз әлі қойылмаған болса, «Құпиясөзді ұмыттыңыз ба?» басыңыз." : /not confirmed/i.test(m) ? "Пошта әлі расталмаған: тіркелгенде келген хаттағы сілтемені басыңыз." : /rate|seconds|too many/i.test(m) ? "Хат жақында жіберілді. Бірнеше минуттан кейін қайталаңыз." : /password/i.test(m) && /(weak|short|least|characters)/i.test(m) ? "Құпиясөз тым әлсіз: кемінде 8 таңба, әріп пен сан." : /same/i.test(m) ? "Жаңа құпиясөз ескісінен өзгеше болуы керек." : "Қате: " + m; };
+  function showLogin(startMode) {
     if (loginShown) return; loginShown = true;
     setSaveState("local", "Кіру керек");
     const box = el("div", { class: "login", role: "dialog", "aria-modal": "true", "aria-labelledby": "loginT" });
+    const form = el("form", { class: "login-card", novalidate: true });
+    let mode = startMode || "signin";
     const email = el("input", { type: "email", id: "loginEmail", autocomplete: "email", required: true, placeholder: "you@example.com" });
-    const code = el("input", { type: "text", id: "loginCode", inputmode: "numeric", autocomplete: "one-time-code", maxlength: "8", placeholder: "123456" });
+    const pass = el("input", { type: "password", id: "loginPass", required: true, minlength: "8", placeholder: "••••••••" });
+    const pass2 = el("input", { type: "password", id: "loginPass2", required: true, minlength: "8", autocomplete: "new-password", placeholder: "••••••••" });
     const msg = el("p", { class: "msg", id: "loginMsg" });
-    const btn = el("button", { class: "btn", type: "submit", text: "Код жіберу" });
-    const codeRow = el("div", { class: "field", hidden: true }, el("label", { for: "loginCode", text: "Поштаға келген код" }), code);
-    let step = "email";
-    const form = el("form", { class: "login-card" },
-      el("div", { class: "brand", html: document.querySelector(".brand").innerHTML }),
-      el("h2", { id: "loginT", text: "Кіру" }),
-      el("p", { class: "sub", text: "Поштаңызды жазыңыз: кіру коды мен сілтемесі бар хат жібереміз. Құпиясөз керек емес." }),
-      el("div", { class: "field" }, el("label", { for: "loginEmail", text: "Электрондық пошта" }), email), codeRow, btn, msg);
+    const link = (text, m) => el("button", { class: "linkbtn", type: "button", text, onclick: () => { mode = m; msg.textContent = ""; msg.className = "msg"; draw(); } });
+    const T = {
+      signin: ["Кіру", "Пошта мен құпиясөзді жазыңыз.", "Кіру"],
+      signup: ["Тіркелу", "Пошта мен құпиясөз ойлап табыңыз. Поштаны растау үшін бір рет сілтемесі бар хат келеді.", "Тіркелу"],
+      reset: ["Құпиясөзді қалпына келтіру", "Поштаңызға жаңа құпиясөз қоюға сілтеме жібереміз. Сілтемені Safari немесе негізгі браузерде ашыңыз.", "Сілтеме жіберу"],
+      magic: ["Сілтеме арқылы кіру", "Құпиясөзсіз: поштаңызға кіру сілтемесі келеді, соны басыңыз.", "Сілтеме жіберу"],
+      newpass: ["Жаңа құпиясөз", "Жаңа құпиясөзді екі рет жазыңыз (кемінде 8 таңба).", "Сақтау"]
+    };
+    function draw() {
+      const [title, sub, btnText] = T[mode];
+      pass.autocomplete = mode === "signin" ? "current-password" : "new-password";
+      form.textContent = "";
+      const btn = el("button", { class: "btn", type: "submit", text: btnText });
+      form.append(...[
+        el("div", { class: "brand", html: document.querySelector(".brand").innerHTML }),
+        el("h2", { id: "loginT", text: title }),
+        el("p", { class: "sub", text: sub }),
+        mode === "newpass" ? null : el("div", { class: "field" }, el("label", { for: "loginEmail", text: "Электрондық пошта" }), email),
+        mode === "signin" || mode === "signup" || mode === "newpass" ? el("div", { class: "field" }, el("label", { for: "loginPass", text: mode === "signin" ? "Құпиясөз" : "Жаңа құпиясөз" }), pass) : null,
+        mode === "signup" || mode === "newpass" ? el("div", { class: "field" }, el("label", { for: "loginPass2", text: "Құпиясөзді қайталаңыз" }), pass2) : null,
+        btn, msg,
+        mode === "newpass" ? null : el("div", { class: "login-links" },
+          mode === "signin" ? [link("Тіркелу", "signup"), link("Құпиясөзді ұмыттыңыз ба?", "reset"), link("Сілтеме арқылы кіру", "magic")] : [link("← Кіру", "signin")])].filter(Boolean));
+      translateStatic(form);
+      setTimeout(() => (mode === "newpass" ? pass : email.value ? pass : email).focus(), 50);
+    }
+    const fail = t => { msg.className = "msg err"; msg.textContent = tr(t); form.querySelector("button[type=submit]").disabled = false; };
+    const okMsg = t => { msg.className = "msg ok"; msg.textContent = tr(t); form.querySelector("button[type=submit]").disabled = false; };
     form.addEventListener("submit", async e => {
       e.preventDefault();
-      btn.disabled = true; msg.className = "msg";
-      if (step === "email") {
-        msg.textContent = "Жіберілуде…";
-        const { error } = await sb.auth.signInWithOtp({ email: email.value.trim(), options: { emailRedirectTo: location.origin + location.pathname } });
-        btn.disabled = false;
-        if (error) { msg.className = "msg err"; msg.textContent = /rate|seconds/i.test(error.message) ? "Хат жақында жіберілді. Бірнеше минуттан кейін қайталаңыз." : "Жіберілмеді: " + error.message; return; }
-        step = "code"; codeRow.hidden = false; email.readOnly = true; btn.textContent = tr("Кіру");
-        msg.textContent = "Хат жіберілді. Кодты осында енгізіңіз (немесе хаттағы сілтемені осы браузерде ашыңыз). Спам бумасын да тексеріңіз.";
-        setTimeout(() => code.focus(), 50);
-        return;
+      const em = email.value.trim(), pw = pass.value;
+      if (mode !== "newpass" && !/^[^@ ]+@[^@ ]+[.][^@ ]+$/.test(em)) return fail("Поштаны дұрыс жазыңыз.");
+      if ((mode === "signup" || mode === "newpass") && pw.length < 8) return fail("Құпиясөз кемінде 8 таңба болсын.");
+      if ((mode === "signup" || mode === "newpass") && pw !== pass2.value) return fail("Құпиясөздер сәйкес емес.");
+      if (mode === "signin" && !pw) return fail("Құпиясөзді жазыңыз.");
+      form.querySelector("button[type=submit]").disabled = true; msg.className = "msg"; msg.textContent = tr("Күте тұрыңыз…");
+      const back = location.origin + location.pathname;
+      if (mode === "signin") {
+        const { error } = await sb.auth.signInWithPassword({ email: em, password: pw });
+        if (error) return fail(authErr(error.message));
+        location.reload();
+      } else if (mode === "signup") {
+        const { data, error } = await sb.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: back } });
+        if (error) return fail(authErr(error.message));
+        if (data && data.session) { location.reload(); return; }
+        if (data && data.user && Array.isArray(data.user.identities) && !data.user.identities.length) return fail("Бұл поштамен аккаунт бар. Кіріңіз немесе «Құпиясөзді ұмыттыңыз ба?» басыңыз.");
+        okMsg("Хат жіберілді. Поштаны растау үшін хаттағы сілтемені басыңыз, сосын осында құпиясөзбен кіріңіз. Хат келмесе, Спам бумасын тексеріңіз.");
+      } else if (mode === "reset") {
+        const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: back });
+        if (error) return fail(authErr(error.message));
+        okMsg("Хат жіберілді. Хаттағы сілтемені ашыңыз да, жаңа құпиясөз қойыңыз. Хат келмесе, Спам бумасын тексеріңіз.");
+      } else if (mode === "magic") {
+        const { error } = await sb.auth.signInWithOtp({ email: em, options: { emailRedirectTo: back } });
+        if (error) return fail(authErr(error.message));
+        okMsg("Хат жіберілді. Хаттағы сілтемені осы браузерде ашыңыз. Хат келмесе, Спам бумасын тексеріңіз.");
+      } else if (mode === "newpass") {
+        const { error } = await sb.auth.updateUser({ password: pw });
+        if (error) return fail(authErr(error.message));
+        history.replaceState(null, "", location.pathname);
+        location.reload();
       }
-      msg.textContent = "Тексерілуде…";
-      const { error } = await sb.auth.verifyOtp({ email: email.value.trim(), token: code.value.trim(), type: "email" });
-      btn.disabled = false;
-      if (error) { msg.className = "msg err"; msg.textContent = "Код дұрыс емес немесе мерзімі өтті. Қайта тексеріп көріңіз."; return; }
-      location.reload();
     });
     box.append(form);
     document.body.append(box);
-    translateStatic(box);
-    setTimeout(() => email.focus(), 50);
+    draw();
   }
-  sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_IN" && loginShown) location.reload(); });
+  sb.auth.onAuthStateChange(ev => {
+    if (ev === "PASSWORD_RECOVERY" || (ev === "SIGNED_IN" && RECOVERY)) { loginShown = false; document.querySelectorAll(".login").forEach(x => x.remove()); showLogin("newpass"); return; }
+    if (ev === "SIGNED_IN" && loginShown) location.reload();
+  });
   async function signOut() { try { await sb.auth.signOut({ scope: "local" }); } catch (e) {} clearLocal(); location.reload(); }
 """ % (SB_URL, SB_KEY)
 
@@ -152,8 +195,8 @@ USERS = r"""
   function showProfileForm(first) {
     const p = (me && me.profile) || {};
     const f = (id, label, input, hint) => el("div", { class: "field" }, el("label", { for: id, text: label }), input, hint ? el("p", { class: "set-st", text: hint }) : null);
-    const cfI = el("input", { id: "pfCf", required: true, autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "tourist", value: p.cf_handle || "" });
-    const acI = el("input", { id: "pfAcmp", autocomplete: "off", inputmode: "url", placeholder: "https://acmp.ru/index.asp?main=user&id=123456", value: p.acmp_id || "" });
+    const cfI = el("input", { type: "text", id: "pfCf", required: true, autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "tourist", value: p.cf_handle || "" });
+    const acI = el("input", { type: "text", id: "pfAcmp", autocomplete: "off", inputmode: "url", placeholder: "https://acmp.ru/index.asp?main=user&id=123456", value: p.acmp_id || "" });
     const sdI = el("input", { id: "pfStart", type: "date", required: true, value: p.start_date ? String(p.start_date).slice(0, 10) : ymdS(new Date()) });
     const rI = el("input", { id: "pfRating", type: "number", min: "0", max: "4000", inputmode: "numeric", value: String(p.start_rating != null ? p.start_rating : 0) });
     const lI = el("select", { id: "pfLang" }, el("option", { value: "kk", text: "Қазақша" }), el("option", { value: "ru", text: "Русский" }), el("option", { value: "en", text: "English" }));
@@ -225,12 +268,26 @@ USERS = r"""
           el("button", { class: "btn ghost", type: "button", text: "Тексеру", onclick: async () => { try { me = await api.me(); if (me.tg_linked) { toast("Telegram қосылды"); showSettings(); } else toast("Әлі қосылмады: ботта Start басыңыз"); } catch (e) { toast("Supabase жауап бермеді, қайталаңыз"); } } }));
       }).catch(() => { row.textContent = tr("Сілтеме жасалмады, баптауларды қайта ашыңыз."); });
     }
+    // password
+    const p1 = el("input", { type: "password", autocomplete: "new-password", minlength: "8", placeholder: "Жаңа құпиясөз", "aria-label": "Жаңа құпиясөз" });
+    const pMsg = el("p", { class: "msg" });
+    const pForm = el("form", { class: "set-row" }, p1, el("button", { class: "btn", type: "submit", text: "Сақтау" }));
+    pForm.addEventListener("submit", async e => {
+      e.preventDefault();
+      if (p1.value.length < 8) { pMsg.className = "msg err"; pMsg.textContent = tr("Құпиясөз кемінде 8 таңба болсын."); return; }
+      pMsg.className = "msg"; pMsg.textContent = tr("Сақталуда…");
+      const { error } = await sb.auth.updateUser({ password: p1.value });
+      if (error) { pMsg.className = "msg err"; pMsg.textContent = tr(authErr(error.message)); return; }
+      p1.value = ""; pMsg.className = "msg ok"; pMsg.textContent = tr("Құпиясөз сақталды: енді пошта мен құпиясөз арқылы кіре аласыз.");
+    });
+    const pwS = el("section", { class: "set-sec" }, el("h3", { text: "Құпиясөз" }),
+      el("p", { class: "set-st set-note", text: "Құпиясөз қойсаңыз, кез келген құрылғыда, телефондағы қосымшада да пошта мен құпиясөз арқылы кіресіз." }), pForm, pMsg);
     // profile
     const prof = me.profile ? el("section", { class: "set-sec" }, el("h3", { text: "Профиль" }),
       el("p", { class: "set-st", text: "Codeforces: " + me.profile.cf_handle + (me.profile.acmp_id ? " · acmp " + me.profile.acmp_id : "") + " · " + String(me.profile.start_date).slice(0, 10) }),
       el("div", { class: "set-row" }, el("button", { class: "btn sm ghost", type: "button", text: "Профильді өзгерту", onclick: () => { close(); showProfileForm(false); } }))) : null;
     card.append(el("div", { class: "set-head" }, el("h2", { id: "setT", text: "Баптаулар" }), el("button", { class: "icon-btn", type: "button", title: "Жабу", onclick: close, html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' })),
-      gem, tgS, prof);
+      gem, tgS, pwS, prof);
     document.body.append(box); translateStatic(box);
     setTimeout(() => (me.own_key || (me.owner && me.has_key) ? card.querySelector(".icon-btn") : keyI).focus(), 50);
   }
@@ -256,6 +313,10 @@ CSS = """
 .set-st .dotc { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); transform: translateY(-1px); }
 .set-st.ok .dotc { background: var(--ok); }
 .set-st a { color: var(--accent); }
+.login-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; }
+.linkbtn { border: 0; background: none; padding: 4px 0; color: var(--accent); font: inherit; font-size: .8125rem; font-weight: 600; cursor: pointer; }
+.linkbtn:hover { text-decoration: underline; }
+.msg.ok { color: var(--ok); }
 @media (max-width: 460px) { .top-in .brand > :not(svg) { display: none; } .top-in .tools { gap: 6px; } .top-in .icon-btn { width: 30px; height: 30px; } #langSw button { padding: 0 6px; } }
 """
 
@@ -272,7 +333,7 @@ def make(page):
     # data layer + AI + sign-in instead of the claude.ai connector
     a = page.index("  /*@@API-START@@*/"); b = page.index("  /*@@API-END@@*/")
     page = page[:a] + API + page[b:]
-    rep("  // ---------- sign-in (email link) ----------", USERS + "  // ---------- sign-in (email link) ----------")
+    rep("  // ---------- sign-in: email + password", USERS + "  // ---------- sign-in: email + password")
     rep("""    let mcp = null;
     try { mcp = window.claude && typeof window.claude.use === "function" ? await window.claude.use("mcp") : null; } catch (e) { mcp = null; }
     if (!mcp) { cloudProblem("no_mcp"); return false; }
