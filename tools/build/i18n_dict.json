@@ -3590,5 +3590,9 @@
 "Қаласаңыз, сол жерде Gemini кілтін (Көмекші үшін) және Telegram-ды қосыңыз.": [
 "По желанию там же добавьте ключ Gemini (для Помощника) и подключите Telegram.",
 "Optionally add a Gemini key (for the Helper) and connect Telegram there too."
+],
+"Gemini қазір бос емес: Google серверлері жүктелген. Бір минуттан кейін қайталаңыз.": [
+"Gemini сейчас перегружен на стороне Google. Повторите через минуту.",
+"Gemini is overloaded on Google's side right now. Try again in a minute."
 ]
 }

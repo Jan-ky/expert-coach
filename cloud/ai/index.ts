@@ -25,7 +25,8 @@ async function models(key: string, quickFirst: boolean): Promise<string[]> {
     const ver = (n: string) => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || "0");
     const stable = names.filter(n => /^gemini-\d/.test(n) && !/(preview|exp|tts|image|live|audio|embedding|thinking)/.test(n)).sort((a, b) => ver(b) - ver(a));
     const flash = stable.filter(n => /flash/.test(n) && !/lite/.test(n)), lite = stable.filter(n => /flash-lite/.test(n));
-    modelCache = { at: Date.now(), list: [...flash.slice(0, 3), ...lite.slice(0, 2)] };
+    // newest flash first, then lite, then older flash models (often less busy when the newest are overloaded)
+    modelCache = { at: Date.now(), list: [...flash.slice(0, 3), ...lite.slice(0, 2), ...flash.slice(3, 5)] };
     if (!modelCache.list.length) modelCache.list = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
   }
   const fixed = Deno.env.get(quickFirst ? "GEMINI_MODEL_QUICK" : "GEMINI_MODEL");
@@ -68,20 +69,34 @@ Deno.serve(async (req) => {
   if (Array.isArray(tools) && tools.length) payload.tools = [{ functionDeclarations: tools }];
   if (asJson) payload.generationConfig.responseMimeType = "application/json";
 
-  const call = (mod: string) => fetch(`${API}/models/${mod}:generateContent`, {
-    method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(payload),
-  });
+  // speed: Gemini 3 models get low "thinking" (if a model rejects it, the call is repeated without); a model that
+  // hangs is dropped after 25 s, and the whole answer stops trying after ~100 s
+  const call = async (mod: string, light: boolean) => {
+    const gc = light && /^gemini-3/.test(mod) ? { ...payload.generationConfig, thinkingConfig: { thinkingLevel: "low" } } : payload.generationConfig;
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 25_000);
+    try {
+      return await fetch(`${API}/models/${mod}:generateContent`, {
+        method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ ...payload, generationConfig: gc }), signal: ac.signal,
+      });
+    } finally { clearTimeout(tm); }
+  };
+  const t0 = Date.now();
   let r: Response | null = null, out: any = {}, model = "";
   for (const mod of await models(key, tier === "quick")) {
+    if (Date.now() - t0 > 100_000) break;
     model = mod;
-    r = await call(mod);
+    try { r = await call(mod, true); } catch (_) { r = null; out = { error: { message: "timeout" } }; continue; }
     out = await r.json().catch(() => ({}));
+    if (r.status === 400 && /thinking|invalid argument/i.test(String(out?.error?.message || ""))) {
+      try { r = await call(mod, false); out = await r.json().catch(() => ({})); } catch (_) { r = null; continue; }
+    }
     if (r.ok || ![404, 429, 500, 503].includes(r.status)) break;
   }
   if (!r || !r.ok) {
     const st = r ? r.status : 0;
     const badKey = /api key/i.test(String(out?.error?.message || "")) || st === 401 || st === 403;
-    const code = badKey ? "bad_key" : st === 429 || st === 503 ? "rate_limited" : st === 400 ? "bad_request" : "upstream_error";
+    const busy = st === 503 || st === 500 || st === 0 || /high demand|overloaded|timeout/i.test(String(out?.error?.message || ""));
+    const code = badKey ? "bad_key" : busy ? "busy" : st === 429 ? "rate_limited" : st === 400 ? "bad_request" : "upstream_error";
     return json({ error: code, message: out?.error?.message?.slice(0, 300) || String(st) }, st === 429 || st === 503 ? 429 : 502);
   }
   const cand = out.candidates?.[0];

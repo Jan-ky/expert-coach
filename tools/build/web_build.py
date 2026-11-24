@@ -444,7 +444,7 @@ def make(page):
     parse: ["Supabase жауабын оқи алмадым",""")
     rep("""    if (code !== "no_mcp") actions.append(el("button", { class: "btn sm ghost", type: "button", onclick: openPermissions, text: "Рұқсаттар" }));""",
         """    if (code === "not_owner" || code === "session_expired") actions.append(el("button", { class: "btn sm ghost", type: "button", onclick: signOut, text: "Шығу" }));""")
-    rep('rate_limited: "Claude лимиті: біраз күтіп, қайталаңыз."', 'rate_limited: "ИИ лимиті таусылды: біраз күтіп, қайталаңыз.", no_key: "Gemini кілті қосылмаған: жоғарғы жақтағы ⚙ Баптаулар → Gemini API кілті.", bad_key: "Gemini кілті жарамсыз: ⚙ Баптауларда жаңа кілт қойыңыз.", not_owner: "Бұл аккаунтқа рұқсат жоқ.", upstream_error: "ИИ уақытша жауап бермеді, қайталаңыз.", bad_request: "ИИ сұрауды қабылдамады, қайталаңыз."')
+    rep('rate_limited: "Claude лимиті: біраз күтіп, қайталаңыз."', 'rate_limited: "ИИ лимиті таусылды: біраз күтіп, қайталаңыз.", no_key: "Gemini кілті қосылмаған: жоғарғы жақтағы ⚙ Баптаулар → Gemini API кілті.", bad_key: "Gemini кілті жарамсыз: ⚙ Баптауларда жаңа кілт қойыңыз.", busy: "Gemini қазір бос емес: Google серверлері жүктелген. Бір минуттан кейін қайталаңыз.", not_owner: "Бұл аккаунтқа рұқсат жоқ.", upstream_error: "ИИ уақытша жауап бермеді, қайталаңыз.", bad_request: "ИИ сұрауды қабылдамады, қайталаңыз."')
     rep('"Бір жауап ≈ 2–5 мың токен (Claude лимитіңізден)."', '"Gemini арқылы, күніне 200 сұрауға дейін."')
     # header: sign-out button; styles; document skeleton
     rep('<div class="seg xs" id="langSw"', LOGOUT)
