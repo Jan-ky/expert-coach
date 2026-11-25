@@ -233,6 +233,7 @@ details.fold > .fold-b { padding: 0 20px 20px; }
 /* both columns end on one line: the last card of the shorter column grows to fill the gap */
 .today-grid .col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .today-grid .col > .card:last-child { flex: 1 1 auto; }
+.rich .mth { font-family: var(--f-mono); font-size: .92em; white-space: nowrap; }
 .segs { display: flex; gap: 4px; margin: -4px 0 14px; }
 .segs i { flex: 1; height: 4px; border-radius: 99px; background: var(--sunken); }
 .segs i.ok { background: var(--ok); } .segs i.bad { background: var(--bad); }
@@ -1698,15 +1699,45 @@ svg text { font-family: var(--f-mono); }
     const v = await cfFetch("https://codeforces.com/contest/" + p.c + "/problem/" + p.i, "statement");
     return (stmtCache[pid] = { statement: v.statement, editorial: v.editorial || null });
   }
+  // ---------- answer text: links and LaTeX-style formulas ----------
+  const MATH_RE = /\$\$\$([^$\n]{1,300}?)\$\$\$|\$\$?([^$\n]{1,300}?)\$\$?|\\\((.{1,300}?)\\\)/g;
+  const SUP = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻", "+": "⁺", "n": "ⁿ", "i": "ⁱ" };
+  const SUB = { "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄", "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉", "i": "ᵢ", "j": "ⱼ", "k": "ₖ", "n": "ₙ", "m": "ₘ" };
+  const supOf = (x, map) => [...x].every(ch => map[ch]) ? [...x].map(ch => map[ch]).join("") : null;
+  function texPlain(x) {
+    let t = String(x);
+    const W = { cdot: "·", times: "×", le: "≤", leq: "≤", ge: "≥", geq: "≥", ne: "≠", neq: "≠", to: "→", rightarrow: "→", leftarrow: "←", ldots: "…", dots: "…", cdots: "…",
+      lfloor: "⌊", rfloor: "⌋", lceil: "⌈", rceil: "⌉", sum: "Σ", infty: "∞", approx: "≈", in: "∈", notin: "∉", subseteq: "⊆", cup: "∪", cap: "∩", oplus: "⊕", land: "∧", lor: "∨", neg: "¬", pm: "±",
+      bmod: "mod", mod: "mod", log: "log", ln: "ln", min: "min", max: "max", gcd: "gcd", lcm: "lcm", sqrt: "√", alpha: "α", beta: "β", Delta: "Δ", delta: "δ", varepsilon: "ε", epsilon: "ε", lambda: "λ", sigma: "σ", pi: "π" };
+    t = t.replace(/\\(?:text|mathrm|mathit|mathbf|operatorname|texttt)\{([^{}]*)\}/g, "$1")
+      .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, (m, a, b) => (/^\w+$/.test(a) ? a : "(" + a + ")") + "/" + (/^\w+$/.test(b) ? b : "(" + b + ")"))
+      .replace(/\\sqrt\{([^{}]*)\}/g, "√($1)")
+      .replace(/\\pmod\{([^{}]*)\}/g, "(mod $1)")
+      .replace(/\\(left|right|big|Big|bigg)\b/g, "")
+      .replace(/\\([%#&_{}$])/g, "$1")
+      .replace(/\\[,;:! ]/g, " ")
+      .replace(/\\([A-Za-z]+)/g, (m, w) => (W[w] !== undefined ? W[w] + (/^(bmod|mod|log|ln|min|max|gcd|lcm)$/.test(w) ? " " : "") : w))
+      .replace(/\^\{([^{}]*)\}|\^(\w)/g, (m, a, b) => { const v = a !== undefined ? a : b; return supOf(v, SUP) || "^" + (v.length > 1 ? "(" + v + ")" : v); })
+      .replace(/_\{([^{}]*)\}|_(\w)/g, (m, a, b) => { const v = a !== undefined ? a : b; return supOf(v, SUB) || "_" + v; })
+      .replace(/[{}]/g, "")
+      .replace(/\s{2,}/g, " ").trim();
+    return t;
+  }
+  function linkify(t, txt) {
+    let last = 0;
+    txt.replace(/https?:\/\/[^\s<>"'«»)\]]+[^\s<>"'«»)\].,;:!?]/g, (u, at) => { t.append(txt.slice(last, at), el("a", { href: u, target: "_blank", rel: "noopener", text: u })); last = at + u.length; return u; });
+    t.append(txt.slice(last));
+  }
   function rich(text) {
     const box = el("div", { class: "rich" });
     String(text || "").split("```").forEach((seg, i) => {
       if (i % 2) box.append(el("pre", { text: seg.replace(/^[a-zA-Z+]*\n/, "") }));
       else if (seg.trim()) {
         const t = el("div", { class: "t" }), txt = seg.replace(/\*\*(.+?)\*\*/g, "$1").replace(/^#{1,4}\s*/gm, "").trim();
-        let last = 0;
-        txt.replace(/https?:\/\/[^\s<>"'«»)\]]+[^\s<>"'«»)\].,;:!?]/g, (u, at) => { t.append(txt.slice(last, at), el("a", { href: u, target: "_blank", rel: "noopener", text: u })); last = at + u.length; return u; });
-        t.append(txt.slice(last));
+        // formulas the model writes in LaTeX ($a$, $10^9$, \(x\)) are shown as plain math text
+        let lastM = 0;
+        txt.replace(MATH_RE, (whole, a, b, c, at) => { linkify(t, txt.slice(lastM, at)); t.append(el("span", { class: "mth", text: texPlain(a || b || c) })); lastM = at + whole.length; return whole; });
+        linkify(t, txt.slice(lastM));
         box.append(t);
       }
     });
@@ -1730,7 +1761,7 @@ svg text { font-family: var(--f-mono); }
   /*i18n-off*/
   // every AI answer follows the dashboard language (ҚАЗ / РУС / ENG)
   const AI_LANG = () => ({ ru: "ОРЫС тілінде (отвечай на русском языке)", en: "АҒЫЛШЫН тілінде (answer in English)" })[LANG] || "ҚАЗАҚ тілінде";
-  const studentLine = () => { const rm = ratingModel(); return "Оқушы туралы: Codeforces рейтингі " + rm.shown + " (" + ((ext && ext.cf && ext.cf.rank) || "newbie") + "), мақсаты — {d} дейін Expert (1600). C++ тілінде жазады. Барлық жауапты тек ".replace("{d}", goalDmy()) + AI_LANG() + " жаз, оқушының хабарламалары қай тілде болса да (алгоритм терминдерін жақшада ағылшынша беруге болады). Markdown тақырыптарын (#) қолданба, бөлімдерді нөмірле. Кодты ``` ішінде бер."; };
+  const studentLine = () => { const rm = ratingModel(); return "Оқушы туралы: Codeforces рейтингі " + rm.shown + " (" + ((ext && ext.cf && ext.cf.rank) || "newbie") + "), мақсаты — {d} дейін Expert (1600). C++ тілінде жазады. Барлық жауапты тек ".replace("{d}", goalDmy()) + AI_LANG() + " жаз, оқушының хабарламалары қай тілде болса да (алгоритм терминдерін жақшада ағылшынша беруге болады). Markdown тақырыптарын (#) қолданба, бөлімдерді нөмірле. Кодты ``` ішінде бер. Формулаларды LaTeX-сыз, $ белгісінсіз, кәдімгі мәтінмен жаз (мысалы: a mod b = 0, n ≤ 10^9, O(n log n))."; };
   function editorialPrompt(pid, name, statement) {
     return [
       "Сен — тәжірибелі competitive programming жаттықтырушысысың. " + studentLine(),
