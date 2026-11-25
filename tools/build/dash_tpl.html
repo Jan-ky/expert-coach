@@ -988,23 +988,46 @@ svg text { font-family: var(--f-mono); }
     }
     if (set) {
       const wOk = set.list.filter(p => solved.has(p.id)).length;
-      foot.append(el("button", { class: "linkbtn", type: "button", onclick: () => { missionMode = "week"; probFilter = "todo"; renderMission(metrics()); }, text: fillT("Аптаның барлық есептері · {a}/{b}", { a: wOk, b: set.list.length }) }));
+      foot.append(el("button", { class: "linkbtn", type: "button", onclick: () => { missionMode = "week"; probFilter = "todo"; probTopic = 0; renderMission(metrics()); }, text: fillT("Аптаның барлық есептері · {a}/{b}", { a: wOk, b: set.list.length }) }));
+      foot.append(el("button", { class: "linkbtn", type: "button", onclick: () => { missionMode = "week"; probFilter = "todo"; probTopic = problemSets().length; renderMission(metrics()); }, text: "★ Танымал есептер" }));
     }
     box.append(foot);
   }
+  // ---------- popular problems: the most-solved Codeforces problems at the student's level, any topic ----------
+  let popular = null, popularBusy = false;
+  try { popular = JSON.parse(lsGet("expert-popular") || "null"); } catch (e) { popular = null; }
+  function popularRange() { const s0 = problemSets()[0]; const lo = s0 ? s0.lo : 800; return [lo, lo + 100]; }
+  async function loadPopular() {
+    const [lo, hi] = popularRange();
+    if (popular && popular.lo === lo && popular.hi === hi && popular.list && popular.list.length && Date.now() - popular.at < 12 * 3600e3) return;
+    if (popularBusy) return;
+    popularBusy = true;
+    try {
+      const v = await dbFetch("https://codeforces.com/api/problemset.problems?lang=ru", { mode: "problems", lo, hi }, 45000);
+      popular = { lo, hi, at: Date.now(), list: (v.problems || []).filter(x => !(x.tags || []).includes("*special")) };
+      lsSet("expert-popular", JSON.stringify(popular));
+    } catch (e) { popular = { lo, hi, at: Date.now(), list: [], err: true }; }
+    popularBusy = false;
+    if (missionMode === "week") renderMission(metrics());
+  }
   function renderWeekProblems(box, m) {
-    const sets = problemSets();
+    const [plo, phi] = popularRange();
+    const popOk = popular && popular.lo === plo && popular.hi === phi;
+    const sets = problemSets().concat([{ topic: "★", title: "Танымал есептер", tag: "", lo: plo, hi: phi, list: popOk ? popular.list || [] : [], popular: true }]);
     if (probTopic >= sets.length) probTopic = 0;
     const set = sets[probTopic], solved = solvedSet(), tried = triedSet(), cfx = (ext && ext.cf) || {};
     const picks = new Set(missionList(m).items.map(p => p.id));
-    const list = (set.list || []).slice().sort((a, b) => a.rating - b.rating || b.cnt - a.cnt);
+    if (set.popular && !set.list.length) {
+      if (!popularBusy && !(popOk && popular.err && Date.now() - popular.at < 60000)) loadPopular();
+    }
+    const list = (set.list || []).slice().sort(set.popular ? (a, b) => b.cnt - a.cnt : (a, b) => a.rating - b.rating || b.cnt - a.cnt);
     const nOk = list.filter(p => solved.has(p.id)).length;
     const ago = cfx.lastSync ? Math.max(0, Math.round((Date.now() / 1000 - cfx.lastSync) / 60)) : null;
-    box.append(cardHead("Аптаның есептері", "«" + tr(set.title) + "» · рейтинг " + set.lo + (set.hi !== set.lo ? "–" + set.hi : "") + (ago !== null ? " · " + fillT("{n} мин бұрын жаңартылды", { n: ago }) : ""),
+    box.append(cardHead(set.popular ? "Танымал есептер" : "Аптаның есептері", "«" + tr(set.title) + "» · рейтинг " + set.lo + (set.hi !== set.lo ? "–" + set.hi : "") + (ago !== null ? " · " + fillT("{n} мин бұрын жаңартылды", { n: ago }) : ""),
       el("button", { class: "btn ghost sm", type: "button", onclick: () => { missionMode = "today"; renderMission(metrics()); }, text: "← Бүгінгі миссия" })));
     if (sets.length > 1) {
       const tp = el("div", { class: "seg", style: "margin-bottom:12px" });
-      sets.forEach((st, i) => tp.append(el("button", { type: "button", "aria-pressed": String(i === probTopic), onclick: () => { probTopic = i; renderMission(metrics()); }, text: st.topic + ". " + tr(st.title) })));
+      sets.forEach((st, i) => tp.append(el("button", { type: "button", "aria-pressed": String(i === probTopic), onclick: () => { probTopic = i; renderMission(metrics()); }, text: st.popular ? "★ " + tr(st.title) : st.topic + ". " + tr(st.title) })));
       box.append(tp);
     }
     const counts = { todo: list.length - nOk, ok: nOk, all: list.length };
@@ -1014,13 +1037,15 @@ svg text { font-family: var(--f-mono); }
       el("div", { class: "wk-sum" }, el("span", null, "Шешілді ", el("b", { text: nOk + "/" + list.length })), el("div", { class: "bar" }, el("i", { style: "width:" + Math.round(100 * nOk / Math.max(1, list.length)) + "%;background:var(--ok)" }))),
       flt));
     const shown = list.filter(p => probFilter === "all" || (probFilter === "ok" ? solved.has(p.id) : !solved.has(p.id)));
-    if (!shown.length) box.append(el("p", { class: "empty", text: probFilter === "ok" ? "Бұл тізімнен әлі шешілген есеп жоқ." : "Бұл сүзгіде есеп жоқ." }));
+    if (set.popular) box.append(el("p", { class: "sub", style: "margin:0 0 10px", text: "Codeforces-те ең көп шешілген есептер, сіздің деңгейіңізде, кез келген тақырыптан. Тізім 12 сағат сайын жаңарады." }));
+    if (set.popular && !list.length) box.append(el("p", { class: "empty", text: popularBusy || !(popOk && popular.err && Date.now() - popular.at < 60000) ? "Codeforces-тен жүктелуде… (20–40 секунд)" : "Codeforces-тен алынбады. Кейінірек қайта ашыңыз." }));
+    else if (!shown.length) box.append(el("p", { class: "empty", text: probFilter === "ok" ? "Бұл тізімнен әлі шешілген есеп жоқ." : "Бұл сүзгіде есеп жоқ." }));
     else {
       const ul = el("ul", { class: "plist" });
       shown.forEach(p => { const ok = solved.has(p.id), bad = !ok && tried.has(p.id); ul.append(probRow(p, { ok, bad, wk: true, today: picks.has(p.id), sub: bad ? "Жіберілді, бірақ әлі қабылданбаған" : tagLine(p) })); });
       box.append(ul);
     }
-    box.append(el("p", { class: "wk-more" }, el("a", { href: "https://codeforces.com/problemset?tags=" + encodeURIComponent(set.tag) + "," + set.lo + "-" + set.hi, target: "_blank", rel: "noopener", text: "Codeforces-те толық тізім ↗" })));
+    box.append(el("p", { class: "wk-more" }, el("a", { href: set.popular ? "https://codeforces.com/problemset?order=BY_SOLVED_DESC&tags=" + set.lo + "-" + set.hi : "https://codeforces.com/problemset?tags=" + encodeURIComponent(set.tag) + "," + set.lo + "-" + set.hi, target: "_blank", rel: "noopener", text: "Codeforces-те толық тізім ↗" })));
   }
 
   // ---------- daily quota + routine ----------

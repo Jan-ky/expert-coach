@@ -3610,5 +3610,25 @@
 "3-кеңес: алгоритм": [
 "Подсказка 3: алгоритм",
 "Hint 3: algorithm"
+],
+"Танымал есептер": [
+"Популярные задачи",
+"Popular problems"
+],
+"★ Танымал есептер": [
+"★ Популярные задачи",
+"★ Popular problems"
+],
+"Codeforces-те ең көп шешілген есептер, сіздің деңгейіңізде, кез келген тақырыптан. Тізім 12 сағат сайын жаңарады.": [
+"Самые решаемые задачи Codeforces вашего уровня, из любых тем. Список обновляется раз в 12 часов.",
+"The most-solved Codeforces problems at your level, any topic. The list refreshes every 12 hours."
+],
+"Codeforces-тен жүктелуде… (20–40 секунд)": [
+"Загружаем с Codeforces… (20–40 секунд)",
+"Loading from Codeforces… (20–40 seconds)"
+],
+"Codeforces-тен алынбады. Кейінірек қайта ашыңыз.": [
+"Не удалось загрузить с Codeforces. Откройте позже.",
+"Could not load from Codeforces. Try again later."
 ]
 }
