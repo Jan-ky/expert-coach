@@ -1866,12 +1866,14 @@ svg text { font-family: var(--f-mono); }
   // =====================================================================
   let helper = {}, hpPid = null, hpBusy = false;
   const pidLabel = pid => /^acmp\d+$/.test(pid) ? "acmp №" + pid.slice(4) : pid;
+  // button labels are translated (the instructions sent to the AI below are not)
+  const HP_L = ["Шартты түсіндір", "1-кеңес: бағыт", "2-кеңес: идея", "3-кеңес: алгоритм"];
   /*i18n-off*/
   const HP_LADDER = [
-    ["Шартты түсіндір", "Шартты қарапайым тілмен түсіндір: не беріледі, не табу керек. Бірінші мысалды қолмен қадамдап шығарып көрсет. Шешімді айтпа."],
-    ["1-кеңес: бағыт", "1-кеңес керек: тек бағыт бер — бұл қай тақырып, шектеулерден қандай күрделілік шығады, нені байқауға тырысу керек. Идеяны да, шешімді де айтпа."],
-    ["2-кеңес: идея", "2-кеңес керек: негізгі идеяны (key observation) айт және неге дұрыс екенін қысқа түсіндір. Кодты да, толық алгоритмді де берме."],
-    ["3-кеңес: алгоритм", "3-кеңес керек: алгоритмді қадамдап жаз (псевдокод болса да болады), күрделілігін айт. C++ кодын әлі берме."]
+    [HP_L[0], "Шартты қарапайым тілмен түсіндір: не беріледі, не табу керек. Бірінші мысалды қолмен қадамдап шығарып көрсет. Шешімді айтпа."],
+    [HP_L[1], "1-кеңес керек: тек бағыт бер — бұл қай тақырып, шектеулерден қандай күрделілік шығады, нені байқауға тырысу керек. Идеяны да, шешімді де айтпа."],
+    [HP_L[2], "2-кеңес керек: негізгі идеяны (key observation) айт және неге дұрыс екенін қысқа түсіндір. Кодты да, толық алгоритмді де берме."],
+    [HP_L[3], "3-кеңес керек: алгоритмді қадамдап жаз (псевдокод болса да болады), күрделілігін айт. C++ кодын әлі берме."]
   ];
   function hpRules(pid, name, statement) {
     return [
@@ -1937,7 +1939,7 @@ svg text { font-family: var(--f-mono); }
     const sd = el("details", { class: "disc", style: "margin-top:12px" }, el("summary", { text: "Есептің шарты" }));
     sd.append(el("div", { class: "stmt rich" }, el("div", { class: "t", text: h.statement || "" }))); box.append(sd);
     const ladder = el("div", { class: "ladder-btns" });
-    HP_LADDER.forEach(([label, ask]) => ladder.append(el("button", { class: "btn sm", type: "button", disabled: hpBusy ? true : null, onclick: () => helperAsk(pid, ask, label) }, tr(label))));
+    HP_LADDER.forEach(([label, ask]) => ladder.append(el("button", { class: "btn sm", type: "button", disabled: hpBusy ? true : null, onclick: () => helperAsk(pid, ask, label) }, label)));
     box.append(ladder);
     const chat = el("div", { class: "chat", id: "hpChat" });
     h.msgs.forEach((m, i) => chat.append(bubble(m, pid, i)));
