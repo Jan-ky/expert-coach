@@ -337,6 +337,7 @@ details.fold > .fold-b { padding: 0 20px 20px; }
 .quick { display: grid; gap: 10px; margin-top: 14px; }
 #hpProblem { display: grid; gap: 20px; }
 .hp-mode { justify-self: start; }
+.hp-top { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
 #srchChat { margin: 0 0 16px; }
 #srchChat:empty { display: none; }
 .srch-row { align-items: flex-end; }
@@ -650,7 +651,10 @@ svg text { font-family: var(--f-mono); }
 
   <!-- HELPER -->
   <section class="view" id="v-helper" hidden>
+    <div class="hp-top">
     <div class="seg hp-mode" id="hpMode" role="group" aria-label="Көмекші түрі"><button type="button" data-m="search" aria-pressed="true">Іздеу</button><button type="button" data-m="problem" aria-pressed="false">Есеп бойынша</button></div>
+    <div class="seg" id="codeSw" role="group" aria-label="Бағдарламалау тілі" title="Көмекші қай тілде код жазып, синтаксисті түсіндіреді"><button type="button" data-c="cpp">C++</button><button type="button" data-c="c">C</button></div>
+    </div>
     <div class="card" id="srchCard">
       <div class="card-h"><div><h2>Іздеу көмекшісі</h2><p class="sub">Кез келген сұрақ қойыңыз. Жадынамаңыз бен разборларыңыздан, Codeforces, cp-algorithms, e-maxx және Wikipedia-дан тауып, сілтемесімен жауап береді.</p></div><button class="btn ghost sm" type="button" id="srchClear" hidden>Тазалау</button></div>
       <div class="chat" id="srchChat"></div>
@@ -1792,8 +1796,19 @@ svg text { font-family: var(--f-mono); }
   }
   /*i18n-off*/
   // every AI answer follows the dashboard language (ҚАЗ / РУС / ENG)
+  let CODE_LANG = (() => { try { return localStorage.getItem("expert-code") === "c" ? "c" : "cpp"; } catch (e) { return "cpp"; } })();
+  const CODE = () => CODE_LANG === "c"
+    ? { name: "C (C11)", fence: "c", say: "C тілінде (C11) жазады және оны үйреніп жүр: барлық кодты тек таза C-мен бер (stdio.h, scanf/printf, массивтер, malloc/free, qsort); C++ мүмкіндіктерін (cin/cout, vector, string, STL, auto, reference) қолданба. Синтаксис сұраса, C синтаксисін мысалмен түсіндір." }
+    : { name: "C++17", fence: "cpp", say: "C++ тілінде (C++17) жазады. Синтаксис сұраса, C++ синтаксисін мысалмен түсіндір." };
+  function setCodeLang(c) {
+    CODE_LANG = c === "c" ? "c" : "cpp";
+    try { localStorage.setItem("expert-code", CODE_LANG); } catch (e) {}
+    document.querySelectorAll("#codeSw button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.c === CODE_LANG)));
+  }
+  document.querySelectorAll("#codeSw button").forEach(b => b.addEventListener("click", () => { setCodeLang(b.dataset.c); toast(tr(CODE_LANG === "c" ? "Көмекші енді C тілінде жазады" : "Көмекші енді C++ тілінде жазады")); }));
+  setCodeLang(CODE_LANG);
   const AI_LANG = () => ({ ru: "ОРЫС тілінде (отвечай на русском языке)", en: "АҒЫЛШЫН тілінде (answer in English)" })[LANG] || "ҚАЗАҚ тілінде";
-  const studentLine = () => { const rm = ratingModel(); return "Оқушы туралы: Codeforces рейтингі " + rm.shown + " (" + ((ext && ext.cf && ext.cf.rank) || "newbie") + "), мақсаты — {d} дейін Expert (1600). C++ тілінде жазады. Барлық жауапты тек ".replace("{d}", goalDmy()) + AI_LANG() + " жаз, оқушының хабарламалары қай тілде болса да (алгоритм терминдерін жақшада ағылшынша беруге болады). Markdown тақырыптарын (#) қолданба, бөлімдерді нөмірле. Кодты ``` ішінде бер. Формулаларды LaTeX-сыз, $ белгісінсіз, кәдімгі мәтінмен жаз (мысалы: a mod b = 0, n ≤ 10^9, O(n log n))."; };
+  const studentLine = () => { const rm = ratingModel(); return "Оқушы туралы: Codeforces рейтингі " + rm.shown + " (" + ((ext && ext.cf && ext.cf.rank) || "newbie") + "), мақсаты — {d} дейін Expert (1600). ".replace("{d}", goalDmy()) + CODE().say + " Барлық жауапты тек " + AI_LANG() + " жаз, оқушының хабарламалары қай тілде болса да (алгоритм терминдерін жақшада ағылшынша беруге болады). Markdown тақырыптарын (#) қолданба, бөлімдерді нөмірле. Кодты ``` ішінде бер. Формулаларды LaTeX-сыз, $ белгісінсіз, кәдімгі мәтінмен жаз (мысалы: a mod b = 0, n ≤ 10^9, O(n log n))."; };
   function editorialPrompt(pid, name, statement) {
     return [
       "Сен — тәжірибелі competitive programming жаттықтырушысысың. " + studentLine(),
@@ -1805,7 +1820,7 @@ svg text { font-family: var(--f-mono); }
       "4) Негізгі бақылау (key observation): нені байқау керек және НЕГЕ ол дұрыс — қарапайым дәлелмен, мысалдағы тестпен көрсет.",
       "5) Алгоритм қадамдап.",
       "6) Жиі кездесетін қателер: шекті жағдайлар, long long, multi-test кезінде тазалау, индекстер.",
-      "7) Таза C++17 шешімі, қысқа түсініктемелерімен.",
+      "7) Таза " + CODE().name + " шешімі, қысқа түсініктемелерімен.",
       "8) Өзіңді тексер: оқушыға 2 сұрақ және ұқсас 1 есептің түрі (тақырыбы, шамамен рейтингі).",
       "Шешіміңнің дұрыстығын мысалдағы тесттермен ішіңнен тексеріп шық. Әр қадамды «неге?» деген сұраққа жауап беретіндей түсіндір: тек не істеу керегін емес, неге солай екенін жаз."
     ].join("\n");
@@ -1818,13 +1833,13 @@ svg text { font-family: var(--f-mono); }
       a.verdict ? "Codeforces нәтижесі: " + a.verdict + "." : "",
       "Оқушының идеясы:\n<<<\n" + (a.idea || "(жазылмаған)") + "\n>>>",
       "Оқушының қай жерде тұрып қалғаны:\n<<<\n" + (a.stuck || "(жазылмаған)") + "\n>>>",
-      "Оқушының коды (толық болмауы мүмкін — шығара алған жеріне дейін):\n```cpp\n" + (a.code || "// код жоқ") + "\n```",
+      "Оқушының коды (толық болмауы мүмкін — шығара алған жеріне дейін):\n```" + CODE().fence + "\n" + (a.code || "// код жоқ") + "\n```",
       "Тапсырма — қателермен жұмыс. Мына бөлімдермен жауап бер:",
       "1) Идеяңа баға: дұрыс па, толық па, қай бөлігі дұрыс. Нақты бол.",
       "2) Коддағы қателер: әрқайсысын фрагментімен көрсет, НЕГЕ қате екенін (қандай тестте құлайтынын — кіші мысал тестпен) және қалай түзетуді айт.",
       "3) Түсінбей қалған тұсың: шешу үшін қандай бақылау немесе әдіс жетпеді. Оқушының ойлау қатесін атап көрсет.",
       "4) Бағыт: алдымен 1–2 кеңес (hint) — өзі ойлап көруі үшін.",
-      "5) Толық шешім: оқушының кодын негізге алып түзетілген C++17 коды (оның стилін сақта).",
+      "5) Толық шешім: оқушының кодын негізге алып түзетілген " + CODE().name + " коды (оның стилін сақта).",
       "6) Келесіде есте сақта: 1–2 сөйлем, қандай белгіні көргенде осы әдіс керек.",
       "Ең соңында дәл осы пішінде екі жол жаз:",
       "ҚАТЕ_ТҮРІ: <идея | іске асыру | шекті жағдай | күрделілік | шартты түсінбеу | overflow | басқа>",
@@ -1961,7 +1976,7 @@ svg text { font-family: var(--f-mono); }
     [HP_L[0], "Шартты қарапайым тілмен түсіндір: не беріледі, не табу керек. Бірінші мысалды қолмен қадамдап шығарып көрсет. Шешімді айтпа."],
     [HP_L[1], "1-кеңес керек: тек бағыт бер — бұл қай тақырып, шектеулерден қандай күрделілік шығады, нені байқауға тырысу керек. Идеяны да, шешімді де айтпа."],
     [HP_L[2], "2-кеңес керек: негізгі идеяны (key observation) айт және неге дұрыс екенін қысқа түсіндір. Кодты да, толық алгоритмді де берме."],
-    [HP_L[3], "3-кеңес керек: алгоритмді қадамдап жаз (псевдокод болса да болады), күрделілігін айт. C++ кодын әлі берме."]
+    [HP_L[3], "3-кеңес керек: алгоритмді қадамдап жаз (псевдокод болса да болады), күрделілігін айт. Кодты әлі берме."]
   ];
   function hpRules(pid, name, statement) {
     return [
@@ -2040,7 +2055,7 @@ svg text { font-family: var(--f-mono); }
       const qt = q.value.trim(), ct = code.value.trim();
       if (!qt && !ct) { toast("Сұрағыңызды немесе кодыңызды жазыңыз"); return; }
   /*i18n-off*/
-      const full = (qt || "Кодымды тексерші: қай жерде қате?") + (ct ? "\n\nМенің кодым:\n```cpp\n" + ct.slice(0, 8000) + "\n```" : "") + (st.tried && !solvedSet().has(pid) ? "\n(Codeforces нәтижем: " + verdictText(st) + ")" : "");
+      const full = (qt || "Кодымды тексерші: қай жерде қате?") + (ct ? "\n\nМенің кодым:\n```" + CODE().fence + "\n" + ct.slice(0, 8000) + "\n```" : "") + (st.tried && !solvedSet().has(pid) ? "\n(Codeforces нәтижем: " + verdictText(st) + ")" : "");
       helperAsk(pid, full, qt ? qt.slice(0, 300) + (ct ? "  [+ код]" : "") : "Кодымды тексерші [+ код]");
   /*i18n-on*/
     });
@@ -2085,7 +2100,7 @@ svg text { font-family: var(--f-mono); }
           "Тек мына JSON-ды қайтар: {\"title\": \"...\", \"topic\": \"...\", \"body\": \"...\"}",
           "title — ұғымның атауы, 2–5 сөз (мысалы «Жиын (set)», «Жай сандар елегі»).",
           "topic — мыналардың біреуі: " + NOTE_TOPICS.join(", ") + ".",
-          "body — 3–7 қысқа пункт («- » басталатын жолдар), қажет болса ``` ішінде 3–10 жолдық C++ мысалы. Сілтемелер болса, сақта. Нақты есептің шешімін ашпа, тек жалпы білімді жаз.",
+          "body — 3–7 қысқа пункт («- » басталатын жолдар), қажет болса ``` ішінде 3–10 жолдық " + CODE().name + " мысалы. Сілтемелер болса, сақта. Нақты есептің шешімін ашпа, тек жалпы білімді жаз.",
           "Оқушының сұрағы: " + String(q).slice(0, 500),
           "Түсіндірме:\n<<<\n" + String(text).slice(0, 9000) + "\n>>>"
         ].join("\n"), { modelTier: "quick", cache: false });
@@ -2253,7 +2268,7 @@ svg text { font-family: var(--f-mono); }
     const rm = ratingModel(), m = metrics();
     return [
       "Сен — оқушының дашбордындағы іздеу көмекшісісің (competitive programming бойынша жеке көмекші).",
-      "Оқушы: Codeforces рейтингі " + rm.shown + ", мақсаты — {d} дейін Expert (1600), C++ жазады. Бүгін ".replace("{d}", goalDmy()) + iso(m.t0) + ", жоспардың " + Math.max(1, m.cal) + "-аптасы: " + m.topics.map(n => (W[n - 1] || [])[1]).join(" + ") + ".",
+      "Оқушы: Codeforces рейтингі " + rm.shown + ", мақсаты — {d} дейін Expert (1600). ".replace("{d}", goalDmy()) + CODE().say + " Бүгін " + iso(m.t0) + ", жоспардың " + Math.max(1, m.cal) + "-аптасы: " + m.topics.map(n => (W[n - 1] || [])[1]).join(" + ") + ".",
       "Ережелер:",
       "- Жауапты әрқашан " + AI_LANG() + " жаз (бұл дашбордтың тілі), сұрақ қай тілде қойылса да. Алгоритм терминдерін жақшада ағылшынша беруге болады.",
       "- Нақты және қысқа жаз (әдетте 80–250 сөз). Тізім керек болса — тізім бер.",

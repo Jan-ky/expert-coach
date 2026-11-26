@@ -192,7 +192,7 @@ USERS = r"""
   }
   function lsProfile() { try { return JSON.parse(localStorage.getItem("expert-profile") || "null"); } catch (e) { return null; } }
   // another account signed in on this device: drop the previous person's cached data
-  function clearLocal() { try { Object.keys(localStorage).filter(k => k.startsWith("expert-") && k !== "expert-lang").forEach(k => localStorage.removeItem(k)); } catch (e) {} }
+  function clearLocal() { try { Object.keys(localStorage).filter(k => k.startsWith("expert-") && k !== "expert-lang" && k !== "expert-code").forEach(k => localStorage.removeItem(k)); } catch (e) {} }
   const errText = e => { const m = String((e && (e.detail || e.message)) || e || ""); return /bad_start_date/.test(m) ? "Басталу күні бүгіннен 120 күн бұрын немесе 60 күннен кейін болмауы керек." : /cf_handle|check constraint/.test(m) ? "Codeforces никін тексеріңіз (латын әріптері, сандар, _ . -)." : /bad_key/.test(m) ? "Кілт пішіні дұрыс емес: Google AI Studio-дан көшірілген толық кілтті қойыңыз." : "Сақталмады, қайталаңыз."; };
   function showProfileForm(first) {
     const p = (me && me.profile) || {};
