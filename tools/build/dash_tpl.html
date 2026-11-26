@@ -991,6 +991,7 @@ svg text { font-family: var(--f-mono); }
       const wOk = set.list.filter(p => solved.has(p.id)).length;
       foot.append(el("button", { class: "linkbtn", type: "button", onclick: () => { missionMode = "week"; probFilter = "todo"; probTopic = 0; renderMission(metrics()); }, text: fillT("Аптаның барлық есептері · {a}/{b}", { a: wOk, b: set.list.length }) }));
       foot.append(el("button", { class: "linkbtn", type: "button", onclick: () => { missionMode = "week"; probFilter = "todo"; probTopic = problemSets().length; renderMission(metrics()); }, text: "★ Танымал есептер" }));
+      foot.append(el("button", { class: "linkbtn", type: "button", onclick: () => { missionMode = "week"; probFilter = "todo"; probTopic = problemSets().length + 1; renderMission(metrics()); }, text: "Div 3 · A және B" }));
     }
     box.append(foot);
   }
@@ -1011,42 +1012,70 @@ svg text { font-family: var(--f-mono); }
     popularBusy = false;
     if (missionMode === "week") renderMission(metrics());
   }
+  // ---------- Div. 3 rounds: problems A and B of every finished round ----------
+  let div3 = null, div3Busy = false, div3Err = false, div3Idx = "all";
+  try { div3 = JSON.parse(lsGet("expert-div3") || "null"); } catch (e) { div3 = null; }
+  async function loadDiv3() {
+    if (div3Busy || (div3 && div3.list && div3.list.length && Date.now() - div3.got < 6 * 3600e3)) return;
+    div3Busy = true; div3Err = false;
+    try {
+      const t0 = Date.now();
+      for (;;) {
+        const v = await api.div3();
+        if (v && v.list && v.list.length) { div3 = { list: v.list, at: v.at, got: Date.now() }; lsSet("expert-div3", JSON.stringify(div3)); }
+        if (!v || !v.pending || Date.now() - t0 > 90000) { if (!(div3 && div3.list && div3.list.length)) div3Err = true; break; }
+        await new Promise(res => setTimeout(res, 3000));
+      }
+    } catch (e) { div3Err = true; }
+    div3Busy = false;
+    if (missionMode === "week") renderMission(metrics());
+  }
   function renderWeekProblems(box, m) {
     const [plo, phi] = popularRange();
     const popOk = popular && popular.lo === plo && popular.hi === phi;
-    const sets = problemSets().concat([{ topic: "★", title: "Танымал есептер", tag: "", lo: plo, hi: phi, list: popOk ? popular.list || [] : [], popular: true }]);
+    const sets = problemSets().concat([{ topic: "★", title: "Танымал есептер", tag: "", lo: plo, hi: phi, list: popOk ? popular.list || [] : [], popular: true },
+      { topic: "D3", title: "Div 3 · A және B", tag: "", lo: 800, hi: 800, list: div3 && div3.list ? div3.list : [], div3: true }]);
     if (probTopic >= sets.length) probTopic = 0;
     const set = sets[probTopic], solved = solvedSet(), tried = triedSet(), cfx = (ext && ext.cf) || {};
     const picks = new Set(missionList(m).items.map(p => p.id));
     if (set.popular && !set.list.length) {
       if (!popularBusy && !(popOk && popular.err && Date.now() - popular.at < 60000)) loadPopular();
     }
-    const list = (set.list || []).slice().sort(set.popular ? (a, b) => b.cnt - a.cnt : (a, b) => a.rating - b.rating || b.cnt - a.cnt);
+    if (set.div3) loadDiv3();
+    const list = set.div3 ? set.list.filter(p => div3Idx === "all" || p.idx === div3Idx) : (set.list || []).slice().sort(set.popular ? (a, b) => b.cnt - a.cnt : (a, b) => a.rating - b.rating || b.cnt - a.cnt);
     const nOk = list.filter(p => solved.has(p.id)).length;
     const ago = cfx.lastSync ? Math.max(0, Math.round((Date.now() / 1000 - cfx.lastSync) / 60)) : null;
-    box.append(cardHead(set.popular ? "Танымал есептер" : "Аптаның есептері", "«" + tr(set.title) + "» · рейтинг " + set.lo + (set.hi !== set.lo ? "–" + set.hi : "") + (ago !== null ? " · " + fillT("{n} мин бұрын жаңартылды", { n: ago }) : ""),
+    const nRounds = set.div3 ? new Set(set.list.map(p => p.contest)).size : 0;
+    box.append(cardHead(set.div3 ? "Div 3 есептері" : set.popular ? "Танымал есептер" : "Аптаның есептері", set.div3 ? fillT("Барлық өткен Div. 3 раундтары · {r} раунд · {n} есеп", { r: nRounds, n: set.list.length }) : "«" + tr(set.title) + "» · рейтинг " + set.lo + (set.hi !== set.lo ? "–" + set.hi : "") + (ago !== null ? " · " + fillT("{n} мин бұрын жаңартылды", { n: ago }) : ""),
       el("button", { class: "btn ghost sm", type: "button", onclick: () => { missionMode = "today"; renderMission(metrics()); }, text: "← Бүгінгі миссия" })));
     if (sets.length > 1) {
       const tp = el("div", { class: "seg", style: "margin-bottom:12px" });
-      sets.forEach((st, i) => tp.append(el("button", { type: "button", "aria-pressed": String(i === probTopic), onclick: () => { probTopic = i; renderMission(metrics()); }, text: st.popular ? "★ " + tr(st.title) : st.topic + ". " + tr(st.title) })));
+      sets.forEach((st, i) => tp.append(el("button", { type: "button", "aria-pressed": String(i === probTopic), onclick: () => { probTopic = i; renderMission(metrics()); }, text: st.popular ? "★ " + tr(st.title) : st.div3 ? tr(st.title) : st.topic + ". " + tr(st.title) })));
       box.append(tp);
     }
     const counts = { todo: list.length - nOk, ok: nOk, all: list.length };
     const flt = el("div", { class: "seg", role: "group", "aria-label": "Сүзгі" });
     [["todo", "Шешілмеген"], ["ok", "Шешілген"], ["all", "Барлығы"]].forEach(([k, l]) => flt.append(el("button", { type: "button", "aria-pressed": String(probFilter === k), onclick: () => { probFilter = k; renderMission(metrics()); } }, l, el("span", { class: "n", text: String(counts[k]) }))));
+    let abSw = null;
+    if (set.div3) {
+      abSw = el("div", { class: "seg", role: "group", "aria-label": "A / B" });
+      [["all", "A + B"], ["A", "A"], ["B", "B"]].forEach(([k, l]) => abSw.append(el("button", { type: "button", "aria-pressed": String(div3Idx === k), onclick: () => { div3Idx = k; renderMission(metrics()); }, text: l })));
+    }
     box.append(el("div", { class: "wk-tools" },
       el("div", { class: "wk-sum" }, el("span", null, "Шешілді ", el("b", { text: nOk + "/" + list.length })), el("div", { class: "bar" }, el("i", { style: "width:" + Math.round(100 * nOk / Math.max(1, list.length)) + "%;background:var(--ok)" }))),
-      flt));
+      abSw, flt));
     const shown = list.filter(p => probFilter === "all" || (probFilter === "ok" ? solved.has(p.id) : !solved.has(p.id)));
     if (set.popular) box.append(el("p", { class: "sub", style: "margin:0 0 10px", text: "Codeforces-те ең көп шешілген есептер, сіздің деңгейіңізде, кез келген тақырыптан. Тізім 12 сағат сайын жаңарады." }));
-    if (set.popular && !list.length) box.append(el("p", { class: "empty", text: popularBusy || !(popOk && popular.err && Date.now() - popular.at < 60000) ? "Codeforces-тен жүктелуде… (20–40 секунд)" : "Codeforces-тен алынбады. Кейінірек қайта ашыңыз." }));
+    if (set.div3) box.append(el("p", { class: "sub", style: "margin:0 0 10px", text: "Codeforces-тегі барлық өткен Div. 3 раундтарының A және B есептері, ең жаңасы жоғарыда. Тізім күн сайын жаңарады." }));
+    if (set.div3 && !set.list.length) box.append(el("p", { class: "empty", text: div3Busy || !div3Err ? "Codeforces-тен жүктелуде… (20–60 секунд)" : "Codeforces-тен алынбады. Кейінірек қайта ашыңыз." }));
+    else if (set.popular && !list.length) box.append(el("p", { class: "empty", text: popularBusy || !(popOk && popular.err && Date.now() - popular.at < 60000) ? "Codeforces-тен жүктелуде… (20–40 секунд)" : "Codeforces-тен алынбады. Кейінірек қайта ашыңыз." }));
     else if (!shown.length) box.append(el("p", { class: "empty", text: probFilter === "ok" ? "Бұл тізімнен әлі шешілген есеп жоқ." : "Бұл сүзгіде есеп жоқ." }));
     else {
       const ul = el("ul", { class: "plist" });
-      shown.forEach(p => { const ok = solved.has(p.id), bad = !ok && tried.has(p.id); ul.append(probRow(p, { ok, bad, wk: true, today: picks.has(p.id), sub: bad ? "Жіберілді, бірақ әлі қабылданбаған" : tagLine(p) })); });
+      shown.forEach(p => { const ok = solved.has(p.id), bad = !ok && tried.has(p.id); ul.append(probRow(p, { ok, bad, wk: true, today: picks.has(p.id), sub: bad ? "Жіберілді, бірақ әлі қабылданбаған" : set.div3 ? String(p.contest || "").replace(/^Codeforces Round\s*/i, "Round ") : tagLine(p) })); });
       box.append(ul);
     }
-    box.append(el("p", { class: "wk-more" }, el("a", { href: set.popular ? "https://codeforces.com/problemset?order=BY_SOLVED_DESC&tags=" + set.lo + "-" + set.hi : "https://codeforces.com/problemset?tags=" + encodeURIComponent(set.tag) + "," + set.lo + "-" + set.hi, target: "_blank", rel: "noopener", text: "Codeforces-те толық тізім ↗" })));
+    box.append(el("p", { class: "wk-more" }, el("a", { href: set.div3 ? "https://codeforces.com/contests" : set.popular ? "https://codeforces.com/problemset?order=BY_SOLVED_DESC&tags=" + set.lo + "-" + set.hi : "https://codeforces.com/problemset?tags=" + encodeURIComponent(set.tag) + "," + set.lo + "-" + set.hi, target: "_blank", rel: "noopener", text: "Codeforces-те толық тізім ↗" })));
   }
 
   // ---------- daily quota + routine ----------
@@ -1521,6 +1550,7 @@ svg text { font-family: var(--f-mono); }
       const f = mode === "page" ? "public.web_page_text(" + Number(id) + ")" : mode === "problems" ? "public.cf_problems(" + Number(id) + ", " + (lo | 0) + ", " + (hi | 0) + ", 150)" : "public.cf_response(" + Number(id) + ", " + sqlStr(mode) + ")";
       const q = await sql("select " + f + " as r;"); return q && q[0] && q[0].r;
     },
+    div3: async () => { const q = await sql("select public.div3_get() as r;"); return q && q[0] && q[0].r; },
     sync: () => sql("select net.http_post(url := 'https://cjsswohhmxsbfdpaevkp.supabase.co/functions/v1/coach/cron?kind=sync&force=1', headers := jsonb_build_object('content-type','application/json','x-cron-secret',(select value from public.config where key='cron_secret')), body := '{}'::jsonb, timeout_milliseconds := 60000);")
   };
   /*@@API-END@@*/

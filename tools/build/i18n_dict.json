@@ -3630,5 +3630,25 @@
 "Codeforces-тен алынбады. Кейінірек қайта ашыңыз.": [
 "Не удалось загрузить с Codeforces. Откройте позже.",
 "Could not load from Codeforces. Try again later."
+],
+"Div 3 · A және B": [
+"Div 3 · A и B",
+"Div 3 · A and B"
+],
+"Div 3 есептері": [
+"Задачи Div 3",
+"Div 3 problems"
+],
+"Барлық өткен Div. 3 раундтары · {r} раунд · {n} есеп": [
+"Все прошедшие раунды Div. 3 · {r} раундов · {n} задач",
+"All past Div. 3 rounds · {r} rounds · {n} problems"
+],
+"Codeforces-тегі барлық өткен Div. 3 раундтарының A және B есептері, ең жаңасы жоғарыда. Тізім күн сайын жаңарады.": [
+"Задачи A и B всех прошедших раундов Div. 3 на Codeforces, новые сверху. Список обновляется каждый день.",
+"Problems A and B of every past Div. 3 round on Codeforces, newest first. The list refreshes daily."
+],
+"Codeforces-тен жүктелуде… (20–60 секунд)": [
+"Загружаем с Codeforces… (20–60 секунд)",
+"Loading from Codeforces… (20–60 seconds)"
 ]
 }

@@ -44,7 +44,8 @@ API = """
     docSet: (doc, key, v) => rpc("dash_doc_set", { doc, k: key, v: v === null ? null : v }),
     fetch: url => rpc("dash_fetch", { u: url }),
     read: (id, mode, lo, hi) => rpc("dash_read", { rid: id, mode, lo: lo || 800, hi: hi || 3500 }),
-    sync: () => rpc("dash_sync", {})
+    sync: () => rpc("dash_sync", {}),
+    div3: () => rpc("dash_div3", {})
   };
   // ---------- AI through the 'ai' Edge Function (Gemini); same interface the artifact gets from claude.ai ----------
   const toContents = input => (typeof input === "string" ? [{ role: "user", content: input }] : input).map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: String(m.content) }] }));
