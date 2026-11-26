@@ -3650,5 +3650,9 @@
 "Codeforces-тен жүктелуде… (20–60 секунд)": [
 "Загружаем с Codeforces… (20–60 секунд)",
 "Loading from Codeforces… (20–60 seconds)"
+],
+"Шешілді {n}": [
+"Решено {n}",
+"Solved {n}"
 ]
 }

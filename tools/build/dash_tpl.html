@@ -1059,7 +1059,9 @@ svg text { font-family: var(--f-mono); }
     let abSw = null;
     if (set.div3) {
       abSw = el("div", { class: "seg", role: "group", "aria-label": "A / B" });
-      [["all", "A + B"], ["A", "A"], ["B", "B"]].forEach(([k, l]) => abSw.append(el("button", { type: "button", "aria-pressed": String(div3Idx === k), onclick: () => { div3Idx = k; renderMission(metrics()); }, text: l })));
+      // solved / total for each letter, on its own button
+      const abN = k => { const xs = set.list.filter(p => k === "all" || p.idx === k); return xs.filter(p => solved.has(p.id)).length + "/" + xs.length; };
+      [["all", "A + B"], ["A", "A"], ["B", "B"]].forEach(([k, l]) => abSw.append(el("button", { type: "button", "aria-pressed": String(div3Idx === k), title: fillT("Шешілді {n}", { n: abN(k) }), onclick: () => { div3Idx = k; renderMission(metrics()); } }, l, el("span", { class: "n", text: abN(k) }))));
     }
     box.append(el("div", { class: "wk-tools" },
       el("div", { class: "wk-sum" }, el("span", null, "Шешілді ", el("b", { text: nOk + "/" + list.length })), el("div", { class: "bar" }, el("i", { style: "width:" + Math.round(100 * nOk / Math.max(1, list.length)) + "%;background:var(--ok)" }))),
