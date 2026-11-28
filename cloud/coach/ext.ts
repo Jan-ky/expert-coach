@@ -7,14 +7,19 @@ export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const n0 = (x: unknown) => (typeof x === "number" && isFinite(x) ? x : Number(x) || 0);
 
 export type Contest = { id: number; name: string; start: number; dur: number };
-export type ProbRow = { id: string; name: string; rating: number; tags: string[]; cnt: number };
-export type ProblemSet = { topic: number; title: string; tag: string; lo: number; hi: number; list: ProbRow[] };
+// a round the student took part in (live "C" or virtual "V"): letters solved and attempted during it
+export type Part = { cid: number; type: string; at: number; ok: string[]; tried: string[] };
 export type Ext = {
   cf?: {
     handle?: string; rating?: number; maxRating?: number; rank?: string; solvedTotal?: number;
     solvedIds?: string[]; triedIds?: string[]; byDate?: Record<string, number>; tags?: Record<string, number>; lastSync?: number;
+    parts?: Part[]; todayIds?: string[];
   };
-  problems?: { key?: string; fetched?: number; sets?: ProblemSet[] };
+  // practice on past rounds (practice.ts)
+  daily?: { date: string; stage: number; items: { id: string; name: string; rating: number | null; div: string; idx: string; contest: string }[] };
+  virtual?: { week: number; cid: number; name: string; div: string };
+  upsolve?: { at: number; items: { id: string; cid: number; idx: string; name: string; rating: number | null; contest: string; type: string; tried: boolean; ok: boolean }[] };
+  roundCache?: Record<string, { name: string; probs: [string, string, number | null][] }>;
   acmp?: {
     id?: string; solved?: number; unsolved?: number; place?: string | null; rating?: string | null;
     byDate?: Record<string, number>; baseline?: number; lastSync?: number; error?: string;
@@ -88,6 +93,22 @@ export async function syncCF(handle: string | undefined, ext: Ext, state: any, n
     const k = `${s.problem.contestId ?? ""}${s.problem.index}`;
     if (!first[k]) tried.add(k);
   }
+  // rounds taken part in (live, virtual, out of competition): what was solved / attempted during the round
+  const part: Record<string, Part> = {};
+  for (const s of subs) {
+    const t = s.author?.participantType, c = s.problem?.contestId;
+    if (!c || c >= 100000 || (t !== "CONTESTANT" && t !== "VIRTUAL" && t !== "OUT_OF_COMPETITION")) continue;
+    const P = part[c] ??= { cid: c, type: t === "VIRTUAL" ? "V" : "C", at: 0, ok: [], tried: [] };
+    P.at = Math.max(P.at, s.creationTimeSeconds);
+    if (t === "CONTESTANT") P.type = "C";
+    const i = s.problem.index;
+    if (s.verdict === "OK") { if (!P.ok.includes(i)) P.ok.push(i); }
+    else if (s.verdict !== "COMPILATION_ERROR" && s.verdict !== "TESTING" && !P.tried.includes(i)) P.tried.push(i);
+  }
+  for (const P of Object.values(part)) P.tried = P.tried.filter((i) => !P.ok.includes(i));
+  const parts = Object.values(part).sort((a, b) => b.at - a.at).slice(0, 15);
+  const todayKey = almatyDate(nowSec);
+  const todayIds = Object.entries(first).filter(([, v]) => almatyDate(v.t) === todayKey).map(([k]) => k);
   const byDate: Record<string, number> = {}, tags: Record<string, number> = {};
   for (const v of Object.values(first)) {
     const d = almatyDate(v.t);
@@ -112,6 +133,7 @@ export async function syncCF(handle: string | undefined, ext: Ext, state: any, n
   ext.cf = {
     handle, rating: info.rating ?? 0, maxRating: info.maxRating ?? 0, rank: info.rank ?? "unrated",
     solvedTotal: Object.keys(first).length, solvedIds: Object.keys(first), triedIds: [...tried], byDate, tags, lastSync: nowSec,
+    parts, todayIds,
   };
   out.state = st; out.changes = add; out.ran = true;
   return out;
@@ -176,42 +198,4 @@ export async function syncContests(ext: Ext, force: boolean) {
   for (const k of Object.keys(c.notified)) if (!ids.has(k)) delete c.notified[k];
   ext.contests = c;
   return c;
-}
-
-// Problem tables for the dashboard: the most-solved Codeforces problems of each current topic in the
-// student's rating range (Russian names). Refreshed when the topic/range changes or every 12 hours.
-export async function syncProblemSets(ext: Ext, wanted: { topic: number; title: string; tag: string; lo: number; hi: number }[], force: boolean) {
-  const key = wanted.map((w) => `${w.topic}:${w.tag}:${w.lo}-${w.hi}`).join("|");
-  const cur = ext.problems ?? {};
-  const nowSec = Math.floor(Date.now() / 1000);
-  if (!force && cur.key === key && cur.fetched && nowSec - cur.fetched < 12 * 3600) return false;
-  const sets: ProblemSet[] = [];
-  for (const w of wanted) {
-    if (sets.length) await sleep(2100);
-    const res = await cfApi("problemset.problems", { tags: w.tag, lang: "ru" });
-    const cnt: Record<string, number> = {};
-    for (const st of res.problemStatistics as any[]) cnt[`${st.contestId}${st.index}`] = st.solvedCount;
-    const list = (res.problems as any[])
-      .filter((p) => typeof p.rating === "number" && p.rating >= w.lo && p.rating <= w.hi && p.contestId && !(p.tags ?? []).includes("*special"))
-      .map((p) => ({ id: `${p.contestId}${p.index}`, name: p.name, rating: p.rating, tags: p.tags ?? [], cnt: cnt[`${p.contestId}${p.index}`] ?? 0 }))
-      .sort((a, b) => b.cnt - a.cnt).slice(0, 60);
-    sets.push({ ...w, list });
-  }
-  ext.problems = { key, fetched: nowSec, sets };
-  return true;
-}
-
-const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
-
-// Pick concrete unsolved Codeforces problems for today's topic and level.
-export async function pickProblems(tag: string, lo: number, hi: number, count: number, solved: Set<string>, seed: string) {
-  const res = await cfApi("problemset.problems", { tags: tag });
-  const pool = (res.problems as any[]).filter((p) =>
-    typeof p.rating === "number" && p.rating >= lo && p.rating <= hi && p.contestId &&
-    !solved.has(`${p.contestId}${p.index}`) && !(p.tags ?? []).includes("*special"));
-  pool.sort((a, b) => hash(seed + a.contestId + a.index) - hash(seed + b.contestId + b.index));
-  return pool.slice(0, count).map((p) => ({
-    id: `${p.contestId}${p.index}`, name: p.name, rating: p.rating,
-    url: `https://codeforces.com/problemset/problem/${p.contestId}/${p.index}`,
-  }));
 }

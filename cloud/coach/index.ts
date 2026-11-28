@@ -7,9 +7,10 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { AsyncLocalStorage } from "node:async_hooks";
 import {
-  type Ext, type Contest, syncCF, syncAcmp, syncContests, syncProblemSets, pickProblems, parseAcmpId,
+  type Ext, type Contest, syncCF, syncAcmp, syncContests, parseAcmpId,
   fmtStart, fmtDur, relevantContest,
 } from "./ext.ts";
+import { syncPractice, stageOf, stageLabel, STAGES } from "./practice.ts";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false },
@@ -37,57 +38,6 @@ type Plan = {
   targetLine?: [string, number][];
 };
 
-const TOPICS: [number, string, string, string][] = [
-  [1, "Орта және шаблон", "implementation", "800-800"],
-  [2, "Математика негіздері", "math", "800-800"],
-  [3, "Жолдар", "strings", "800-900"],
-  [4, "Массив және толық перебор", "brute force", "800-1000"],
-  [5, "Сұрыптау және STL", "sortings", "900-1000"],
-  [6, "map, set және жиілік", "data structures", "900-1100"],
-  [7, "Ашкөз алгоритм, бүтін геометрия, қайталау", "greedy", "900-1000"],
-  [8, "Префикстік қосындылар", "implementation", "1000-1200"],
-  [9, "Екілік іздеу", "binary search", "1000-1300"],
-  [10, "Екі көрсеткіш", "two pointers", "1000-1300"],
-  [11, "Сандар теориясы 1", "number theory", "1000-1300"],
-  [12, "Модуль бойынша арифметика", "math", "1100-1300"],
-  [13, "Биттік амалдар", "bitmasks", "1000-1300"],
-  [14, "Конструктив және жұптылық", "constructive algorithms", "1000-1300"],
-  [15, "Рекурсия және перебор", "brute force", "1100-1300"],
-  [16, "Қайталау және Div. 3 виртуалдары", "implementation", "1100-1300"],
-  [17, "Графтар: DFS", "dfs and similar", "1200-1400"],
-  [18, "BFS және ең қысқа жол", "graphs", "1200-1400"],
-  [19, "DP 1", "dp", "1200-1400"],
-  [20, "DP 2", "dp", "1300-1500"],
-  [21, "Ашкөз алгоритм 2", "greedy", "1300-1500"],
-  [22, "Интерактивті есептер", "interactive", "1200-1600"],
-  [23, "Ағаштар негіздері", "trees", "1200-1500"],
-  [24, "Стек, кезек, жақшалар", "data structures", "1200-1500"],
-  [25, "Қайталау және Div. 2 виртуалдары", "greedy", "1300-1500"],
-  [26, "DSU", "dsu", "1400-1700"],
-  [27, "Дейкстра және топологиялық сұрыптау", "shortest paths", "1400-1700"],
-  [28, "Минималды қаңқалы ағаш (MST)", "graphs", "1500-1700"],
-  [29, "Комбинаторика", "combinatorics", "1400-1700"],
-  [30, "DP 3", "dp", "1500-1700"],
-  [31, "Фенвик ағашы", "data structures", "1500-1700"],
-  [32, "Сегменттер ағашы", "data structures", "1500-1800"],
-  [33, "Қайталау", "math", "1400-1700"],
-  [34, "Ағаштағы DP және LCA", "trees", "1600-1800"],
-  [35, "Ойындар теориясы", "games", "1500-1800"],
-  [36, "Геометрия негіздері", "geometry", "1500-1800"],
-  [37, "Жолдар алгоритмдері", "strings", "1600-1800"],
-  [38, "Аралас есептер 1600–1800", "constructive algorithms", "1600-1800"],
-  [39, "Жарыс симуляциясы", "implementation", "1600-1800"],
-  [40, "Әлсіз тақырыптар аптасы", "math", "1500-1800"],
-  [41, "Қорытынды", "constructive algorithms", "1600-1800"],
-];
-const PHASES = [
-  { from: 1, to: 7, name: "Негіз", per: 35 },
-  { from: 8, to: 16, name: "Pupil-ге жол", per: 30 },
-  { from: 17, to: 25, name: "Specialist-ке жол", per: 25 },
-  { from: 26, to: 33, name: "Орта деңгей", per: 20 },
-  { from: 34, to: 41, name: "Expert", per: 18 },
-];
-const REVIEW = new Set([16, 25, 33, 40]);
 const DEFAULT_LINE: [string, number][] = [
   ["2026-11-15", 358], ["2027-01-03", 900], ["2027-03-07", 1200],
   ["2027-05-09", 1400], ["2027-07-04", 1500], ["2027-08-29", 1600],
@@ -132,7 +82,9 @@ async function forUsers(fn: () => Promise<any>, filter: (p: any) => boolean, t0:
   }
   return out;
 }
-const ROUTINE = ["сөздік + теория", "есептер", "upsolve + жазба", "дашбордты жаңарту"];
+// the day's three steps: the first two are checked automatically from Codeforces, the third by the student
+const STEPS = ["Бүгінгі есептер", "Upsolve", "Талдау және жадынама"];
+const DAILY = 6, PER_WEEK = 36;
 const KIND_KK: Record<Kind, string> = { morning: "таңғы", midday: "түскі", evening: "кешкі", weekly: "апталық" };
 const MOTIVATION = [
   "Expert — бір күндік ерлік емес, 287 күндік әдет. Бүгінгі 3 сағат — сол әдеттің бір кірпіші.",
@@ -150,7 +102,7 @@ const MOTIVATION = [
   "Шаршасаң — демал, бірақ тоқтама. Жоспарда буфер апта бар, бас тартуға орын жоқ.",
   "Рейтинг түссе де, деңгей түспейді. Деңгейің шығарған әр есеппен бірге өседі.",
   "Бүгінгі мақсат кішкентай: келесі есепті аш. Қалғаны соның артынан келеді.",
-  "Ағылшынша бір жаңа сөз — ертеңгі шарттағы бір түсінікті сөйлем.",
+  "Upsolve — жарыстың екінші жартысы. Шешпеген есеп ертеңгі жарыста қайта кездеседі.",
   "Expert болу — қабілеттен бұрын тұрақтылық. Тұрақтылық — күн сайынғы 3 сағат.",
   "Шешімді көшірме, түсін. Түсінгенді қайта жаз. Ұмытпау үшін 2 күннен кейін қайтала.",
   "Мақсат өзгермейді: 29 тамыз 2027, рейтинг 1600. Өзгеретін жалғыз нәрсе — оған баратын жолың.",
@@ -165,12 +117,7 @@ const MOTIVATION = [
 const pad = (n: number) => String(n).padStart(2, "0");
 const ymd = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const parseYmd = (s: string) => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d); };
-const title = (n: number) => TOPICS[n - 1]?.[1] ?? "";
-const cfLink = (n: number) => {
-  const t = TOPICS[Math.min(41, Math.max(1, n)) - 1];
-  return `https://codeforces.com/problemset?tags=${encodeURIComponent(t[2])},${t[3]}`;
-};
-const phaseOf = (cal: number) => PHASES.find((p) => cal >= p.from && cal <= p.to) ?? PHASES[0];
+const pUrl = (id: string) => { const m = id.match(/^(\d+)(.+)$/); return m ? `https://codeforces.com/problemset/problem/${m[1]}/${m[2]}` : "https://codeforces.com/problemset"; };
 const num = (x: unknown) => (typeof x === "number" && isFinite(x) ? x : Number(x) || 0);
 // problems solved on a day: the larger of the manual count and the automatic Codeforces + acmp count
 const solvedOf = (L?: Log | null) => (!L ? 0 : Math.max(num(L.s), num(L.cf) + num(L.acmp)));
@@ -283,9 +230,9 @@ async function send(cfg: Record<string, string>, text: string, markup?: unknown)
 // Persistent buttons under the chat input: tap instead of typing commands.
 const MAIN_KB = {
   keyboard: [
-    [{ text: "⏱ Сағат" }, { text: "➕ Есеп" }, { text: "☑️ Чек-тізім" }],
-    [{ text: "📋 Бүгін" }, { text: "📊 Статус" }, { text: "📘 Тақырып" }],
-    [{ text: "🏁 Жарыстар" }, { text: "🗓 Жоспар" }, { text: "👤 CF / acmp" }],
+    [{ text: "📋 Бүгін" }, { text: "🔁 Upsolve" }, { text: "☑️ Чек-тізім" }],
+    [{ text: "⏱ Сағат" }, { text: "➕ Есеп" }, { text: "📊 Статус" }],
+    [{ text: "🏁 Жарыстар" }, { text: "🪜 Деңгей" }, { text: "👤 CF / acmp" }],
   ],
   resize_keyboard: true,
   is_persistent: true,
@@ -293,8 +240,10 @@ const MAIN_KB = {
 };
 const BUTTONS: Record<string, string> = {
   "⏱ Сағат": "/hours", "➕ Есеп": "/plus", "☑️ Чек-тізім": "/check",
-  "📋 Бүгін": "/today", "📊 Статус": "/status", "📘 Тақырып": "/topicmenu",
-  "🏁 Жарыстар": "/contests", "🗓 Жоспар": "/plan", "👤 CF / acmp": "/cf",
+  "📋 Бүгін": "/today", "📊 Статус": "/status", "🔁 Upsolve": "/upsolve",
+  "🏁 Жарыстар": "/contests", "🪜 Деңгей": "/plan", "👤 CF / acmp": "/cf",
+  // buttons of the old keyboard, still on some phones until the next message
+  "📘 Тақырып": "/today", "🗓 Жоспар": "/plan",
 };
 const rows = <T,>(a: T[], n: number) => { const out: T[][] = []; for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out; };
 const hoursKb = () => ({
@@ -304,22 +253,17 @@ const hoursKb = () => ({
   ],
 });
 const plusKb = () => ({ inline_keyboard: [[1, 2, 3, 5].map((n) => ({ text: `+${n}`, callback_data: `s:${n}` })), [{ text: "↩️ Бүгінгі қолмен жазылғанды нөлдеу", callback_data: "s:0" }]] });
-const checkKb = (r: boolean[]) => ({
+const checkKb = (st: boolean[]) => ({
   inline_keyboard: [
-    ...ROUTINE.map((x, i) => [{ text: `${r[i] ? "✅" : "⬜"} ${x}`, callback_data: `r:${i}` }]),
-    [{ text: "Бәрін белгілеу ✅", callback_data: "r:all" }],
+    [{ text: `${st[0] ? "✅" : "⬜"} 1. ${STEPS[0]} · өзі белгіленеді`, callback_data: "noop" }],
+    [{ text: `${st[1] ? "✅" : "⬜"} 2. ${STEPS[1]} · өзі белгіленеді`, callback_data: "noop" }],
+    [{ text: `${st[2] ? "✅" : "⬜"} 3. ${STEPS[2]}`, callback_data: "r:2" }],
   ],
-});
-const topicKb = (topics: number[], weeks: Record<string, number>) => ({
-  inline_keyboard: topics.flatMap((n) => [
-    [{ text: `${weeks[String(n)] === 2 ? "✅" : weeks[String(n)] === 1 ? "📖" : "⬜"} ${n}. ${TOPICS[n - 1]?.[1] ?? ""}`, callback_data: "noop" }],
-    [{ text: "📖 Оқып жатырмын", callback_data: `t:${n}:1` }, { text: "✅ Меңгердім", callback_data: `t:${n}:2` }, { text: "↩️", callback_data: `t:${n}:0` }],
-  ]),
 });
 const quickKb = () => ({
   inline_keyboard: [
-    [{ text: "⏱ Сағатты түзету", callback_data: "h:menu" }, { text: "☑️ Чек-тізім", callback_data: "r:menu" }],
-    [{ text: "📘 Тақырып", callback_data: "t:menu" }, { text: "➕ Есеп қосу", callback_data: "s:menu" }],
+    [{ text: "🔁 Upsolve", callback_data: "x:upsolve" }, { text: "☑️ Чек-тізім", callback_data: "r:menu" }],
+    [{ text: "⏱ Сағатты түзету", callback_data: "h:menu" }, { text: "➕ Есеп қосу", callback_data: "s:menu" }],
   ],
 });
 type Reply = { text: string; kb?: unknown };
@@ -347,35 +291,34 @@ function metrics(state: State, plan: Plan | null, now: Now, ext?: Ext | null) {
   const dayNo = Math.floor((now.ms - START_()) / DAY) + 1;
   const cal = dayNo < 1 ? 0 : Math.min(41, Math.floor((dayNo - 1) / 7) + 1);
   const c = Math.max(1, cal);
-  const sched = plan?.schedule?.[String(c)];
-  const topics = Array.isArray(sched) && sched.length ? sched.map(Number).filter((n) => n >= 1 && n <= 41) : [c];
-  const perWeek = typeof plan?.perWeek?.[String(c)] === "number" ? plan!.perWeek![String(c)] : phaseOf(c).per;
   const weekStart = START_() + (c - 1) * 7 * DAY;
   let weekS = 0, weekH = 0, weekDays = 0;
   for (let i = 0; i < 7; i++) {
     const L = state.log[ymd(weekStart + i * DAY)];
     if (L) { weekS += solvedOf(L); weekH += hoursOf(L); if (hoursOf(L) > 0 || solvedOf(L) > 0) weekDays++; }
   }
-  const mastered = Object.values(state.weeks).filter((v) => v === 2).length;
-  const expected = Math.max(0, cal - 1);
-  const delta = mastered - expected;
-  const status = cal <= 1 ? "on" : delta <= -1 ? "behind" : delta >= 1 ? "ahead" : "on";
   const ratings = [...state.ratings].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   const cfRating = ext?.cf?.lastSync && num(ext.cf.rating) > 0 ? num(ext.cf.rating) : null;
   const rating = cfRating ?? (ratings.length ? ratings[ratings.length - 1].rating : null);
   const line = validLine(plan?.targetLine) ? plan!.targetLine! : T().line;
   const target = interp(line, now.ms);
+  // on track = the rating against today's checkpoint on the line to 1600
+  const delta = rating === null ? 0 : rating - target;
+  const status = rating === null || cal <= 1 ? "on" : delta < -75 ? "behind" : delta > 75 ? "ahead" : "on";
   const today: Log = state.log[ymd(now.ms)] ?? {};
   const yesterday: Log | null = state.log[ymd(now.ms - DAY)] ?? null;
   const has = (x: number) => { const L = state.log[ymd(x)]; return !!L && (hoursOf(L) > 0 || solvedOf(L) > 0); };
   let streak = 0; let d = now.ms; if (!has(d)) d -= DAY; while (has(d)) { streak++; d -= DAY; }
   let missed = 0; d = now.ms - DAY; while (d >= START_() && !has(d) && missed < 60) { missed++; d -= DAY; }
   const daysLeft = Math.max(0, Math.round((END_() - now.ms) / DAY));
-  const dailyTarget = Math.max(1, Math.ceil(perWeek / 6));
+  const solved = new Set(ext?.cf?.solvedIds ?? []);
+  const day = ext?.daily?.date === ymd(now.ms) ? ext.daily.items ?? [] : [];
+  const ups = ext?.upsolve?.items ?? [];
   return {
-    dayNo, cal, c, topics, perWeek, weekStart, weekS, weekH, weekDays, mastered, expected, delta, status,
-    rating, ratings, target, today, yesterday, streak, missed, daysLeft, dailyTarget,
-    words: Object.keys(state.words).length,
+    dayNo, cal, c, perWeek: PER_WEEK, weekStart, weekS, weekH, weekDays, delta, status,
+    rating, ratings, target, today, yesterday, streak, missed, daysLeft, dailyTarget: DAILY,
+    s: solvedOf(today), stage: stageOf(rating), solved, day, dayOk: day.filter((p) => solved.has(p.id)).length,
+    ups, upLeft: ups.filter((p) => !p.ok), upToday: ups.filter((p) => p.ok).length,
   };
 }
 type M = ReturnType<typeof metrics>;
@@ -386,35 +329,26 @@ const motivation = (m: M, k: number) => {
   return pool[((Math.max(0, m.dayNo) * 7) + k) % pool.length].replace("287 күндік", `${totalDays()} күндік`);
 };
 const statusLine = (m: M) =>
-  m.status === "behind" ? `⚠️ Жоспардан ${Math.abs(m.delta)} апта артта қалып барасыз. Осы аптаның тақырыбын аяқтауға басымдық беріңіз.`
-  : m.status === "ahead" ? `🚀 Жоспардан ${m.delta} апта алдасыз — қарқынды сақтаңыз.`
+  m.status === "behind" ? `⚠️ Рейтинг бүгінгі межеден ${Math.abs(m.delta)} ұпай төмен. Жарыстарға қатысып, әрқайсысынан кейін upsolve жасаңыз.`
+  : m.status === "ahead" ? `🚀 Рейтинг бүгінгі межеден ${m.delta} ұпай жоғары — қарқынды сақтаңыз.`
   : "✅ Жоспар бойынша келе жатырсыз.";
+const levelLine = (m: M) => `🪜 ${m.stage.n}-деңгей: ${stageLabel(m.stage.slots)}`;
+// the day's steps: [today's problems, upsolve, review + notes]
+const steps = (m: M) => [m.s >= m.dailyTarget || (m.day.length > 0 && m.dayOk >= m.day.length), m.upToday > 0 || !m.upLeft.length, !!m.today.r?.[2]];
 const ratingLine = (m: M) => m.rating === null ? "Рейтинг: әлі енгізілмеген (/rating 900)" : `Рейтинг: ${m.rating} · қазіргі межесі ≈ ${m.target} · мақсат 1600`;
 
-// problem rating range for today: the topic's range, lifted to the student's real level
-function levelRange(m: M, topic: number): [number, number] {
-  const [lo0, hi0] = TOPICS[topic - 1][3].split("-").map(Number);
-  const r = m.rating ?? 0;
-  const base = Math.max(800, Math.round(r / 100) * 100);
-  if (base <= lo0) return [lo0, hi0];
-  return [base, Math.max(hi0, base + 200)];
-}
-const cfRangeLink = (topic: number, lo: number, hi: number) =>
-  `https://codeforces.com/problemset?tags=${encodeURIComponent(TOPICS[topic - 1][2])},${lo}-${hi}`;
-
-type Prob = { id: string; name: string; rating: number; url: string };
-function todayTasks(m: M, probs: Prob[] = []): string[] {
-  const main = m.topics[0];
-  const [lo, hi] = levelRange(m, main);
+const probLine = (p: { id: string; name: string; rating: number | null }) => `${p.id} «${p.name}»${p.rating ? ` (${p.rating})` : ""} ${pUrl(p.id)}`;
+function todayTasks(m: M): string[] {
   const tasks = [
-    probs.length
-      ? `Codeforces: «${title(main)}» (${lo}–${hi}) — бүгінгі ${probs.length} есеп:\n` + probs.map((p) => `   • ${p.id} ${p.name} (${p.rating}) ${p.url}`).join("\n")
-      : `Codeforces: ${title(main)} — ${m.dailyTarget} есеп (${lo}–${hi}): ${cfRangeLink(main, lo, hi)}`,
-    `Теория (20 мин): «${title(main)}» тақырыбы бойынша қысқа оқу`,
-    `Сөздік: 5 жаңа сөз (${m.words}/60 жатталды)`,
-    "Кешке: upsolve (сағат Codeforces бойынша өзі бағаланады)",
+    m.day.length
+      ? `Бүгінгі ${m.day.length} есеп (${m.stage.n}-деңгей), әрқайсысы бөлек раундтан:\n` +
+        m.day.map((p) => `   ${m.solved.has(p.id) ? "✅" : "•"} Div ${p.div} · ${p.idx} — ${probLine(p)}`).join("\n")
+      : "Бүгінгі есептер тізімі дайындалып жатыр — дашбордтан не 📋 Бүгін батырмасынан қараңыз.",
+    m.upLeft.length
+      ? `Upsolve: ${m.upLeft.length} есеп күтіп тұр. Алдымен: ${probLine(m.upLeft[0])} (${m.upLeft[0].contest})`
+      : "Upsolve: бос. Жарысқа не виртуалға қатысқан соң, шешпеген есептер осында өзі түседі.",
+    "Кешке: шешпеген есептің идеясын жадынамаға не разборға жазыңыз (дашборд → Көмекші / Жарыстар).",
   ];
-  if (m.topics.length > 1) tasks.splice(1, 0, `Қосымша тақырып: ${title(m.topics[1])} — 2 есеп: ${cfLink(m.topics[1])}`);
   return tasks;
 }
 
@@ -426,7 +360,7 @@ function contestsDigest(ext: Ext | null, hours: number): string[] {
     .map((c) => `• ${c.name} — ${fmtStart(c.start)} (${fmtDur(c.dur)}) https://codeforces.com/contests/${c.id}`);
 }
 
-function morningMsg(m: M, now: Now, dash: string, probs: Prob[] = [], ext: Ext | null = null): [string, string[]] {
+function morningMsg(m: M, now: Now, dash: string, ext: Ext | null = null): [string, string[]] {
   if (m.dayNo < 1) {
     const msg = `☀️ Қайырлы таң! Жоспар ${dateKk(START_())} күні басталады. Мақсат: ${dmy(END_())} дейін Codeforces Expert (1600).\nБүгін дайындал: компилятор, Codeforces (RU), ICPC N есебінің коды.\nДашборд: ${dash}`;
     return [msg, ["C++ ортасын тексеру", "Codeforces тілін RU ету", "ICPC N есебінің кодын табу"]];
@@ -436,16 +370,18 @@ function morningMsg(m: M, now: Now, dash: string, probs: Prob[] = [], ext: Ext |
   const yLine = !y || (yh === 0 && solvedOf(y) === 0)
     ? "кеше ештеңе жазылмаған. Жоспар күн сайынғы 3 сағатпен ғана жұмыс істейді — бүгін соның орнын толтырыңыз."
     : `кеше ${yh} сағат${hoursTag(y)}, ${solvedOf(y)} есеп${autoOf(y)}${yh >= 3 ? " 👍" : " (мақсат — 3 сағат)"}.`;
-  const tasks = todayTasks(m, probs);
+  const tasks = todayTasks(m);
   const digest = contestsDigest(ext, 36);
   const extra = now.dow === 6 ? "\n🏁 Бүгін 17:00-де AtCoder Beginner Contest — қатысыңыз." : now.dow === 0 ? "\n🧘 Бүгін жеңіл күн: upsolve және апта қорытындысы." : "";
+  const virt = now.dow === 1 && ext?.virtual ? [`🎯 Осы аптаның виртуал раунды (2 сағат, нақты жарыстағыдай): ${ext.virtual.name}\nhttps://codeforces.com/contest/${ext.virtual.cid}/virtual`] : [];
   const msg = [
     `☀️ Қайырлы таң! ${m.dayNo}-күн / ${totalDays()} · Expert-ке ${m.daysLeft} күн қалды.`,
     `Нәтиже: ${yLine}`,
-    `${m.cal}-апта: ${m.topics.map(title).join(" + ")}. Аптада ${m.weekS}/${m.perWeek} есеп, тағы ${Math.max(0, m.perWeek - m.weekS)} қалды.`,
+    `${levelLine(m)} · аптада ${m.weekS}/${m.perWeek} есеп.`,
     "",
     "Бүгінгі тапсырмалар:",
     ...tasks.map((t, i) => `${i + 1}) ${t}`),
+    ...(virt.length ? ["", ...virt] : []),
     ...(digest.length ? ["", "🏁 Жақын жарыстар:", ...digest] : []),
     "",
     statusLine(m),
@@ -459,20 +395,22 @@ function morningMsg(m: M, now: Now, dash: string, probs: Prob[] = [], ext: Ext |
 
 function middayMsg(m: M, dash: string): string {
   if (m.dayNo < 1) return `⏰ Жоспар ертең басталады. Бүгін ортаны дайындап алыңыз. Дашборд: ${dash}`;
-  const t = m.today; const r = Array.isArray(t.r) ? t.r : [];
-  const k = r.filter(Boolean).length;
-  const s = solvedOf(t), h = hoursOf(t);
-  if (h === 0 && s === 0 && k === 0) {
-    const [lo, hi] = levelRange(m, m.topics[0]);
-    return `⏰ 15:00. Бүгін әлі ештеңе жоқ: Codeforces-те бүгін шешім жіберілмеген.\nЕң кіші қадам: қазір 25 минут — 2 есеп: ${cfRangeLink(m.topics[0], lo, hi)}\nExpert-ке ${m.daysLeft} күн қалды. ${motivation(m, 1)}`;
+  const t = m.today;
+  const s = solvedOf(t), h = hoursOf(t), st = steps(m), k = st.filter(Boolean).length;
+  const next1 = m.day.find((p) => !m.solved.has(p.id));
+  if (h === 0 && s === 0) {
+    return `⏰ 15:00. Бүгін әлі ештеңе жоқ: Codeforces-те бүгін шешім жіберілмеген.\nЕң кіші қадам: қазір 25 минут — ${next1 ? probLine(next1) : "бүгінгі тізімнің бірінші есебі (📋 Бүгін)"}\nExpert-ке ${m.daysLeft} күн қалды. ${motivation(m, 1)}`;
   }
-  const next = s < m.dailyTarget ? `тағы ${m.dailyTarget - s} есеп` : !r[2] ? "upsolve және жазба" : !r[0] ? "сөздік пен теория" : "дашбордты жаңарту";
-  return `👌 Жақсы бастама! Бүгін: ${h} сағат${hoursTag(t)}, ${s} есеп${autoOf(t)}, чек-тізім ${k}/4.\nКелесі қадам: ${next}.\n${motivation(m, 1)}`;
+  const next = !st[0] ? `тағы ${m.dailyTarget - s > 0 ? m.dailyTarget - s : 1} есеп${next1 ? ` (келесісі: ${probLine(next1)})` : ""}`
+    : !st[1] && m.upLeft.length ? `upsolve: ${probLine(m.upLeft[0])}`
+    : !st[2] ? "шешпеген есептің идеясын жадынамаға жазу"
+    : "бүгінгі қадамдар орындалды — демалуға болады 🙂";
+  return `👌 Жақсы бастама! Бүгін: ${h} сағат${hoursTag(t)}, ${s} есеп${autoOf(t)}, қадамдар ${k}/3.\nКелесі қадам: ${next}.\n${motivation(m, 1)}`;
 }
 
 function eveningMsg(m: M, now: Now, state: State): string {
   if (m.dayNo < 1) return "🌙 Ертең таңертең жоспар басталады. Ерте жатып, 07:00-дегі тапсырмаларды күтіңіз.";
-  const t = m.today; const r = Array.isArray(t.r) ? t.r : [];
+  const t = m.today;
   const h = hoursOf(t), s = solvedOf(t);
   const done = h >= 3 && s >= m.dailyTarget;
   const lines: string[] = [];
@@ -480,10 +418,10 @@ function eveningMsg(m: M, now: Now, state: State): string {
     const miss: string[] = [];
     if (h < 3) miss.push(`${Math.round((3 - h) * 10) / 10} сағат`);
     if (s < m.dailyTarget) miss.push(`${m.dailyTarget - s} есеп`);
-    const notDone = ROUTINE.filter((_, i) => !r[i]);
+    const st = steps(m), notDone = STEPS.filter((_, i) => !st[i]);
     lines.push(`🔔 19:00 тексеру. Бүгін: ${h}/3 сағат${hoursTag(t)}, ${s}/${m.dailyTarget} есеп${autoOf(t)}.`);
     if (hoursTag(t)) lines.push("Сағат Codeforces бойынша бағаланды. Теорияға/upsolve-қа көп уақыт кетсе, «⏱ Сағатты түзету» батырмасын басыңыз.");
-    lines.push(`Жетпей тұрғаны: ${miss.join(", ")}${notDone.length ? ` · чек-тізімде: ${notDone.join(", ")}` : ""}.`);
+    lines.push(`Жетпей тұрғаны: ${miss.join(", ")}${notDone.length ? ` · қадамдардан: ${notDone.join(", ")}` : ""}.`);
     lines.push("Әлі бірнеше сағат бар — қазір бастасаңыз үлгересіз.");
     if (h === 0 && s === 0 && m.missed >= 1) lines.push(`⚠️ Бұл ${m.missed + 1}-ші күн қатарынан бос. Осылай жалғасса, 1600 межесіне уақытында жетпейсіз — жоспар артқа ысырылады.`);
     else lines.push("287 күннің әрқайсысы есепте. Бүгінгіні жоғалтпаңыз.");
@@ -494,91 +432,24 @@ function eveningMsg(m: M, now: Now, state: State): string {
   if (now.dow === 6 || now.dow === 0) {
     lines.push("");
     lines.push(`📅 Апта: ${m.weekS}/${m.perWeek} есеп${m.weekS >= m.perWeek ? " ✅" : ` — тағы ${m.perWeek - m.weekS} керек`}.`);
-    const unfinished = m.topics.filter((n) => state.weeks[String(n)] !== 2);
-    if (unfinished.length) lines.push(`Аптаның тақырыбы әлі «Меңгердім» емес: ${unfinished.map((n) => `${n}. ${title(n)}`).join(", ")}. Аяқтаған соң 📘 Тақырып батырмасын басыңыз.`);
+    if (m.upLeft.length) lines.push(`🔁 Upsolve-та ${m.upLeft.length} есеп тұр — демалыс күні соларды жабыңыз.`);
   }
   return lines.join("\n");
 }
 
-// ---------- weekly re-plan ----------
-function replan(state: State, m: M, now: Now, plan: Plan | null): { plan: Plan; reason: string; nextTopics: number[]; nextGoal: number } {
-  const firstWeek = Math.max(1, m.cal + 1);
-  const weeks: number[] = [];
-  for (let w = firstWeek; w <= 41; w++) weeks.push(w);
-  const unm = TOPICS.map((t) => t[0]).filter((n) => state.weeks[String(n)] !== 2);
-  unm.sort((a, b) => {
-    const la = state.weeks[String(a)] === 1 ? 0 : 1, lb = state.weeks[String(b)] === 1 ? 0 : 1;
-    return la - lb || a - b;
-  });
-  let groups: number[][] = unm.map((n) => [n]);
-  const R = weeks.length;
-  let merged = 0;
-  if (R > 0) {
-    let cap = 2;
-    while (groups.length > R) {
-      let best = -1, bestScore = Infinity;
-      for (let i = 0; i + 1 < groups.length; i++) {
-        const size = groups[i].length + groups[i + 1].length;
-        if (size > cap) continue;
-        const score = [...groups[i], ...groups[i + 1]].reduce((acc, n) => acc + (REVIEW.has(n) ? 0.4 : 1), 0);
-        if (score < bestScore) { bestScore = score; best = i; }
-      }
-      if (best < 0) { cap++; continue; }
-      groups.splice(best, 2, [...groups[best], ...groups[best + 1]]);
-      merged++;
-    }
-  }
-  const schedule: Record<string, number[]> = {};
-  weeks.forEach((w, i) => { schedule[String(w)] = groups[i] ?? (state.weeks["40"] !== 2 ? [40] : [41]); });
-
-  // problem goals
-  const avgOf = (wk: number) => {
-    if (wk < 1) return null;
-    const ws = START_() + (wk - 1) * 7 * DAY; let s = 0;
-    for (let i = 0; i < 7; i++) s += solvedOf(state.log[ymd(ws + i * DAY)]);
-    return s;
-  };
-  const a1 = avgOf(m.cal), a2 = avgOf(m.cal - 1);
-  const vals = [a1, a2].filter((x): x is number => x !== null);
-  const avg = vals.length ? vals.reduce((p, q) => p + q, 0) / vals.length : null;
-  const curGoal = m.perWeek;
-  const perWeek: Record<string, number> = {};
-  let goalNote = "";
-  const low = avg !== null && m.cal >= 1 && avg < 0.7 * curGoal;
-  weeks.forEach((w, i) => {
-    const def = phaseOf(w).per;
-    if (low) {
-      const start = Math.max(12, Math.round(avg! * 1.2));
-      const v = i >= 3 ? def : Math.round(start + (def - start) * (i / 3));
-      perWeek[String(w)] = Math.min(def, Math.max(12, v));
-    } else perWeek[String(w)] = def;
-  });
-  if (low) goalNote = ` Апталық есеп мақсаты уақытша ${perWeek[String(firstWeek)]}-ке түсірілді, 3 аптада қалыпты деңгейге қайта көтеріледі.`;
-
-  // target line: today → fixed end
-  const r0 = m.rating ?? 358;
+// ---------- weekly: the rating checkpoints from today's rating to the fixed goal ----------
+function retarget(m: M, now: Now): Plan {
+  const r0 = m.rating ?? T().line[0][1];
   const line: [string, number][] = [[ymd(now.ms), r0]];
   for (const cp of T().checkpoints) {
     const t = parseYmd(cp);
     if (t > now.ms) line.push([cp, Math.round((r0 + (GOAL - r0) * (t - now.ms) / (END_() - now.ms)) / 10) * 10]);
   }
   line.push([ymd(END_()), GOAL]);
-
-  const behindBy = unm.filter((n) => n < firstWeek).length;
-  let reason: string;
-  if (merged > 0) reason = `${behindBy} тақырып артта қалды, сондықтан қайталау апталары жаңа тақырыптарға берілді және ${merged} аптада екі тақырып қатар өтеді.`;
-  else if (behindBy > 0) reason = `${behindBy} тақырып артта қалды: олар келесі апталарға жылжытылды, буфер апталар есебінен мерзім өзгермейді.`;
-  else if (unm.length < R) reason = "Жоспардан алдасыз: келесі тақырыптар ертерек басталады, қалған апталар әлсіз тақырыптарға беріледі.";
-  else reason = "Жоспар өзгеріссіз: келесі тақырып уақытында басталады.";
-  reason += goalNote;
-  const nextTopics = schedule[String(firstWeek)] ?? [];
-  return {
-    plan: { updated: ymd(now.ms), reason, schedule, perWeek, targetLine: line },
-    reason, nextTopics, nextGoal: perWeek[String(firstWeek)] ?? phaseOf(firstWeek).per,
-  };
+  return { updated: ymd(now.ms), reason: `межелер қазіргі рейтингтен (${r0}) ${dmy(END_())} дейінгі 1600-ге қайта есептелді.`, targetLine: line };
 }
 
-function weeklyMsg(m: M, state: State, rp: ReturnType<typeof replan>, dash: string, ext: Ext | null = null): string {
+function weeklyMsg(m: M, state: State, pl: Plan, dash: string, ext: Ext | null = null): string {
   let cfWeek = 0, acmpWeek = 0;
   for (let i = 0; i < 7; i++) { const L = state.log[ymd(m.weekStart + i * DAY)]; cfWeek += num(L?.cf); acmpWeek += num(L?.acmp); }
   const platform = [
@@ -588,16 +459,16 @@ function weeklyMsg(m: M, state: State, rp: ReturnType<typeof replan>, dash: stri
   const ws = m.weekStart; let r0: number | null = null;
   for (const r of m.ratings) if (parseYmd(r.date) < ws) r0 = r.rating;
   const rLine = m.rating === null ? "енгізілмеген" : r0 !== null && r0 !== m.rating ? `${r0} → ${m.rating}` : String(m.rating);
-  const tStatus = m.topics.map((n) => `${title(n)} — ${state.weeks[String(n)] === 2 ? "меңгерілді ✅" : state.weeks[String(n)] === 1 ? "оқылып жатыр" : "басталмаған"}`).join("; ");
+  const parts = (ext?.cf?.parts ?? []).filter((p) => p.at * 1000 >= ws - 5 * 3600_000);
   return [
     `📊 ${m.cal}-апта қорытындысы`,
     `Есеп: ${m.weekS}/${m.perWeek} · Сағат: ${Math.round(m.weekH * 10) / 10} · Жұмыс күндері: ${m.weekDays}/7`,
-    `Тақырып: ${tStatus}`,
     `Рейтинг: ${rLine}`,
+    `Жарыс/виртуал: ${parts.length} · Upsolve-та қалғаны: ${m.upLeft.length} есеп`,
     ...platform,
     "",
-    `Жоспар: ${rp.reason}`,
-    rp.nextTopics.length ? `Келесі апта (${m.cal + 1}-апта): ${rp.nextTopics.map(title).join(" + ")} · мақсат ${rp.nextGoal} есеп.` : "",
+    `${levelLine(m)} — келесі аптада да күніне ${m.dailyTarget} есеп.`,
+    `Жоспар: ${pl.reason}`,
     "",
     `🎯 Мақсат өзгермейді: ${dmy(END_())} дейін Expert (1600). Қалды: ${m.daysLeft} күн.`,
     `Дашборд: ${dash}`,
@@ -634,35 +505,21 @@ async function runCron(kind: Kind, force: boolean) {
   const dash = cfg.dashboard_url ?? "";
   let message = "", tasks: string[] | undefined, picksToday: string[] = [];
   if (kind === "morning") {
-    let probs: Prob[] = [];
-    if (m.dayNo >= 1) {
-      try {
-        const main = m.topics[0];
-        const [lo, hi] = levelRange(m, main);
-        const solved = new Set(ext.cf?.solvedIds ?? []);
-        const set = ext.problems?.sets?.find((x) => x.topic === main && x.lo === lo && x.hi === hi);
-        const fromSet = (set?.list ?? []).filter((p) => !solved.has(p.id)).slice(0, Math.min(6, m.dailyTarget)).map((p) => ({
-          id: p.id, name: p.name, rating: p.rating,
-          url: `https://codeforces.com/problemset/problem/${p.id.replace(/[A-Z]\d*$/, "")}/${p.id.match(/[A-Z]\d*$/)?.[0] ?? ""}`,
-        }));
-        probs = fromSet.length ? fromSet : await pickProblems(TOPICS[main - 1][2], lo, hi, Math.min(6, m.dailyTarget), solved, ymd(now.ms));
-      } catch (e) { console.error("pickProblems", e); }
-    }
-    [message, tasks] = morningMsg(m, now, dash, probs, ext);
-    picksToday = probs.map((p) => p.id);
+    [message, tasks] = morningMsg(m, now, dash, ext);
+    picksToday = m.day.map((p) => p.id);
   }
   else if (kind === "midday") message = middayMsg(m, dash);
   else if (kind === "evening") message = eveningMsg(m, now, state);
   else {
     if (m.dayNo < 1) message = `📊 Жоспар жақында басталады. Бірінші апталық қорытынды ${dateKk(START_() + 6 * DAY)} күні келеді.`;
     else {
-      const rp = replan(state, m, now, plan);
-      await putDoc("plan", rp.plan);
-      message = weeklyMsg(m, state, rp, dash, ext);
+      const pl = retarget(m, now);
+      await putDoc("plan", pl);
+      message = weeklyMsg(m, state, pl, dash, ext);
     }
   }
   const kb = kind === "weekly"
-    ? { inline_keyboard: [[{ text: "📘 Тақырыпты белгілеу", callback_data: "t:menu" }, { text: "🗓 Жаңа жоспар", callback_data: "x:plan" }]] }
+    ? { inline_keyboard: [[{ text: "🔁 Upsolve", callback_data: "x:upsolve" }, { text: "🪜 Деңгей", callback_data: "x:plan" }]] }
     : m.dayNo >= 1 ? quickKb() : undefined;
   const res = await send(cfg, message, kb);
   await writeCoach(kind, m, now, message, tasks, kind === "morning" && picksToday.length ? picksToday : undefined);
@@ -674,12 +531,13 @@ const COMMANDS = [
   { command: "start", description: "Батырмаларды көрсету" },
   { command: "today", description: "Бүгінгі тапсырмалар" },
   { command: "status", description: "Қазіргі жағдай" },
-  { command: "plan", description: "Алдағы апталар" },
+  { command: "upsolve", description: "Жарыстардан шешпеген есептер" },
+  { command: "plan", description: "Деңгейлер" },
   { command: "contests", description: "Жақын жарыстар" },
   { command: "cf", description: "Codeforces және acmp" },
   { command: "help", description: "Қалай қолдану керек" },
 ];
-const COMMANDS_VERSION = 3;
+const COMMANDS_VERSION = 4;
 const WEBHOOK_VERSION = 2;
 const webhookUrl = () => `${(Deno.env.get("SUPABASE_URL") ?? "").replace(/^http:/, "https:")}/functions/v1/coach/telegram`;
 
@@ -711,7 +569,9 @@ async function runSync(force: boolean) {
   const ext: Ext = (await getDoc("ext")) ?? {};
   let state = normalize(await getDoc("state"));
   // a registered user without a verified account sees no platform data (no stale or someone else's numbers)
-  if (T().uid && !cfg.cf_handle) { delete ext.cf; delete ext.problems; }
+  if (T().uid && !cfg.cf_handle) { delete ext.cf; delete ext.upsolve; }
+  const oldSystem = !!(ext as any).problems; // still on the old topic lists: tell this person once about the new system
+  delete (ext as any).problems;
   if (T().uid && !cfg.acmp_id) delete ext.acmp;
   const msgs: string[] = [];
   const firstCf = !ext.cf?.lastSync;
@@ -727,15 +587,9 @@ async function runSync(force: boolean) {
     }
   } catch (e) { errors.push(String(e)); console.error(e); }
   try {
-    let plan: Plan | null = await getDoc("plan");
-    if (plan && !plan.schedule && !plan.targetLine) plan = null;
-    const m = metrics(state, plan, now, ext);
-    const wanted = (m.topics.length ? m.topics : [1]).slice(0, 2).map((t) => {
-      const [lo, hi] = levelRange(m, Math.min(41, Math.max(1, t)));
-      const T = TOPICS[Math.min(41, Math.max(1, t)) - 1];
-      return { topic: T[0], title: T[1], tag: T[2], lo, hi };
-    });
-    await syncProblemSets(ext, wanted, force);
+    const lastR = [...state.ratings].sort((a, b) => (a.date < b.date ? -1 : 1)).at(-1)?.rating ?? null;
+    const rating = ext.cf?.lastSync && num(ext.cf.rating) > 0 ? num(ext.cf.rating) : lastR;
+    await syncPractice(sb, ext, rating, ymd(now.ms), now.ms, String(cfg.cf_handle || T().uid || "owner"));
   } catch (e) { errors.push(String(e)); console.error(e); }
   try { state = normalize((await syncAcmp(cfg.acmp_id, ext, state, now.ms, force, patchState, acmpRpc(ext))).state); } catch (e) { errors.push(String(e)); console.error(e); }
   try {
@@ -764,6 +618,10 @@ async function runSync(force: boolean) {
       await send(cfg, "🆕 Бот жаңартылды: енді командаларды жазудың қажеті жоқ — төмендегі батырмаларды басыңыз 👇\n\n" + HELP_SHORT, MAIN_KB);
     }
   }
+  if ((xa.kbVersion ?? 0) < 2) {
+    if (!oldSystem) xa.kbVersion = 2; // new accounts start on the new system: nothing to announce
+    else if (cfg.chat_id && cfg.telegram_token) { const res = await send(cfg, NEW_SYSTEM, MAIN_KB); if (res?.ok) xa.kbVersion = 2; }
+  }
   await putDoc("ext", ext);
   for (const t of msgs) await send(cfg, t);
   return { notices: msgs.length, errors };
@@ -771,11 +629,19 @@ async function runSync(force: boolean) {
 
 // ---------- telegram commands ----------
 const HELP_SHORT = [
-  "⏱ Сағат — Codeforces-тегі шешімдеріңіздің уақытына қарап өзі бағаланады; теория/upsolve-қа көп уақыт кетсе, бір басумен түзетіңіз",
-  "➕ Есеп — Codeforces/acmp-тан тыс шешкен есептерді қосу (CF мен acmp өзі саналады)",
-  "☑️ Чек-тізім — бүгінгі 4 қадамды белгілеу",
-  "📘 Тақырып — аптаның тақырыбын «меңгердім» деп белгілеу",
-  "📋 Бүгін · 📊 Статус · 🗓 Жоспар · 🏁 Жарыстар · 👤 CF / acmp",
+  "📋 Бүгін — бүгінгі 6 есеп: деңгейіңізге сай өткен Div 4 / Div 3 / Div 2 раундтарынан",
+  "🔁 Upsolve — қатысқан жарыстарыңыздан шешпеген есептер; шешсеңіз, өзі жабылады",
+  "☑️ Чек-тізім — бүгінгі 3 қадам",
+  "⏱ Сағат — Codeforces бойынша өзі бағаланады; керек болса бір басумен түзетіңіз",
+  "➕ Есеп — Codeforces/acmp-тан тыс шешкен есептер",
+  "📊 Статус · 🪜 Деңгей · 🏁 Жарыстар · 👤 CF / acmp",
+].join("\n");
+const NEW_SYSTEM = [
+  "🆕 Жаңа жүйе: дайындық енді тек өткен Div 4 / Div 3 / Div 2 раундтарының есептерімен.",
+  "• Күн сайын 07:00-де рейтингіңізге сай 6 есеп келеді, әрқайсысы бөлек раундтан.",
+  "• 🔁 Upsolve — қатысқан жарыстарыңыздан (нақты не виртуал) шешпеген есептер. Шешсеңіз, тізімнен өзі түседі.",
+  "• Дүйсенбі сайын бір виртуал раунд ұсынылады.",
+  "Тақырыптар жоспары мен сөздік алынып тасталды. Төмендегі батырмалар жаңартылды 👇",
 ].join("\n");
 const HELP = [
   "🤖 Expert-ке жол жаттықтырушысы",
@@ -791,6 +657,16 @@ const HELP = [
   "• /acmp сілтеме — acmp аккаунтын ауыстыру",
   "• /icpc N 2 — ICPC есебі шешілді",
 ].join("\n");
+
+function checkText(m: M): string {
+  const st = steps(m);
+  return [
+    `☑️ Бүгінгі қадамдар: ${st.filter(Boolean).length}/3${st.every(Boolean) ? " — бәрі орындалды 🎉" : ""}`,
+    `1) ${STEPS[0]}: ${m.s}/${m.dailyTarget} есеп${m.day.length ? ` (тізімнен ${m.dayOk}/${m.day.length})` : ""}`,
+    `2) ${STEPS[1]}: ${m.upToday ? `бүгін ${m.upToday} есеп жабылды` : m.upLeft.length ? `${m.upLeft.length} есеп күтіп тұр` : "бос"}`,
+    `3) ${STEPS[2]}: шешпеген есептің идеясын жадынамаға не разборға жазу`,
+  ].join("\n");
+}
 
 function daySummary(m: M): string {
   const t = m.today; const h = hoursOf(t), s = solvedOf(t);
@@ -832,30 +708,19 @@ async function handleCallback(cq: any, cfg: Record<string, string>) {
       toast = n === 0 ? "↩️ Нөлденді" : `✅ +${n} есеп`; text = daySummary(metrics(st, plan, now, ext)); kb = plusKb();
     }
   } else if (kind === "r") {
-    const r = Array.isArray(cur.r) ? [...cur.r] : [false, false, false, false];
+    // only the third step is ticked by hand; the first two follow Codeforces
     if (a !== "menu") {
-      if (a === "all") r.splice(0, 4, true, true, true, true); else { const i = Number(a); if (i >= 0 && i < 4) r[i] = !r[i]; }
+      const r = Array.isArray(cur.r) ? [...cur.r] : [false, false, false, false];
+      r[2] = a === "all" ? true : !r[2];
       cur.r = r; await patchState(["log", today], cur);
-      toast = `☑️ ${r.filter(Boolean).length}/4`;
+      state.log[today] = cur;
+      toast = r[2] ? "✅ Талдау белгіленді" : "↩️ Алынды";
     } else fresh = true;
-    text = `☑️ Бүгінгі чек-тізім: ${r.filter(Boolean).length}/4${r.every(Boolean) ? " — бәрі орындалды 🎉" : ""}`; kb = checkKb(r);
-  } else if (kind === "t") {
     const m = metrics(state, plan, now, ext);
-    let weeks = state.weeks;
-    if (a !== "menu") {
-      const n = Number(a), v = Number(b);
-      if (n >= 1 && n <= 41 && [0, 1, 2].includes(v)) {
-        const st = await patchState(["weeks", String(n)], v === 0 ? null : v);
-        weeks = st.weeks;
-        toast = v === 2 ? "✅ Меңгерілді!" : v === 1 ? "📖 Оқылып жатыр" : "↩️ Тазаланды";
-      }
-    } else fresh = true;
-    const mastered = Object.values(weeks).filter((v) => v === 2).length;
-    text = `📘 ${m.cal >= 1 ? `${m.cal}-аптаның тақырыбы` : "1-аптаның тақырыбы"} · меңгерілгені ${mastered}/41`;
-    kb = topicKb(m.topics, weeks);
-  } else if (kind === "x") {
+    text = checkText(m); kb = checkKb(steps(m));
+  } else if (kind === "t" || kind === "x") {
     fresh = true;
-    const out = await handleCommand(a === "plan" ? "/plan" : "/today");
+    const out = await handleCommand(a === "plan" ? "/plan" : a === "upsolve" ? "/upsolve" : "/today");
     text = out.text; kb = out.kb;
   }
 
@@ -959,13 +824,15 @@ async function handleCommandRaw(text: string): Promise<string | Reply> {
       return { text: `✅ +${n} есеп.\n` + daySummary(metricsX(st, plan, now)), kb: plusKb() };
     }
     case "/check": {
-      const r = Array.isArray(stateNow.log[today]?.r) ? stateNow.log[today].r! : [false, false, false, false];
-      return { text: `☑️ Бүгінгі чек-тізім: ${r.filter(Boolean).length}/4`, kb: checkKb(r) };
-    }
-    case "/topicmenu": {
       const m = metricsX(stateNow, plan, now);
-      const mastered = Object.values(stateNow.weeks).filter((v) => v === 2).length;
-      return { text: `📘 ${Math.max(1, m.cal)}-аптаның тақырыбы · меңгерілгені ${mastered}/41`, kb: topicKb(m.topics, stateNow.weeks) };
+      return { text: checkText(m), kb: checkKb(steps(m)) };
+    }
+    case "/upsolve": {
+      const items = ext.upsolve?.items ?? [];
+      const v = ext.virtual ? `\n\n🎯 Осы аптаның виртуал раунды: ${ext.virtual.name}\nhttps://codeforces.com/contest/${ext.virtual.cid}/virtual` : "";
+      if (!items.length) return { text: "🔁 Upsolve бос.\nЖарысқа немесе виртуалға қатысқан соң, сол раундтан шешпеген есептер осында өзі түседі." + v, kb: quickKb() };
+      const lines = items.map((p) => `${p.ok ? "✅" : p.tried ? "❗" : "•"} ${probLine(p)}\n   ${p.contest}${p.type === "V" ? " · виртуал" : ""}`);
+      return { text: `🔁 Upsolve: ${items.filter((p) => !p.ok).length} есеп\n(❗ — жарыста жіберілген, бірақ өтпеген)\n\n` + lines.join("\n") + "\n\nТалдау мен разбор: дашборд → Жарыстар." + v, kb: quickKb() };
     }
     case "/log": {
       const h = parseNum(args[0]), s = parseNum(args[1]);
@@ -987,23 +854,14 @@ async function handleCommandRaw(text: string): Promise<string | Reply> {
     case "/done": {
       const cur = { ...(stateNow.log[today] ?? {}) } as Log;
       const r = Array.isArray(cur.r) ? [...cur.r] : [false, false, false, false];
-      const idx = args[0]?.toLowerCase() === "all" ? [1, 2, 3, 4] : args.map(Number).filter((x) => x >= 1 && x <= 4);
-      if (!idx.length) return { text: `☑️ Бүгінгі чек-тізім: ${r.filter(Boolean).length}/4`, kb: checkKb(r) };
-      idx.forEach((i) => (r[i - 1] = true));
-      cur.r = r;
-      await patchState(["log", today], cur);
-      return { text: `☑️ Бүгінгі чек-тізім: ${r.filter(Boolean).length}/4`, kb: checkKb(r) };
+      r[2] = true; cur.r = r;
+      const st = await patchState(["log", today], cur);
+      const m = metricsX(st, plan, now);
+      return { text: checkText(m), kb: checkKb(steps(m)) };
     }
-    case "/topic": {
-      const n = parseNum(args[0]);
-      const map: Record<string, number> = { "2": 2, done: 2, "1": 1, learning: 1, "0": 0, reset: 0 };
-      const v = args[1] === undefined ? 2 : map[args[1].toLowerCase()];
-      if (!(Number.isInteger(n) && n >= 1 && n <= 41) || v === undefined) {
-        const m = metricsX(stateNow, plan, now);
-        return { text: "📘 Аптаның тақырыбы:", kb: topicKb(m.topics, stateNow.weeks) };
-      }
-      await patchState(["weeks", String(n)], v === 0 ? null : v);
-      return `📘 ${n}. ${title(n)} — ${v === 2 ? "меңгердім ✅" : v === 1 ? "оқып жатырмын" : "басталмады"}.`;
+    case "/topicmenu": case "/topic": {
+      const out = await handleCommand("/today");
+      return { text: "📘 Тақырыптар жоспары алынып тасталды: енді дайындық өткен Div 4 / 3 / 2 раундтарының есептерімен.\n\n" + out.text, kb: out.kb };
     }
     case "/rating": {
       const v = parseNum(args[0]);
@@ -1026,28 +884,27 @@ async function handleCommandRaw(text: string): Promise<string | Reply> {
       return [
         `📍 ${m.dayNo >= 1 ? `${m.dayNo}-күн, ${m.cal}-апта` : `Жоспар ${dateKk(START_())} күні басталады`} · Expert-ке ${m.daysLeft} күн`,
         ratingLine(m),
-        `Тақырыптар: ${m.mastered}/41 меңгерілді · ${statusLine(m)}`,
+        levelLine(m),
+        statusLine(m),
         daySummary(m),
         `Қатарынан: ${m.streak} күн`,
       ].join("\n");
     }
     case "/today": {
       const m = metricsX(stateNow, plan, now);
-      const coach = (await getDoc("coach")) ?? {};
-      const fromMorning = coach.history?.some((h: any) => h.date === today && h.kind === "таңғы") && Array.isArray(coach.tasks) && coach.tasks.length;
-      const tasks: string[] = fromMorning ? coach.tasks : todayTasks(m);
+      const tasks: string[] = todayTasks(m);
       return { text: "📋 Бүгінгі тапсырмалар:\n" + tasks.map((x, i) => `${i + 1}) ${x}`).join("\n") + "\n\n" + daySummary(m), kb: quickKb() };
     }
-    case "/plan": {
+    case "/plan": case "/level": {
       const m = metricsX(stateNow, plan, now);
-      const lines: string[] = ["🗓 Алдағы апталар:"];
-      for (let w = Math.max(1, m.cal); w <= Math.min(41, Math.max(1, m.cal) + 3); w++) {
-        const s = plan?.schedule?.[String(w)];
-        const tp = Array.isArray(s) && s.length ? s : [w];
-        lines.push(`${w}-апта: ${tp.map((n) => `${n}. ${title(n)}${stateNow.weeks[String(n)] === 2 ? " ✅" : ""}`).join(" + ")}`);
-      }
-      if (plan?.reason) lines.push("", `Соңғы өзгеріс: ${plan.reason}`);
-      lines.push("", `🎯 Мақсат өзгермейді: ${dmy(END_())} дейін Expert (1600).`);
+      const lines = ["🪜 Деңгейлер (рейтинг бойынша; күн сайын 6 есеп, әрқайсысы бөлек раундтан):"];
+      STAGES.forEach((s, i) => {
+        const lo = i ? STAGES[i - 1].upTo : 0;
+        const range = i === 0 ? `< ${s.upTo}` : s.upTo >= 1e9 ? `≥ ${lo}` : `${lo}–${s.upTo - 1}`;
+        lines.push(`${s.n === m.stage.n ? "👉" : "•"} ${s.n}-деңгей (${range}): ${stageLabel(s.slots)}`);
+      });
+      lines.push("", m.rating === null ? "Рейтинг әлі жоқ: 1-деңгейден басталады." : `Сіздің рейтинг: ${m.rating} → ${m.stage.n}-деңгей.`);
+      lines.push(`🎯 Мақсат өзгермейді: ${dmy(END_())} дейін Expert (1600).`);
       return lines.join("\n");
     }
     default:

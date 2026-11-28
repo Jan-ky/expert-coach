@@ -3670,5 +3670,193 @@
 "Көмекші енді C++ тілінде жазады": [
 "Помощник теперь пишет на C++",
 "The Helper now writes C++"
+],
+" · виртуал": [
+" · виртуальный",
+" · virtual"
+],
+"1000 есеп": [
+"1000 задач",
+"1000 problems"
+],
+"Codeforces бойынша өзі белгіленеді": [
+"Отмечается само по Codeforces",
+"Ticked automatically from Codeforces"
+],
+"Codeforces жарыстары ↗": [
+"Соревнования Codeforces ↗",
+"Codeforces contests ↗"
+],
+"Codeforces-тегі өткен Div 4 / Div 3 / Div 2 раундтарының есептері": [
+"Задачи прошедших раундов Div 4 / Div 3 / Div 2 на Codeforces",
+"Problems of past Div 4 / Div 3 / Div 2 rounds on Codeforces"
+],
+"Upsolve-қа өту": [
+"Перейти к upsolve",
+"Go to upsolve"
+],
+"{n} есеп күтіп тұр: біреуін шешіңіз": [
+"{n} задач ждут: решите одну",
+"{n} problems waiting: solve one"
+],
+"{n} жұмыс күні": [
+"рабочих дней: {n}",
+"{n} working days"
+],
+"{n} ұпай алда": [
+"на {n} выше",
+"{n} points ahead"
+],
+"{n} ұпай төмен": [
+"на {n} ниже",
+"{n} points behind"
+],
+"{n}-деңгей": [
+"Уровень {n}",
+"Level {n}"
+],
+"{n}-деңгей · {l} · әрқайсысы бөлек раундтан": [
+"Уровень {n} · {l} · каждая из отдельного раунда",
+"Level {n} · {l} · each from a different round"
+],
+"{s}/{d} есеп шешілді": [
+"Решено задач: {s}/{d}",
+"{s}/{d} problems solved"
+],
+"Апта сайын сіз қатыспаған бір өткен раунд ұсынылады. 2 сағат нақты жарыстағыдай отырыңыз, сосын шешпегендері Upsolve-қа түседі.": [
+"Каждую неделю предлагается один прошедший раунд, в котором вы не участвовали. Посидите 2 часа как на настоящем соревновании, а нерешённые задачи попадут в Upsolve.",
+"Every week you get one past round you have not taken part in. Sit it for 2 hours like a real contest; the problems you don't solve go to Upsolve."
+],
+"Бос: жарыс не виртуалдан кейін толады": [
+"Пусто: заполнится после соревнования или виртуального раунда",
+"Empty: fills up after a contest or a virtual round"
+],
+"Бүгін {n} есеп жабылды": [
+"Сегодня закрыто задач: {n}",
+"{n} closed today"
+],
+"Бүгін шешілді · ": [
+"Решена сегодня · ",
+"Solved today · "
+],
+"Бүгінгі есептер": [
+"Задачи на сегодня",
+"Today's problems"
+],
+"Бүгінгі есептер шешілді. Енді upsolve — сосын демалыс.": [
+"Задачи на сегодня решены. Теперь upsolve — потом отдых.",
+"Today's problems are solved. Now upsolve, then rest."
+],
+"Бүгінгі тізім бұлттағы синхрондаудан кейін шығады. Жоғарыдағы ↻ батырмасын басыңыз немесе 10 минут күтіңіз.": [
+"Список на сегодня появится после синхронизации. Нажмите ↻ вверху или подождите 10 минут.",
+"Today's list appears after the cloud sync. Press ↻ at the top or wait 10 minutes."
+],
+"Бүгінгі қадамдар": [
+"Шаги на сегодня",
+"Today's steps"
+],
+"Виртуал раунд": [
+"Виртуальный раунд",
+"Virtual round"
+],
+"Виртуал раунд →": [
+"Виртуальный раунд →",
+"Virtual round →"
+],
+"Деңгей": [
+"Уровень",
+"Level"
+],
+"Дивизион": [
+"Дивизион",
+"Division"
+],
+"Есептер банкі": [
+"Банк задач",
+"Problem bank"
+],
+"Есептер банкі · Div 4 / 3 / 2": [
+"Банк задач · Div 4 / 3 / 2",
+"Problem bank · Div 4 / 3 / 2"
+],
+"Есептер жүктелмеді. Кейінірек қайта ашыңыз.": [
+"Задачи не загрузились. Откройте позже.",
+"The problems did not load. Try again later."
+],
+"Жарыста өтпеген · ": [
+"Не прошла на соревновании · ",
+"Failed in the contest · "
+],
+"Жаттықтырушымен талдау: идеяңызды жазасыз, ол қатені көрсетеді": [
+"Разбор с тренером: вы пишете свою идею, он показывает ошибку",
+"Review with the coach: you write your idea, it shows the mistake"
+],
+"Мақсат — Codeforces Expert (1600). Күн сайын рейтингіңізге сай өткен Div 4 / Div 3 / Div 2 раундтарынан 6 есеп беріледі. Есептер мен рейтинг Codeforces пен acmp-тан өзі алынады.": [
+"Цель — Codeforces Expert (1600). Каждый день вы получаете 6 задач из прошедших раундов Div 4 / Div 3 / Div 2 под ваш рейтинг. Задачи и рейтинг подтягиваются с Codeforces и acmp сами.",
+"Goal: Codeforces Expert (1600). Every day you get 6 problems from past Div 4 / Div 3 / Div 2 rounds that fit your rating. Problems and rating come from Codeforces and acmp by themselves."
+],
+"Осы аптаның раунды · Div ": [
+"Раунд этой недели · Div ",
+"This week's round · Div "
+],
+"Разборға қарамай қайта шығарыңыз": [
+"Решите заново, не глядя в разбор",
+"Solve it again without looking at the editorial"
+],
+"Талдау белгіленді": [
+"Разбор отмечен",
+"Review ticked"
+],
+"Талдау және жадынама": [
+"Разбор и конспект",
+"Review and notes"
+],
+"Тағы көрсету · {n} қалды": [
+"Показать ещё · осталось {n}",
+"Show more · {n} left"
+],
+"Шешпеген есептің идеясын жадынамаға не разборға жазыңыз": [
+"Запишите идею нерешённой задачи в конспект или разбор",
+"Write the idea of an unsolved problem into your notes or a review"
+],
+"Шешілді · ": [
+"Решена · ",
+"Solved · "
+],
+"тізімнен {a}/{b}": [
+"из списка {a}/{b}",
+"{a}/{b} from the list"
+],
+"Қайта шығаратын күн келді": [
+"Пора решить заново",
+"Time to solve again"
+],
+"Қате жауап · ": [
+"Неверный ответ · ",
+"Wrong answer · "
+],
+"Қатысқан жарыстарыңыздан (нақты не виртуал) шешпеген есептер. Шешсеңіз, тізімнен өзі түседі.": [
+"Нерешённые задачи из соревнований, в которых вы участвовали (вживую или виртуально). Решите — и задача сама уйдёт из списка.",
+"Unsolved problems from contests you took part in (live or virtual). Solve one and it drops off the list by itself."
+],
+"Ұсыныс бұлттағы синхрондаудан кейін шығады.": [
+"Предложение появится после синхронизации.",
+"The suggestion appears after the cloud sync."
+],
+"Әзірге бос. Жарысқа не виртуал раундқа қатысқан соң, сол раундтан шешпеген есептер осында өзі түседі.": [
+"Пока пусто. После соревнования или виртуального раунда нерешённые задачи из него появятся здесь сами.",
+"Empty for now. After a contest or a virtual round, the problems you did not solve there appear here by themselves."
+],
+"Әріп": [
+"Буква",
+"Letter"
+],
+"Өткен Div {d} раундтары · {r} раунд · {n} есеп": [
+"Прошедшие раунды Div {d} · раундов: {r} · задач: {n}",
+"Past Div {d} rounds · {r} rounds · {n} problems"
+],
+"← Бүгінгі есептер": [
+"← Задачи на сегодня",
+"← Today's problems"
 ]
 }

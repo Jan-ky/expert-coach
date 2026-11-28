@@ -45,7 +45,7 @@ API = """
     fetch: url => rpc("dash_fetch", { u: url }),
     read: (id, mode, lo, hi) => rpc("dash_read", { rid: id, mode, lo: lo || 800, hi: hi || 3500 }),
     sync: () => rpc("dash_sync", {}),
-    div3: () => rpc("dash_div3", {})
+    bank: d => rpc("dash_bank", { d })
   };
   // ---------- AI through the 'ai' Edge Function (Gemini); same interface the artifact gets from claude.ai ----------
   const toContents = input => (typeof input === "string" ? [{ role: "user", content: input }] : input).map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: String(m.content) }] }));
@@ -208,7 +208,7 @@ USERS = r"""
     const form = el("form", { class: "login-card" },
       el("div", { class: "brand", html: document.querySelector(".brand").innerHTML }),
       el("h2", { text: first ? "Профиль" : "Профильді өзгерту" }),
-      el("p", { class: "sub", text: "Жоспар осы деректерден құрылады: 41 апта, мақсат — Codeforces Expert (1600). Есептер мен рейтинг Codeforces пен acmp-тан өзі алынады." }),
+      el("p", { class: "sub", text: "Мақсат — Codeforces Expert (1600). Күн сайын рейтингіңізге сай өткен Div 4 / Div 3 / Div 2 раундтарынан 6 есеп беріледі. Есептер мен рейтинг Codeforces пен acmp-тан өзі алынады." }),
       first ? el("div", { class: "guide" },
         el("b", { text: "Тіркелгеннен кейін (2–3 минут):" }),
         el("ol", { class: "steps" },
