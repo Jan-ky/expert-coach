@@ -227,22 +227,13 @@ async function send(cfg: Record<string, string>, text: string, markup?: unknown)
 }
 
 // ---------- keyboards ----------
-// Persistent buttons under the chat input: tap instead of typing commands.
-const MAIN_KB = {
-  keyboard: [
-    [{ text: "📋 Бүгін" }, { text: "🔁 Upsolve" }, { text: "☑️ Чек-тізім" }],
-    [{ text: "⏱ Сағат" }, { text: "➕ Есеп" }, { text: "📊 Статус" }],
-    [{ text: "🏁 Жарыстар" }, { text: "🪜 Деңгей" }, { text: "👤 CF / acmp" }],
-  ],
-  resize_keyboard: true,
-  is_persistent: true,
-  input_field_placeholder: "Батырманы басыңыз немесе: 3 6 (сағат, есеп)",
-};
+// The commands live in Telegram's Menu button (setMyCommands); replies remove the old keyboard under the input.
+const MAIN_KB = { remove_keyboard: true };
 const BUTTONS: Record<string, string> = {
   "⏱ Сағат": "/hours", "➕ Есеп": "/plus", "☑️ Чек-тізім": "/check",
   "📋 Бүгін": "/today", "📊 Статус": "/status", "🔁 Upsolve": "/upsolve",
   "🏁 Жарыстар": "/contests", "🪜 Деңгей": "/plan", "👤 CF / acmp": "/cf",
-  // buttons of the old keyboard, still on some phones until the next message
+  // buttons of the old keyboard, still on some phones until it is removed
   "📘 Тақырып": "/today", "🗓 Жоспар": "/plan",
 };
 const rows = <T,>(a: T[], n: number) => { const out: T[][] = []; for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out; };
@@ -527,17 +518,20 @@ async function runCron(kind: Kind, force: boolean) {
 }
 
 // ---------- platform sync + contest notices (every 10 min) ----------
+// everything the old reply keyboard had, now in the Menu button
 const COMMANDS = [
-  { command: "start", description: "Батырмаларды көрсету" },
-  { command: "today", description: "Бүгінгі тапсырмалар" },
-  { command: "status", description: "Қазіргі жағдай" },
-  { command: "upsolve", description: "Жарыстардан шешпеген есептер" },
-  { command: "plan", description: "Деңгейлер" },
-  { command: "contests", description: "Жақын жарыстар" },
-  { command: "cf", description: "Codeforces және acmp" },
-  { command: "help", description: "Қалай қолдану керек" },
+  { command: "today", description: "📋 Бүгінгі есептер мен тапсырмалар" },
+  { command: "upsolve", description: "🔁 Жарыстардан шешпеген есептер" },
+  { command: "check", description: "☑️ Бүгінгі 3 қадам (чек-тізім)" },
+  { command: "hours", description: "⏱ Бүгінгі сағатты түзету" },
+  { command: "plus", description: "➕ Codeforces/acmp-тан тыс шешкен есеп" },
+  { command: "status", description: "📊 Қазіргі жағдай" },
+  { command: "contests", description: "🏁 Жақын жарыстар" },
+  { command: "plan", description: "🪜 Деңгейлер" },
+  { command: "cf", description: "👤 Codeforces және acmp" },
+  { command: "help", description: "❓ Қалай қолдану керек" },
 ];
-const COMMANDS_VERSION = 4;
+const COMMANDS_VERSION = 5;
 const WEBHOOK_VERSION = 2;
 const webhookUrl = () => `${(Deno.env.get("SUPABASE_URL") ?? "").replace(/^http:/, "https:")}/functions/v1/coach/telegram`;
 
@@ -615,12 +609,17 @@ async function runSync(force: boolean) {
     const hook = await tg(cfg, "setWebhook", { url: webhookUrl(), secret_token: cfg.webhook_secret, allowed_updates: ["message", "callback_query"] });
     if (hook?.ok) {
       xa.webhookVersion = WEBHOOK_VERSION;
-      await send(cfg, "🆕 Бот жаңартылды: енді командаларды жазудың қажеті жоқ — төмендегі батырмаларды басыңыз 👇\n\n" + HELP_SHORT, MAIN_KB);
+      await send(cfg, "🆕 Бот жаңартылды.\n\n" + HELP_SHORT, MAIN_KB);
     }
   }
-  if ((xa.kbVersion ?? 0) < 2) {
-    if (!oldSystem) xa.kbVersion = 2; // new accounts start on the new system: nothing to announce
-    else if (cfg.chat_id && cfg.telegram_token) { const res = await send(cfg, NEW_SYSTEM, MAIN_KB); if (res?.ok) xa.kbVersion = 2; }
+  // once per person: the new system (if they used the old one) and the keyboard moved into the Menu button
+  const kv = xa.kbVersion ?? 0;
+  if (kv < 3) {
+    if (kv < 2 && !oldSystem) xa.kbVersion = 3; // new accounts: nothing to announce
+    else if (cfg.chat_id && cfg.telegram_token) {
+      const res = await send(cfg, kv < 2 ? NEW_SYSTEM + "\n\n" + MENU_MOVED : MENU_MOVED, MAIN_KB);
+      if (res?.ok) xa.kbVersion = 3;
+    }
   }
   await putDoc("ext", ext);
   for (const t of msgs) await send(cfg, t);
@@ -629,24 +628,29 @@ async function runSync(force: boolean) {
 
 // ---------- telegram commands ----------
 const HELP_SHORT = [
-  "📋 Бүгін — бүгінгі 6 есеп: деңгейіңізге сай өткен Div 4 / Div 3 / Div 2 раундтарынан",
-  "🔁 Upsolve — қатысқан жарыстарыңыздан шешпеген есептер; шешсеңіз, өзі жабылады",
-  "☑️ Чек-тізім — бүгінгі 3 қадам",
-  "⏱ Сағат — Codeforces бойынша өзі бағаланады; керек болса бір басумен түзетіңіз",
-  "➕ Есеп — Codeforces/acmp-тан тыс шешкен есептер",
-  "📊 Статус · 🪜 Деңгей · 🏁 Жарыстар · 👤 CF / acmp",
+  "Барлық команда — жазу жолының сол жағындағы ☰ Menu батырмасында:",
+  "/today 📋 — бүгінгі 6 есеп: деңгейіңізге сай өткен Div 4 / Div 3 / Div 2 раундтарынан",
+  "/upsolve 🔁 — қатысқан жарыстарыңыздан шешпеген есептер; шешсеңіз, өзі жабылады",
+  "/check ☑️ — бүгінгі 3 қадам",
+  "/hours ⏱ — сағат Codeforces бойынша өзі бағаланады; керек болса түзетіңіз",
+  "/plus ➕ — Codeforces/acmp-тан тыс шешкен есептер",
+  "/status 📊 · /plan 🪜 деңгей · /contests 🏁 · /cf 👤",
+].join("\n");
+const MENU_MOVED = [
+  "☰ Батырмалар енді Menu ішінде: жазу жолының сол жағындағы «Menu» батырмасын басыңыз.",
+  "/today — бүгінгі есептер · /upsolve — upsolve · /check — чек-тізім · /status — статус",
+  "Сағат пен есепті бұрынғыдай жазуға болады: 3 6",
 ].join("\n");
 const NEW_SYSTEM = [
   "🆕 Жаңа жүйе: дайындық енді тек өткен Div 4 / Div 3 / Div 2 раундтарының есептерімен.",
   "• Күн сайын 07:00-де рейтингіңізге сай 6 есеп келеді, әрқайсысы бөлек раундтан.",
   "• 🔁 Upsolve — қатысқан жарыстарыңыздан (нақты не виртуал) шешпеген есептер. Шешсеңіз, тізімнен өзі түседі.",
   "• Дүйсенбі сайын бір виртуал раунд ұсынылады.",
-  "Тақырыптар жоспары мен сөздік алынып тасталды. Төмендегі батырмалар жаңартылды 👇",
+  "Тақырыптар жоспары мен сөздік алынып тасталды.",
 ].join("\n");
 const HELP = [
   "🤖 Expert-ке жол жаттықтырушысы",
   "",
-  "Төмендегі батырмаларды басыңыз:",
   HELP_SHORT,
   "",
   "Жылдам жазу (қаласаңыз):",
@@ -908,7 +912,7 @@ async function handleCommandRaw(text: string): Promise<string | Reply> {
       return lines.join("\n");
     }
     default:
-      return { text: "Төмендегі батырмаларды басыңыз 👇 немесе сағат пен есепті жазыңыз: 3 6", kb: MAIN_KB };
+      return { text: "☰ Menu батырмасын басыңыз (жазу жолының сол жағында) немесе сағат пен есепті жазыңыз: 3 6", kb: MAIN_KB };
   }
 }
 
