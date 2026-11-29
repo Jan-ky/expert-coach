@@ -1,4 +1,4 @@
-"""Creates the "Expert-ке жол" dashboard icon and Windows shortcuts (Desktop, Start menu, Startup).
+"""Creates the "Expert-ке жол" dashboard icon and Windows shortcuts (Desktop, Start menu).
 The shortcut opens the dashboard as its own app window in Google Chrome (Edge if Chrome is missing).
 Run:  python make_shortcuts.py          (create / update)
       python make_shortcuts.py --remove (delete the shortcuts)
@@ -25,8 +25,9 @@ APPDATA = os.environ["APPDATA"]
 TARGETS = [
     os.path.join(os.environ["USERPROFILE"], "Desktop"),
     os.path.join(APPDATA, r"Microsoft\Windows\Start Menu\Programs"),
-    os.path.join(APPDATA, r"Microsoft\Windows\Start Menu\Programs\Startup"),
 ]
+# no longer opened at Windows start-up (the user asked to turn that off); --remove still cleans an old one
+STARTUP = os.path.join(APPDATA, r"Microsoft\Windows\Start Menu\Programs\Startup")
 # the taskbar pin (only updated if the user pinned it; a new pin cannot be created from a script)
 PIN = os.path.join(APPDATA, r"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar")
 if os.path.exists(os.path.join(PIN, "Expert-ке жол.lnk")):
@@ -74,7 +75,7 @@ def create():
 
 
 def remove():
-    for folder in TARGETS:
+    for folder in TARGETS + [STARTUP]:
         p = os.path.join(folder, NAME + ".lnk")
         if os.path.exists(p):
             os.remove(p)
