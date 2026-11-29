@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ICON = os.path.join(HERE, "expert.ico")
-URL = "https://claude.ai/artifact/Eb5zFNT7sr1wxpo9ptYdwm"
+URL = "https://expert-coach-ivory.vercel.app"  # the web app (the old claude.ai artifact is no longer updated)
 NAME = "Expert-ке жол"
 CHROME_PATHS = [
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
