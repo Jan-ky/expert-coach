@@ -11,3 +11,5 @@ node_modules/
 .DS_Store
 Thumbs.db
 supabase/.temp/
+# private notes (kept on this computer only)
+docs/COACH_playbook.md
