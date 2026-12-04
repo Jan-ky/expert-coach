@@ -270,6 +270,9 @@ details.fold > .fold-b { padding: 0 20px 20px; }
 .m-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; }
 .m-foot .linkbtn { margin-left: auto; }
 .up-rv { flex: none; margin-right: 6px; }
+.inner-link { margin: 4px 0 0; text-align: center; }
+.back-link { margin: 0 0 -4px; }
+.hp-top { gap: 10px; }
 .up-h { margin: 16px 0 6px; font-size: .8125rem; color: var(--muted); }
 .bank-tools { display: grid; gap: 10px; margin-bottom: 12px; }
 .bank-tools .seg { justify-self: start; flex-wrap: wrap; }
@@ -561,7 +564,7 @@ svg text { font-family: var(--f-mono); }
   :root { --gut: 16px; }
   header.top { position: static; background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 0; }
   .top-in { flex-wrap: nowrap; min-height: 56px; padding-top: 0; gap: 12px; }
-  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; margin: 0; height: auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; overflow: visible;
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; margin: 0; height: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; overflow: visible;
     padding: 6px max(4px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
     background: color-mix(in srgb, var(--surface) 92%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); border-top: 1px solid var(--line); }
   nav.tabs button { flex-direction: column; justify-content: flex-start; gap: 3px; padding: 0; height: 50px; font-size: .6875rem; font-weight: 500; min-width: 0; }
@@ -628,9 +631,7 @@ svg text { font-family: var(--f-mono); }
     <nav class="tabs" role="tablist" aria-label="Бөлімдер">
       <button role="tab" data-view="today" aria-selected="true"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span><span>Бүгін</span></button>
       <button role="tab" data-view="helper" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.7 10.7c.7.6 1.2 1.4 1.2 2.3h5c0-.9.5-1.7 1.2-2.3A6 6 0 0 0 12 3z"/></svg></span><span>Көмекші</span></button>
-      <button role="tab" data-view="notes" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h10.5a1.5 1.5 0 0 1 1.5 1.5v15.5l-6-3.5-6 3.5V3.5z"/></svg></span><span>Жадынама</span></button>
       <button role="tab" data-view="contests" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 6h2.5a2 2 0 0 1-2 3.5"/><path d="M7 6H4.5a2 2 0 0 0 2 3.5"/></svg></span><span>Жарыстар</span></button>
-      <button role="tab" data-view="progress" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M5 16l4.5-5 4 3L20 6.5"/><path d="M15.5 6.5H20V11"/></svg></span><span>Прогресс</span></button>
     </nav>
     <div class="tools">
       <span class="status" id="saveState"><span class="dot" id="saveDot"></span><span id="saveText">Жүктелуде…</span></span>
@@ -650,19 +651,20 @@ svg text { font-family: var(--f-mono); }
       <div class="col">
         <div class="card o1" id="mission"></div>
         <div class="card o3" id="upsolveCard"></div>
-        <div class="card o6" id="coachCard"></div>
       </div>
       <div class="col">
         <div class="card o2" id="norm"></div>
         <div class="card o4" id="contestCard"></div>
       </div>
     </div>
+    <p class="inner-link"><button class="linkbtn" type="button" data-go="progress">Прогресс: рейтинг, графиктер, тарих →</button></p>
   </section>
 
   <!-- HELPER -->
   <section class="view" id="v-helper" hidden>
     <div class="hp-top">
     <div class="seg hp-mode" id="hpMode" role="group" aria-label="Көмекші түрі"><button type="button" data-m="search" aria-pressed="true">Іздеу</button><button type="button" data-m="problem" aria-pressed="false">Есеп бойынша</button></div>
+    <button class="btn ghost sm" type="button" data-go="notes">Жадынама</button>
     <div class="seg" id="codeSw" role="group" aria-label="Бағдарламалау тілі" title="Көмекші қай тілде код жазып, синтаксисті түсіндіреді"><button type="button" data-c="cpp">C++</button><button type="button" data-c="c">C</button></div>
     </div>
     <div class="card" id="srchCard">
@@ -688,6 +690,7 @@ svg text { font-family: var(--f-mono); }
 
   <!-- NOTES -->
   <section class="view" id="v-notes" hidden>
+    <p class="back-link"><button class="linkbtn" type="button" data-go="helper">← Көмекші</button></p>
     <div class="card">
       <div class="card-h"><div><h2>Жадынама</h2><p class="sub">Көмекшіден үйренген ұғымдарыңыздың қысқа конспектісі.</p></div><span class="chip" id="notesCount"></span></div>
       <div class="notes-tools">
@@ -730,6 +733,7 @@ svg text { font-family: var(--f-mono); }
 
   <!-- PROGRESS -->
   <section class="view" id="v-progress" hidden>
+    <p class="back-link"><button class="linkbtn" type="button" data-go="today">← Бүгін</button></p>
     <div class="kpis" id="kpis"></div>
     <div class="card">
       <div class="card-h"><div><h2>Рейтинг пен жоспар</h2><p class="sub">Тұтас сызық — нақты рейтинг, үзік сызық — жоспар.</p></div></div>
@@ -738,10 +742,6 @@ svg text { font-family: var(--f-mono); }
     <div class="card">
       <div class="card-h"><div><h2>Апта сайынғы есептер</h2><p class="sub">Баған — шешілген есеп, сызық — аптаның мақсаты.</p></div><span class="chip" id="weeksChip"></span></div>
       <div class="chart-wrap"><svg id="weekChart" viewBox="0 0 900 190" role="img" aria-label="Апталық есептер графигі"></svg></div>
-    </div>
-    <div class="card">
-      <div class="card-h"><div><h2>Жетістіктер</h2><p class="sub" id="badgeSub"></p></div></div>
-      <div class="badges" id="badges"></div>
     </div>
     <div class="card">
       <div class="card-h">
@@ -1112,7 +1112,7 @@ svg text { font-family: var(--f-mono); }
   let coachOpen = false;
   const KIND = { "таңғы": "таңғы", "түскі": "түскі", "кешкі": "кешкі", "апталық": "апталық" };
   function renderCoachCard() {
-    const box = $("coachCard"); box.textContent = "";
+    const box = $("coachCard"); if (!box) return; box.textContent = "";
     let when = "";
     if (coach && coach.updated) { const d = String(coach.updated).slice(0, 10), t = String(coach.updated).slice(11, 16); when = (d === iso(today()) ? t : fmt(parseISO(d)) + ", " + t) + (coach.kind ? " · " + (KIND[coach.kind] || coach.kind) : ""); }
     box.append(cardHead("Жаттықтырушы", when || "07:00, 15:00 және 19:00-де Telegram-ға жазады"));
@@ -1141,10 +1141,6 @@ svg text { font-family: var(--f-mono); }
     if (!c) { box.append(el("p", { class: "empty", text: "Жақын арада Div. 2–4 жарысы жоқ. Сенбі 17:00-де AtCoder Beginner Contest болады." })); return; }
     const tip = /Div\. 4/.test(c.name) ? "Сізге ең қолайлы деңгей: A–D есептерге тырысыңыз." : /Div\. 3/.test(c.name) ? "A, B, C есептеріне назар аударыңыз." : /Educational/.test(c.name) ? "A, B есептері сіздің деңгейіңізге сай." : "A және B есептеріне назар аударыңыз, қалғанын кейін upsolve.";
     box.append(el("div", { class: "cd", text: countdown(c.start) }), el("div", { class: "cn", text: c.name }), el("div", { class: "cm", text: fmtSec(c.start) + " · " + Math.round(c.dur / 360) / 10 + " сағ" }), el("p", { class: "tip", text: tip }));
-    if (p && p.rated) {
-      const r2 = p.rows.find(r => r.k === 2) || p.rows.find(r => r.k === 1);
-      if (r2) box.append(el("button", { class: "linkbtn pred-l", type: "button", onclick: () => go("contests"), text: fillT("{k} есеп шешсеңіз ≈ {d} · болжам →", { k: r2.k, d: sgn(r2.d50 + p.rm.bonus) }) }));
-    }
     box.append(el("div", { class: "actions c-act" },
       el("a", { class: "btn sm", href: "https://codeforces.com/contestRegistration/" + c.id, target: "_blank", rel: "noopener", text: "Тіркелу ↗" }),
       el("a", { class: "btn sm ghost", href: "https://codeforces.com/contests/" + c.id, target: "_blank", rel: "noopener", text: "Жарыс беті" })));
@@ -1258,7 +1254,7 @@ svg text { font-family: var(--f-mono); }
     $("weeksChip").textContent = past ? "Мақсат орындалды: " + hit + "/" + past + " апта" : "1-апта 16 қарашада басталады";
   }
   function renderBadges(m) {
-    const box = $("badges"); box.textContent = "";
+    const box = $("badges"); if (!box) return; box.textContent = "";
     const cfx = (ext && ext.cf) || {}, total = +cfx.solvedTotal || 0, maxR = Math.max(+cfx.maxRating || 0, ...state.ratings.map(r => r.rating));
     const contests = state.ratings.filter(r => r.src === "cf" || r.contestId).length;
     const B = [
@@ -1424,12 +1420,6 @@ svg text { font-family: var(--f-mono); }
       up.append(el("div", { class: "up-h" },
         el("div", null, el("b", { text: c.name }), el("div", { class: "cm", text: fmtSec(c.start) + " · " + (p ? KIND_LABEL[p.kind] + " · " : "") + Math.round(c.dur / 360) / 10 + " сағ · " + countdown(c.start) + " қалды" })),
         meta));
-      if (p && p.rows.length) {
-        if (i === 0) {
-          up.append(predTable(p));
-          up.append(el("p", { class: "sub", style: "margin-top:10px", text: p.rated && p.rm.bonus ? fillT("Бонус (+{b}) қосылған. Сұр сандар — әдеттегі аралық.", { b: p.rm.bonus }) : "Сұр сандар — әдеттегі аралық." }));
-        } else { const d = el("details", { class: "disc" }, el("summary", { text: "Болжам кестесі" })); d.append(predTable(p)); up.append(d); }
-      } else if (p) up.append(el("p", { class: "empty", style: "margin-top:8px", text: "Бұл түрдегі жарыс үшін болжам кестесі жоқ." }));
       box.append(up);
     });
   }
@@ -2348,12 +2338,14 @@ svg text { font-family: var(--f-mono); }
     if (raw === "problems" && missionMode !== "bank") { missionMode = "bank"; bankDiv = bankDiv || metrics().stage.slots[0][0]; renderMission(metrics()); }
     if (raw === "upsolve") setTimeout(() => scrollToCard("upsolveCard"), 60);
     VIEWS.forEach(x => { $("v-" + x).hidden = x !== v; });
-    document.querySelectorAll("nav.tabs button").forEach(b => { const on = b.dataset.view === v; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
+    const tabV = v === "notes" ? "helper" : v === "progress" ? "today" : v;
+    document.querySelectorAll("nav.tabs button").forEach(b => { const on = b.dataset.view === tabV; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
     if (v === "contests") initContestsTab();
     if (v === "today") renderHero(metrics());
   }
   function go(v) { if (location.hash !== "#" + v) location.hash = v; else show(v); window.scrollTo({ top: 0 }); }
   document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => go(b.dataset.view)));
+  document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
   document.querySelector("nav.tabs").addEventListener("keydown", e => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     const bs = [...document.querySelectorAll("nav.tabs button")], i = bs.indexOf(document.activeElement);
