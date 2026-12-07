@@ -2,14 +2,14 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Unbounded:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
-/* Layout: a thin header, then the hero (where I stand on the road to 1600), then a wide "do" column
-   (mission, coach) beside a narrow "signals" column (quota, next contest, words).
+/* Layout: a left sidebar on wide screens, a top bar + bottom tab bar on phones. Today = a compact status strip,
+   one "plan of the day" (problems → upsolve → review) and a narrow column of signals (contest, quota, schedule).
    Codeforces rank colours are the only loud colour system; everything else is cool grey and Expert blue.
-   Display face only on numbers that matter (rating, counts, countdown); Inter for words; JetBrains Mono for ids and data. */
+   Inter for words and big numbers; JetBrains Mono for ids and data. */
 :root {
-  --bg: #f3f5f9;
+  --bg: #f4f6fa;
   --surface: #ffffff;
   --surface-2: #f5f7fa;
   --raised: #ffffff;
@@ -33,10 +33,10 @@
   /* the hero is a night-blue panel in both themes */
   --hero-bg: #0e1631; --hero-bg-2: #1c2a5a; --hero-ink: #eef2ff; --hero-muted: #9ca8cc; --hero-line: rgba(255, 255, 255, .11);
   --h-newbie: #b4bbc7; --h-pupil: #63d585; --h-specialist: #4adbcf; --h-expert: #9aaeff; --h-target: #ffc46b;
-  --f-display: "Unbounded", "Inter", system-ui, sans-serif;
+  --f-display: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --f-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
-  --r-lg: 16px; --r: 12px; --r-sm: 8px;
+  --r-lg: 14px; --r: 12px; --r-sm: 8px;
   --gut: 24px;
 }
 @media (prefers-color-scheme: dark) {
@@ -89,33 +89,61 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
 .wrap { max-width: 1200px; margin: 0 auto; padding-left: max(var(--gut), env(safe-area-inset-left, 0px)); padding-right: max(var(--gut), env(safe-area-inset-right, 0px)); }
 .eyebrow { font-size: .6875rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
 
-/* ---------- header ---------- */
-header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 6; background: color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); border-bottom: 1px solid var(--line); }
-.top-in { display: flex; align-items: center; gap: 8px 28px; min-height: 60px; }
+/* ---------- header: a left sidebar on wide screens; a top bar + a bottom tab bar on phones ---------- */
+header.top { z-index: 6; background: var(--surface); }
+.top-in { display: flex; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); flex: none; border-radius: 8px; }
 .brand:hover { text-decoration: none; }
 .brand svg { flex: none; display: block; }
 .brand b { font-family: var(--f-body); font-weight: 650; font-size: 1rem; letter-spacing: -.015em; white-space: nowrap; }
-nav.tabs { display: flex; align-self: stretch; gap: 2px; min-width: 0; }
-nav.tabs button { position: relative; display: flex; align-items: center; border: 0; background: none; padding: 0 12px; font-size: .875rem; font-weight: 500; color: var(--muted); white-space: nowrap; }
-nav.tabs button .ti { display: none; }
+.top-title { display: none; margin: 0; font-size: 1.125rem; font-weight: 700; letter-spacing: -.015em; }
+nav.tabs { display: flex; min-width: 0; }
+nav.tabs button { position: relative; display: flex; align-items: center; border: 0; background: none; color: var(--muted); font-weight: 500; white-space: nowrap; transition: background-color .12s, color .12s; }
+nav.tabs button .ti { display: grid; place-items: center; flex: none; }
+nav.tabs button .ti svg { width: 20px; height: 20px; }
 nav.tabs button:hover { color: var(--ink); }
-nav.tabs button[aria-selected="true"] { color: var(--ink); }
-nav.tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0; background: var(--accent); }
-nav.tabs button:focus-visible { outline-offset: -4px; border-radius: 8px; }
-.tools { margin-left: auto; display: flex; align-items: center; gap: 10px; flex: none; }
-.status { display: flex; align-items: center; gap: 7px; font-size: .75rem; color: var(--muted); max-width: 240px; }
+nav.tabs button:focus-visible { outline-offset: -3px; border-radius: 10px; }
+.tools { display: flex; align-items: center; gap: 10px; flex: none; }
+.status { display: flex; align-items: center; gap: 7px; font-size: .75rem; color: var(--muted); max-width: 240px; min-width: 0; }
 .status #saveText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .status:has(.dot.cloud) #saveText { display: none; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; }
 .dot.cloud { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 18%, transparent); }
 .dot.local { background: var(--warn); } .dot.err { background: var(--bad); }
-.icon-btn { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; border: 1px solid var(--line-2); background: var(--surface); color: var(--muted); }
+.icon-btn { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface); color: var(--muted); }
 .icon-btn:hover { color: var(--ink); background: var(--surface-2); }
 .icon-btn svg { width: 15px; height: 15px; }
 .icon-btn.spin svg { animation: spin 1s linear infinite; }
 .icon-btn[disabled] { opacity: .7; }
 @keyframes spin { to { transform: rotate(360deg); } }
+@media (min-width: 980px) {
+  body { padding-left: 240px; }
+  header.top { position: fixed; top: 0; bottom: 0; left: 0; width: 240px; border-right: 1px solid var(--line); }
+  .top-in { flex-direction: column; height: 100%; padding: 20px 14px 16px !important; max-width: none; }
+  .brand { padding: 0 8px 22px; }
+  nav.tabs { flex-direction: column; gap: 2px; }
+  nav.tabs button { gap: 12px; height: 42px; padding: 0 12px; border-radius: 10px; font-size: .9375rem; }
+  nav.tabs button:hover { background: var(--surface-2); }
+  nav.tabs button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  nav.tabs .tab-more { order: 9; }
+  .tools { margin-top: auto; padding: 14px 8px 0; border-top: 1px solid var(--line); justify-content: space-between; }
+  .mob-only { display: none !important; }
+}
+@media (max-width: 979px) {
+  header.top { position: sticky; top: env(safe-area-inset-top, 0px); background: var(--bg); } /* no backdrop-filter here: it would trap the fixed tab bar inside the header */
+  .top-in { align-items: center; gap: 12px; min-height: 58px; }
+  .brand b { display: none; }
+  .top-title { display: block; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 6px max(4px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
+    background: color-mix(in srgb, var(--surface) 94%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); border-top: 1px solid var(--line); }
+  nav.tabs .side-only { display: none; }
+  nav.tabs button { flex-direction: column; justify-content: flex-start; gap: 3px; height: 52px; padding: 0; font-size: .6875rem; min-width: 0; }
+  nav.tabs button > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  nav.tabs button .ti { width: 56px; height: 30px; border-radius: 99px; transition: background-color .15s; }
+  nav.tabs button[aria-selected="true"] { color: var(--ink); font-weight: 600; }
+  nav.tabs button[aria-selected="true"] .ti { background: var(--accent-soft); color: var(--accent); }
+}
 
 /* ---------- controls ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid transparent; background: var(--accent); color: var(--accent-ink); font-size: .875rem; font-weight: 600; white-space: nowrap; text-decoration: none !important; transition: background-color .12s, border-color .12s, color .12s; }
@@ -195,44 +223,84 @@ details.fold > summary .chev { color: var(--faint); }
 details.fold > summary:hover .chev { color: var(--ink); }
 details.fold > .fold-b { padding: 0 20px 20px; }
 
-/* ---------- hero ---------- */
-.hero { position: relative; overflow: hidden; border-radius: var(--r-lg); padding: 24px 28px 18px; color: var(--hero-ink); background: radial-gradient(120% 150% at 100% 0%, var(--hero-bg-2) 0%, var(--hero-bg) 60%); }
-.hero-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 22px 40px; }
-.hero .eyebrow { color: var(--hero-muted); }
-.hero .eyebrow .handle { text-transform: none; letter-spacing: .02em; }
-.hero-rating { display: flex; align-items: baseline; gap: 12px; margin-top: 8px; }
-.hero-rating .v { font-family: var(--f-display); font-weight: 600; font-size: clamp(2.75rem, 6vw, 3.75rem); line-height: .95; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.hero-rating .rk { font-weight: 600; font-size: 1rem; }
-.hero-to { margin-top: 10px; font-size: .9375rem; color: var(--hero-muted); }
-.hero-to b { color: var(--hero-ink); font-weight: 600; }
-.hero-to b.g { color: var(--h-expert); }
-.hero-facts { display: grid; grid-template-columns: repeat(4, auto); margin: 0; }
-.hero-facts > div { display: grid; gap: 3px; align-content: start; padding: 0 24px; border-left: 1px solid var(--hero-line); min-width: 0; }
-.hero-facts > div:first-child { padding-left: 0; border-left: 0; }
-.hero-facts dt { font-size: .6875rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--hero-muted); }
-.hero-facts dd { margin: 0; font-family: var(--f-display); font-weight: 500; font-size: 1.1875rem; line-height: 1.25; letter-spacing: -.02em; white-space: nowrap; }
-.hero-facts small { font-size: .75rem; color: var(--hero-muted); max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hero-facts .st-on { color: var(--h-pupil); } .hero-facts .st-behind { color: var(--h-target); } .hero-facts .st-ahead { color: var(--h-specialist); }
-.tri { display: inline-block; width: 0; height: 0; margin-right: 5px; vertical-align: 1px; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 6px solid var(--h-target); }
-.ladder { position: relative; margin-top: 14px; padding: 26px 0 36px; }
-.ladder .track { position: relative; height: 8px; border-radius: 99px; overflow: hidden; background: var(--hero-line); }
+/* ---------- status strip: where I stand on the road to 1600 ---------- */
+.hero { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px 20px 16px; box-shadow: var(--shadow); }
+.hs-top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 28px; }
+.hs-r { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.hs-r .v { font-weight: 700; font-size: 2.25rem; line-height: 1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.hs-r .rk { font-weight: 600; font-size: .9375rem; }
+.hs-r .h { font-size: .75rem; color: var(--faint); font-family: var(--f-mono); }
+.hs-goal { font-size: .875rem; color: var(--muted); }
+.hs-goal b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.hs-goal b.g { color: var(--expert); }
+.hs-facts { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.hs-chip { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 99px; font-size: .8125rem; color: var(--muted); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); white-space: nowrap; }
+.hs-chip b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.hs-chip.behind { background: var(--warn-bg); color: var(--warn); box-shadow: none; }
+.hs-chip.ahead, .hs-chip.on { background: var(--ok-bg); color: var(--ok); box-shadow: none; }
+.hs-chip.behind b, .hs-chip.ahead b, .hs-chip.on b { color: inherit; }
+.ladder { position: relative; margin-top: 16px; padding-bottom: 18px; }
+.ladder .track { position: relative; height: 8px; border-radius: 99px; overflow: hidden; background: var(--sunken); }
 .ladder .bands { position: absolute; inset: 0; display: flex; }
-.ladder .bands.dim { opacity: .32; }
+.ladder .bands.dim { opacity: .28; }
 .ladder .band { height: 100%; }
-.ladder .cp { position: absolute; top: 26px; width: 2px; height: 8px; margin-left: -1px; background: var(--hero-bg); opacity: .8; }
-.ladder .cpl { position: absolute; top: 42px; transform: translateX(-50%); text-align: center; font-size: .6875rem; line-height: 1.3; color: var(--hero-muted); white-space: nowrap; }
-.ladder .cpl b { display: block; font-family: var(--f-mono); font-size: .75rem; font-weight: 600; color: var(--hero-ink); }
-.ladder .cpl.end b { color: var(--h-expert); }
-.ladder .me { position: absolute; top: 20px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--hero-ink); box-shadow: 0 0 0 4px var(--hero-bg), 0 0 0 5.5px rgba(255, 255, 255, .35); }
-.ladder .mel { position: absolute; top: 0; transform: translateX(-50%); font-size: .75rem; font-weight: 600; white-space: nowrap; }
-.ladder .mel.left { transform: none; } .ladder .mel.right { transform: translateX(-100%); }
-.ladder .tg { position: absolute; top: 17px; margin-left: -5px; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid var(--h-target); }
+.ladder .me { position: absolute; top: -4px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 3px var(--ink); }
+.ladder .tg { position: absolute; top: -6px; margin-left: -5px; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid var(--warn); }
+.ladder .tk { position: absolute; top: 14px; transform: translateX(-50%); font-family: var(--f-mono); font-size: .6875rem; color: var(--faint); }
+.ladder .tk.g { color: var(--expert); font-weight: 600; }
 
 /* ---------- today ---------- */
-.today-grid { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
-/* both columns end on one line: the last card of the shorter column grows to fill the gap */
+.today-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .today-grid .col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-.today-grid .col > .card:last-child { flex: 1 1 auto; }
+/* plan of the day: three steps, the current one open */
+.plan { padding: 0; overflow: hidden; }
+.plan-h { display: flex; align-items: center; gap: 14px; padding: 18px 20px 14px; }
+.plan-h > div:first-child { flex: 1; min-width: 0; }
+.plan-h h2 { font-size: 1.125rem; }
+.ring { width: 42px; height: 42px; flex: none; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--accent) var(--p, 0%), var(--sunken) 0); }
+.ring.done { background: var(--ok); }
+.ring b { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); font-family: var(--f-mono); font-size: .75rem; font-weight: 700; }
+.pstep { border-top: 1px solid var(--line); }
+.pstep-h { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 10px 20px; border: 0; background: none; text-align: left; color: var(--ink); }
+.pstep-h:hover { background: var(--surface-2); }
+.pstep-h:focus-visible { outline-offset: -3px; }
+.pstep-n { width: 26px; height: 26px; flex: none; border-radius: 50%; border: 1.5px solid var(--line-2); display: grid; place-items: center; font-size: .75rem; font-weight: 700; color: var(--muted); }
+.pstep-n svg { width: 13px; height: 13px; }
+.pstep.cur .pstep-n { border-color: var(--accent); color: var(--accent); }
+.pstep.done .pstep-n { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+.pstep-t { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.pstep-t b { font-size: .9375rem; font-weight: 600; }
+.pstep-t small { font-size: .75rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pstep.done .pstep-t b { color: var(--muted); }
+.pstep-c { font-family: var(--f-mono); font-size: .8125rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.pstep-h .chev { color: var(--faint); transform: translateY(-2px) rotate(45deg); }
+.pstep.open .pstep-h .chev { transform: translateY(1px) rotate(-135deg); }
+.pstep-b { padding: 0 20px 18px 58px; }
+.pstep-b .plist { margin-top: -4px; }
+.pstep-b .empty { margin-bottom: 4px; }
+.rv-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface); text-align: left; color: var(--ink); }
+.rv-btn:hover { border-color: var(--accent); }
+.rv-btn .box { width: 22px; height: 22px; flex: none; border-radius: 6px; border: 1.5px solid var(--line-2); display: grid; place-items: center; color: var(--surface); }
+.rv-btn .box svg { width: 13px; height: 13px; }
+.rv-btn[aria-pressed="true"] .box { background: var(--ok); border-color: var(--ok); }
+.rv-btn span:last-child { display: grid; gap: 2px; font-size: .875rem; font-weight: 600; }
+.rv-btn small { font-size: .75rem; font-weight: 400; color: var(--muted); }
+/* the "more" screen and other lists of links */
+.grp { margin: 6px 4px -10px; font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+.list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow); }
+.li { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 10px 16px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; color: var(--ink); }
+.list > .li:first-child { border-top: 0; }
+button.li:hover { background: var(--surface-2); }
+.li-ic { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
+.li-ic svg { width: 19px; height: 19px; }
+.li-t { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.li-t b { font-size: .9375rem; font-weight: 600; }
+.li-t small { font-size: .8125rem; color: var(--muted); }
+.li-ar { color: var(--faint); font-size: 1.25rem; line-height: 1; }
+.li.danger .li-ic { background: var(--bad-bg); color: var(--bad); }
+.li.danger .li-t b { color: var(--bad); }
+.li .seg { margin-left: auto; }
+.pg-seg { justify-self: start; }
 .rich code.ic { font-family: var(--f-mono); font-size: .88em; padding: 1px 5px; border-radius: 5px; background: var(--sunken); }
 .rich .mth { font-family: var(--f-mono); font-size: .92em; white-space: nowrap; }
 .segs { display: flex; gap: 4px; margin: -4px 0 14px; }
@@ -312,16 +380,6 @@ details.fold > .fold-b { padding: 0 20px 20px; }
 .m-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; }
 .m-foot .linkbtn { margin-left: auto; }
 .up-rv { flex: none; margin-right: 6px; }
-.inner-link { margin: 4px 0 0; text-align: center; }
-.go-card { display: flex; align-items: center; gap: 14px; width: 100%; margin: 4px 0 0; padding: 14px 18px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; transition: background-color .12s, border-color .12s; }
-.go-card:hover { background: var(--surface-2); border-color: var(--accent); }
-.go-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.go-ic { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
-.go-tx { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
-.go-tx b { font-size: .9375rem; font-weight: 600; }
-.go-tx small { font-size: .8125rem; color: var(--muted); }
-.go-ar { font-size: 1.25rem; color: var(--accent); transition: transform .12s; }
-.go-card:hover .go-ar { transform: translateX(3px); }
 /* schedule */
 .sk-problems { --sk: var(--accent); } .sk-contest { --sk: var(--bad); } .sk-virtual { --sk: var(--warn); } .sk-upsolve { --sk: var(--ok); }
 .sk-theory { --sk: var(--specialist); } .sk-team { --sk: var(--expert); } .sk-rest { --sk: var(--faint); }
@@ -652,60 +710,37 @@ svg text { font-family: var(--f-mono); }
 }
 
 /* ---------- responsive ---------- */
-@media (max-width: 1099px) {
-  .hero-facts > div { padding: 0 16px; }
-}
 @media (max-width: 979px) {
-  .top-in { flex-wrap: wrap; padding-top: 6px; }
-  .tools { order: 2; }
-  nav.tabs { order: 3; flex: 1 0 100%; height: 44px; overflow-x: auto; scrollbar-width: none; margin-inline: -12px; }
-  nav.tabs::-webkit-scrollbar { display: none; }
-  .today-grid { grid-template-columns: 1fr; }
-  .today-grid .col { display: contents; }
-  .o1 { order: 1; } .o2 { order: 2; } .o3 { order: 3; } .o4 { order: 4; } .o5 { order: 5; } .o6 { order: 6; }
+  main { padding-block: 4px calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .toast { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+  .today-grid { grid-template-columns: 1fr; gap: 16px; }
+  .today-grid .col { gap: 16px; }
   .grid2 { grid-template-columns: 1fr; }
   .phases { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
-  .hero-facts { grid-template-columns: repeat(2, auto); gap: 14px 0; }
-  .hero-facts > div:nth-child(odd) { padding-left: 0; border-left: 0; }
 }
 @media (max-width: 719px) {
-  :root { --gut: 16px; }
-  header.top { position: static; background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 0; }
-  .top-in { flex-wrap: nowrap; min-height: 56px; padding-top: 0; gap: 12px; }
-  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; margin: 0; height: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; overflow: visible;
-    padding: 6px max(4px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
-    background: color-mix(in srgb, var(--surface) 92%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); border-top: 1px solid var(--line); }
-  nav.tabs button { flex-direction: column; justify-content: flex-start; gap: 3px; padding: 0; height: 50px; font-size: .6875rem; font-weight: 500; min-width: 0; }
-  nav.tabs button > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-  nav.tabs button .ti { display: grid; place-items: center; width: 52px; height: 28px; border-radius: 99px; transition: background-color .15s; }
-  nav.tabs button .ti svg { width: 20px; height: 20px; }
-  nav.tabs button[aria-selected="true"] { color: var(--ink); font-weight: 600; }
-  nav.tabs button[aria-selected="true"] .ti { background: var(--accent-soft); color: var(--accent); }
-  nav.tabs button[aria-selected="true"]::after { display: none; }
-  main { padding-block: 4px calc(92px + env(safe-area-inset-bottom, 0px)); }
-  .view { gap: 16px; }
-  .today-grid .col { gap: 16px; }
-  .toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  :root { --gut: 14px; }
+  .view { gap: 14px; }
   .card { padding: 16px; border-radius: 14px; }
-  .srch-row, .chat-in { bottom: calc(62px + env(safe-area-inset-bottom, 0px)); margin-inline: -16px; margin-bottom: -16px; padding: 10px 16px 12px; border-radius: 0 0 14px 14px; }
+  .srch-row, .chat-in { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); margin-inline: -16px; margin-bottom: -16px; padding: 10px 16px 12px; border-radius: 0 0 14px 14px; }
   details.fold > summary { padding: 16px; }
   details.fold > .fold-b { padding: 0 16px 16px; }
-  .hero { padding: 20px 18px 14px; border-radius: 14px; }
-  .hero-top { gap: 18px; }
-  .hero-facts { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hero-facts > div { padding: 0 0 0 14px; }
-  .hero-facts dd { font-size: 1.0625rem; }
-  .hero-facts small { max-width: 100%; }
-  .ladder .cpl span { display: none; }
+  .hero { padding: 16px 16px 12px; }
+  .hs-r .v { font-size: 2rem; }
+  .hs-facts { margin-left: 0; width: 100%; }
+  .plan-h { padding: 16px 16px 12px; }
+  .pstep-h { padding: 10px 16px; }
+  .pstep-b { padding: 0 12px 14px; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .kpi { padding: 14px; }
   .kpi .v { font-size: 1.375rem; }
   .plist, .checks, .wlist5, .mk-list, .cprob, .words { margin-inline: -8px; }
-  .pr-a { grid-template-columns: 20px minmax(0, 1fr) auto; gap: 10px; padding: 9px 8px; }
+  .pstep-b .plist { margin-inline: -4px; }
+  .pr-a { grid-template-columns: 20px minmax(0, 1fr) auto; gap: 10px; padding: 10px 8px; }
   .pr.wk .pr-a { grid-template-columns: 20px minmax(0, 1fr) auto; }
   .pr-id, .pr-cnt { display: none; }
   .pr-nm .pid-m { display: inline; }
-  .pr-help { width: 32px; height: 32px; margin-right: 2px; }
+  .pr-help { width: 36px; height: 36px; margin-right: 2px; }
   .trow { grid-template-columns: minmax(0, 1fr) 52px 70px; row-gap: 6px; }
   .trow .bar { grid-column: 1 / -1; grid-row: 2; }
   .cp-row { grid-template-columns: 24px minmax(0, 1fr) auto; }
@@ -723,10 +758,8 @@ svg text { font-family: var(--f-mono); }
   .ask-row input, .srch-row textarea { flex-basis: 100%; }
   .ask-row .btn { flex: 1; }
   .msg-b { max-width: 100%; }
-  .brand b { font-size: .875rem; }
-}
-@media (max-width: 359px) {
-  .brand b { display: none; }
+  .li .seg { flex: 1 1 100%; margin-left: 50px; }
+  .li:has(.seg) { flex-wrap: wrap; }
 }
 </style>
 
@@ -736,16 +769,19 @@ svg text { font-family: var(--f-mono); }
       <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x=".5" y=".5" width="27" height="27" rx="7.5" fill="var(--surface-2)" stroke="var(--line-2)"/><rect x="7.4" y="15.5" width="3.2" height="5.5" rx="1" fill="var(--faint)"/><rect x="12.4" y="11.5" width="3.2" height="9.5" rx="1" fill="var(--muted)"/><rect x="17.4" y="7" width="3.2" height="14" rx="1" fill="var(--accent)"/></svg>
       <b>Expert-ке жол</b>
     </a>
+    <h1 class="top-title" id="topTitle">Бүгін</h1>
     <nav class="tabs" role="tablist" aria-label="Бөлімдер">
       <button role="tab" data-view="today" aria-selected="true"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span><span>Бүгін</span></button>
-      <button role="tab" data-view="schedule" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17"/><path d="M8 3v4M16 3v4"/></svg></span><span>Кесте</span></button>
-      <button role="tab" data-view="helper" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.7 10.7c.7.6 1.2 1.4 1.2 2.3h5c0-.9.5-1.7 1.2-2.3A6 6 0 0 0 12 3z"/></svg></span><span>Көмекші</span></button>
+      <button role="tab" data-view="progress" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11"/><path d="M10 20V5"/><path d="M16 20v-6"/><path d="M21 20H3"/></svg></span><span>Прогресс</span></button>
       <button role="tab" data-view="contests" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 6h2.5a2 2 0 0 1-2 3.5"/><path d="M7 6H4.5a2 2 0 0 0 2 3.5"/></svg></span><span>Жарыстар</span></button>
+      <button role="tab" data-view="helper" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.7 10.7c.7.6 1.2 1.4 1.2 2.3h5c0-.9.5-1.7 1.2-2.3A6 6 0 0 0 12 3z"/></svg></span><span>Көмекші</span></button>
+      <button role="tab" data-view="schedule" aria-selected="false" class="side-only"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17"/><path d="M8 3v4M16 3v4"/></svg></span><span>Кесте</span></button>
+      <button role="tab" data-view="notes" aria-selected="false" class="side-only"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7.5h6M9 11h4"/></svg></span><span>Жадынама</span></button>
+      <button role="tab" data-view="more" aria-selected="false" class="tab-more"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg></span><span>Тағы</span></button>
     </nav>
     <div class="tools">
       <span class="status" id="saveState"><span class="dot" id="saveDot"></span><span id="saveText">Жүктелуде…</span></span>
       <button class="icon-btn" id="syncBtn" type="button" title="Codeforces пен acmp-ты қазір тексеру"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span class="sr">Тексеру</span></button>
-      <div class="seg xs" id="langSw" role="group" aria-label="Language"><button type="button" data-l="kk">ҚАЗ</button><button type="button" data-l="ru">РУС</button><button type="button" data-l="en">ENG</button></div>
     </div>
   </div>
 </header>
@@ -758,25 +794,47 @@ svg text { font-family: var(--f-mono); }
     <div class="hero" id="hero"></div>
     <div class="today-grid">
       <div class="col">
-        <div class="card o1" id="mission"></div>
-        <div class="card o3" id="upsolveCard"></div>
-        <div class="card o5" id="sprintCard"></div>
+        <div class="card plan" id="plan"></div>
       </div>
       <div class="col">
-        <div class="card o1" id="todaySched"></div>
-        <div class="card o2" id="norm"></div>
-        <div class="card o4" id="contestCard"></div>
+        <div class="card" id="contestCard"></div>
+        <div class="card" id="norm"></div>
+        <div class="card" id="todaySched"></div>
       </div>
     </div>
-    <button class="go-card" type="button" data-go="progress">
-      <span class="go-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span>
-      <span class="go-tx"><b>Прогресс</b><small>Вехалар, келесі меже, графиктер</small></span>
-      <span class="go-ar" aria-hidden="true">→</span>
-    </button>
+  </section>
+
+  <!-- PRACTICE: sprint + the problem bank -->
+  <section class="view" id="v-practice" hidden>
+    <p class="back-link mob-only"><button class="linkbtn" type="button" data-back="more">← Тағы</button></p>
+    <div class="card" id="sprintCard"></div>
+    <div class="card" id="bankCard"></div>
+  </section>
+
+  <!-- MORE -->
+  <section class="view" id="v-more" hidden>
+    <p class="grp">Жаттығу</p>
+    <div class="list">
+      <button class="li" type="button" data-go="practice"><span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9.5 2.5h5"/></svg></span><span class="li-t"><b>Спринт</b><small>60 минут · 3 жаңа есеп</small></span><span class="li-ar" aria-hidden="true">›</span></button>
+      <button class="li" type="button" id="moreBank"><span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="4" height="17" rx="1"/><rect x="10" y="3.5" width="4" height="17" rx="1"/><path d="M16.2 5.2l3.7-1 3.6 15.6-3.8 1z"/></svg></span><span class="li-t"><b>Есептер банкі</b><small>Div 4 / 3 / 2 раундтарының есептері</small></span><span class="li-ar" aria-hidden="true">›</span></button>
+      <button class="li" type="button" id="moreVirtual"><span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span><span class="li-t"><b>Виртуал раунд</b><small>Аптаның раунды</small></span><span class="li-ar" aria-hidden="true">›</span></button>
+    </div>
+    <p class="grp">Жоспарлау</p>
+    <div class="list">
+      <button class="li" type="button" data-go="schedule"><span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17"/><path d="M8 3v4M16 3v4"/></svg></span><span class="li-t"><b>Кесте</b><small>Апталық жоспар және Telegram-да еске салу</small></span><span class="li-ar" aria-hidden="true">›</span></button>
+      <button class="li" type="button" data-go="notes"><span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7.5h6M9 11h4"/></svg></span><span class="li-t"><b>Жадынама</b><small>Көмекшіден үйренгендерім</small></span><span class="li-ar" aria-hidden="true">›</span></button>
+    </div>
+    <p class="grp">Баптаулар</p>
+    <div class="list">
+      <div class="li"><span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/></svg></span><span class="li-t"><b>Тіл</b></span><div class="seg" id="langSw" role="group" aria-label="Language"><button type="button" data-l="kk">ҚАЗ</button><button type="button" data-l="ru">РУС</button><button type="button" data-l="en">ENG</button></div></div>
+      <div class="li"><span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></svg></span><span class="li-t"><b>Тақырып</b></span><div class="seg" id="themeSw" role="group" aria-label="Тақырып"><button type="button" data-t="auto">Авто</button><button type="button" data-t="light">Ашық</button><button type="button" data-t="dark">Қараңғы</button></div></div>
+      <!--@@ACCOUNT@@-->
+    </div>
   </section>
 
   <!-- SCHEDULE -->
   <section class="view" id="v-schedule" hidden>
+    <p class="back-link mob-only"><button class="linkbtn" type="button" data-back="more">← Тағы</button></p>
     <div class="card" id="weekPlan"></div>
     <div class="card" id="calCard"></div>
   </section>
@@ -811,7 +869,7 @@ svg text { font-family: var(--f-mono); }
 
   <!-- NOTES -->
   <section class="view" id="v-notes" hidden>
-    <p class="back-link"><button class="linkbtn" type="button" data-go="helper">← Көмекші</button></p>
+    <p class="back-link mob-only"><button class="linkbtn" type="button" data-back="more">← Тағы</button></p>
     <div class="card">
       <div class="card-h"><div><h2>Жадынама</h2><p class="sub">Көмекшіден үйренген ұғымдарыңыздың қысқа конспектісі.</p></div><span class="chip" id="notesCount"></span></div>
       <div class="notes-tools">
@@ -854,19 +912,19 @@ svg text { font-family: var(--f-mono); }
 
   <!-- PROGRESS -->
   <section class="view" id="v-progress" hidden>
-    <p class="back-link"><button class="linkbtn" type="button" data-go="today">← Бүгін</button></p>
-    <div class="kpis" id="kpis"></div>
-    <div class="card" id="rankCard"></div>
-    <div class="card" id="mileCard"></div>
-    <div class="card">
+    <div class="seg pg-seg" id="pgSeg" role="group" aria-label="Прогресс бөлімі"><button type="button" data-pg="rank">Ранг</button><button type="button" data-pg="miles">Вехалар</button><button type="button" data-pg="charts">Графиктер</button></div>
+    <div class="kpis" id="kpis" data-pg="rank"></div>
+    <div class="card" id="rankCard" data-pg="rank"></div>
+    <div class="card" id="mileCard" data-pg="miles"></div>
+    <div class="card" data-pg="charts">
       <div class="card-h"><div><h2>Рейтинг пен жоспар</h2><p class="sub">Тұтас сызық — нақты рейтинг, үзік сызық — жоспар.</p></div></div>
       <div class="chart-wrap"><svg id="ratingChart" viewBox="0 0 900 320" role="img" aria-label="Рейтинг графигі"></svg></div>
     </div>
-    <div class="card">
+    <div class="card" data-pg="charts">
       <div class="card-h"><div><h2>Апта сайынғы есептер</h2><p class="sub">Баған — шешілген есеп, сызық — аптаның мақсаты.</p></div><span class="chip" id="weeksChip"></span></div>
       <div class="chart-wrap"><svg id="weekChart" viewBox="0 0 900 190" role="img" aria-label="Апталық есептер графигі"></svg></div>
     </div>
-    <div class="card">
+    <div class="card" data-pg="charts">
       <div class="card-h">
         <div><h2>41 апталық белсенділік</h2><p class="sub">Әр шаршы — бір күн. Күнді түзету үшін басыңыз.</p></div>
         <div class="legend" aria-hidden="true">аз <i style="background:var(--heat-0)"></i><i style="background:var(--heat-1)"></i><i style="background:var(--heat-2)"></i><i style="background:var(--heat-3)"></i><i style="background:var(--heat-4)"></i> көп</div>
@@ -884,7 +942,7 @@ svg text { font-family: var(--f-mono); }
         <div class="msg" id="logMsg"></div>
       </details>
     </div>
-    <div class="card">
+    <div class="card" data-pg="charts">
       <div class="card-h"><div><h2>Рейтинг тарихы</h2><p class="sub">Codeforces жарыстары өзі қосылады.</p></div></div>
       <div class="table-wrap"><table><thead><tr><th>Күні</th><th>Рейтинг</th><th>Жарыс</th><th></th></tr></thead><tbody id="ratingRows"></tbody></table></div>
       <details class="disc" id="ratingAdd">
@@ -1026,49 +1084,35 @@ svg text { font-family: var(--f-mono); }
   const cardHead = (title, sub, right) => el("div", { class: "card-h" }, el("div", null, el("h2", { text: title }), sub ? el("p", { class: "sub", text: sub }) : null), right || null);
   const tagLine = p => (p.tags || []).filter(t => !t.startsWith("*")).slice(0, 3).join(", ");
 
-  // ---------- hero: where I stand on the road to 1600 ----------
+  // ---------- status strip: where I stand on the road to 1600 ----------
   function renderHero(m) {
     const h = $("hero"); h.textContent = "";
     const r = m.rating, rk = rankOf(r || 0), handle = (ext && ext.cf && ext.cf.handle) || "";
-    const lvl = stageLabel(m.stage.slots);
-    const stTxt = m.cal < 1 ? "Ертең старт" : m.status === "behind" ? fillT("{n} ұпай төмен", { n: Math.abs(m.delta) }) : m.status === "ahead" ? fillT("{n} ұпай алда", { n: m.delta }) : "Уақытында";
-    const fact = (k, v, s, cls, title) => el("div", null, el("dt", { text: k }), el("dd", { class: cls || null, text: v }), el("small", { title: title || null }, s));
-    h.append(el("div", { class: "hero-top" },
-      el("div", null,
-        el("span", { class: "eyebrow" }, "Codeforces", handle ? el("span", { class: "handle", text: " · " + handle }) : null),
-        el("div", { class: "hero-rating" },
-          el("span", { class: "v", style: "color:var(--h-" + rk[1] + ")", text: r === null ? "—" : String(r) }),
-          el("span", { class: "rk", style: "color:var(--h-" + rk[1] + ")", text: rk[0] })),
-        el("p", { class: "hero-to", html: fillT(esc("{g} Expert-ке дейін {n} ұпай"), { g: '<b class="g">1600</b>', n: "<b>" + Math.max(0, GOAL - (r || 0)) + "</b>" }) })),
-      el("dl", { class: "hero-facts" },
-        fact("Қалды", m.daysLeft + " күн", "{d} дейін".replace("{d}", goalDmy())),
-        fact("Деңгей", fillT("{n}-деңгей", { n: m.stage.n }), lvl, null, lvl),
-        fact("Жоспар", stTxt, el("span", null, el("i", { class: "tri", "aria-hidden": "true" }), "меже ≈ " + m.target), "st-" + (m.cal < 1 ? "on" : m.status)),
-        fact("Серия", m.streak + " күн", "ең ұзағы " + m.best + " күн"))));
-
-    // ladder 300 → 1700: rank bands lit up to my rating, plan checkpoints below, today's target as a triangle
-    const lo = 300, hi = 1700, pos = v => clamp01((v - lo) / (hi - lo)) * 100;
+    const st = m.cal < 1 ? "on" : m.status;
+    const stTxt = m.cal < 1 ? "Ертең старт" : m.status === "behind" ? fillT("Жоспардан {n} төмен", { n: Math.abs(m.delta) }) : m.status === "ahead" ? fillT("Жоспардан {n} алда", { n: m.delta }) : "Жоспар бойынша";
+    const chip = (cls, kids, title) => el("span", { class: "hs-chip" + (cls ? " " + cls : ""), title: title || null }, kids);
+    h.append(el("div", { class: "hs-top" },
+      el("div", { class: "hs-r" },
+        el("span", { class: "v r-" + rk[1], text: r === null ? "—" : String(r) }),
+        el("span", { class: "rk r-" + rk[1], text: rk[0] }),
+        handle ? el("span", { class: "h", text: handle }) : null),
+      el("div", { class: "hs-goal", html: fillT(esc("{g}-ге дейін {n} ұпай · {d} күн қалды"), { g: '<b class="g">1600</b>', n: "<b>" + Math.max(0, GOAL - (r || 0)) + "</b>", d: "<b>" + m.daysLeft + "</b>" }) }),
+      el("div", { class: "hs-facts" },
+        chip(st, stTxt, fillT("Бүгінгі меже ≈ {t}", { t: m.target })),
+        chip("", [el("span", { text: "Апта" }), el("b", { text: m.weekS + "/" + m.goal })]),
+        chip("", [el("span", { text: "Серия" }), el("b", { text: String(m.streak) })], fillT("ең ұзағы {n} күн", { n: m.best })),
+        chip("", fillT("{n}-деңгей", { n: m.stage.n }), stageLabel(m.stage.slots)))));
+    // the road 0 → 1700: rank bands lit up to my rating, today's target as a triangle
+    const lo = 0, hi = 1700, pos = v => clamp01((v - lo) / (hi - lo)) * 100;
     const BANDS = [[lo, 1200, "newbie"], [1200, 1400, "pupil"], [1400, 1600, "specialist"], [1600, hi, "expert"]];
-    const bands = cls => { const b = el("div", { class: "bands" + (cls ? " " + cls : "") }); BANDS.forEach(([a, z, c]) => b.append(el("i", { class: "band", style: "width:" + (pos(z) - pos(a)) + "%;background:var(--h-" + c + ")" }))); return b; };
-    const lad = el("div", { class: "ladder", role: "img", "aria-label": "Рейтинг сатысы: қазір " + (r ?? "белгісіз") + ", мақсат 1600" });
+    const bands = cls => { const b = el("div", { class: "bands" + (cls ? " " + cls : "") }); BANDS.forEach(([a, z, c]) => b.append(el("i", { class: "band", style: "width:" + (pos(z) - pos(a)) + "%;background:var(--" + c + ")" }))); return b; };
+    const lad = el("div", { class: "ladder", role: "img", "aria-label": fillT("Рейтинг: қазір {r}, мақсат 1600", { r: r ?? "—" }) });
     const track = el("div", { class: "track" }, bands("dim"));
     if (r !== null) { const lit = bands(); lit.style.clipPath = "inset(0 " + (100 - pos(r)).toFixed(2) + "% 0 0)"; track.append(lit); }
     lad.append(track);
-    // checkpoint labels: drop the earlier of two labels that would collide (the final 1600 always stays)
-    const cps = m.line.slice(1), gap = 54 / Math.max(240, h.clientWidth - 56) * 100, keep = new Set();
-    let lastPos = Infinity;
-    for (let i = cps.length - 1; i >= 0; i--) { const p = pos(cps[i][1]); if (lastPos - p >= gap) { keep.add(i); lastPos = p; } }
-    cps.forEach(([d, v], i) => {
-      const dt = parseISO(d);
-      lad.append(el("i", { class: "cp", style: "left:" + pos(v) + "%" }));
-      if (keep.has(i)) lad.append(el("div", { class: "cpl" + (i === cps.length - 1 ? " end" : ""), style: "left:" + Math.min(97, Math.max(3, pos(v))) + "%" }, el("b", { text: String(v) }), el("span", { text: dt.getDate() + " " + MONTHS[dt.getMonth()] })));
-    });
-    lad.append(el("i", { class: "tg", style: "left:" + pos(m.target) + "%", title: "Бүгінгі меже ≈ " + m.target }));
-    if (r !== null) {
-      const p = pos(r);
-      lad.append(el("i", { class: "me", style: "left:" + p + "%" }));
-      lad.append(el("div", { class: "mel" + (p < 8 ? " left" : p > 92 ? " right" : ""), style: "left:" + (p < 8 ? Math.max(0, p - 2) : p) + "%", text: "Сіз · " + r }));
-    }
+    [1200, 1400, 1600].forEach(v => lad.append(el("span", { class: "tk" + (v === 1600 ? " g" : ""), style: "left:" + pos(v) + "%", text: String(v) })));
+    lad.append(el("i", { class: "tg", style: "left:" + pos(m.target) + "%", title: fillT("Бүгінгі меже ≈ {t}", { t: m.target }) }));
+    if (r !== null) lad.append(el("i", { class: "me", style: "left:" + pos(r) + "%", title: String(r) }));
     h.append(lad);
   }
 
@@ -1088,37 +1132,81 @@ svg text { font-family: var(--f-mono); }
     const ez = o.onEasier ? el("button", { class: "pr-help pr-ez", type: "button", title: "Қиын — жеңілірек есеп беру", "aria-label": p.id + " орнына жеңілірек есеп", html: I_DOWN, onclick: o.onEasier }) : null;
     return el("li", { class: "pr" + (o.ok ? " ok" : o.bad ? " bad" : "") + (o.redo ? " redo" : "") + (o.next ? " next" : "") + (o.wk ? " wk" : "") }, a, ez, help);
   }
-  function renderMission(m) {
-    const box = $("mission"); box.textContent = "";
-    if (missionMode === "bank") { renderBank(box, m); return; }
-    const items = dailyList(m), solved = solvedSet(), tried = triedSet();
-    const nOk = items.filter(p => solved.has(p.id)).length;
-    box.append(cardHead("Бүгінгі есептер", fillT("{n}-деңгей · {l} · әрқайсысы бөлек раундтан", { n: m.stage.n, l: stageLabel(m.stage.slots) }),
-      items.length ? el("div", { class: "count", "aria-label": nOk + "/" + items.length, html: nOk + "<small>/" + items.length + "</small>" }) : null));
-    if (!items.length) {
-      box.append(el("p", { class: "empty", text: "Бүгінгі тізім бұлттағы синхрондаудан кейін шығады. Жоғарыдағы ↻ батырмасын басыңыз немесе 10 минут күтіңіз." }));
-      box.append(el("div", { class: "m-foot" }, el("button", { class: "btn ghost", type: "button", onclick: () => openBank(), text: "Есептер банкі" })));
-      return;
-    }
-    const segs = el("div", { class: "segs", "aria-hidden": "true" });
-    items.forEach(p => segs.append(el("i", { class: solved.has(p.id) ? "ok" : tried.has(p.id) ? "bad" : null })));
-    box.append(segs);
-    if (nOk === items.length) box.append(el("div", { class: "done-banner" }, el("span", { html: svgI('<circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/>', 2.4).replace("<svg ", '<svg width="20" height="20" ') }), el("span", { text: "Бүгінгі есептер шешілді. Енді upsolve — сосын демалыс." })));
-    const next = items.find(p => !solved.has(p.id));
-    const ul = el("ul", { class: "plist" });
-    items.forEach(p => {
-      const ok = solved.has(p.id), bad = !ok && tried.has(p.id);
-      const where = "Div " + p.div + " · " + p.idx + " · " + roundShort(p.contest);
-      ul.append(probRow(p, { ok, bad, next: p === next, title: ok ? "Шешілді" : bad ? "Жіберілді, бірақ әлі қабылданбаған" : "Codeforces-те ашу",
-        sub: (ok ? "Шешілді · " : bad ? "Қате жауап · " : "") + where + (p.from ? " · " + fillT("{id} орнына", { id: p.from }) : ""),
-        hint: ok && withHelp(p.id), onHint: ok ? () => toggleHelp(p.id) : null, onEasier: ok ? null : () => makeEasier(p) }));
+  // the plan of the day: today's problems → upsolve → review; the current step is open
+  let planOpen = null;
+  function openStep(i) { planOpen = i; renderPlan(metrics()); if ($("v-today").hidden) go("today"); setTimeout(() => scrollToCard("plan"), 80); }
+  function renderMission(m) { renderPlan(m); }
+  function renderUpsolve() { renderPlan(metrics()); }
+  function renderPlan(m) {
+    const box = $("plan"); if (!box) return; box.textContent = "";
+    const items = dailyList(m), solved = solvedSet(), tried = triedSet(), ups = upsolveItems(), t = iso(today());
+    const dOk = items.filter(p => solved.has(p.id)).length, next = items.find(p => !solved.has(p.id));
+    const upLeft = ups.filter(p => !p.ok), upToday = ups.filter(p => p.ok).length;
+    const due = Object.entries(reviews).filter(([pid, r]) => r && r.redoAt && r.redoAt <= t && !solved.has(pid) && !ups.some(u => u.id === pid));
+    const done = [m.s >= m.daily || (items.length > 0 && dOk >= items.length), upToday > 0 || (!upLeft.length && !due.length), !!m.r[2]];
+    const k = done.filter(Boolean).length, cur = done.indexOf(false), open = planOpen === null ? cur : planOpen;
+    box.append(el("div", { class: "plan-h" },
+      el("div", null, el("h2", { text: "Күн жоспары" }), el("p", { class: "sub", text: fillT("{n}-деңгей · {l}", { n: m.stage.n, l: stageLabel(m.stage.slots) }) })),
+      el("div", { class: "ring" + (k === 3 ? " done" : ""), style: "--p:" + Math.round(k / 3 * 100) + "%", role: "img", "aria-label": fillT("{k}/3 қадам орындалды", { k }) }, el("b", { text: k + "/3" }))));
+    const step = (i, title, sub, count, body) => {
+      const isOpen = open === i;
+      const s = el("div", { class: "pstep" + (done[i] ? " done" : "") + (i === cur ? " cur" : "") + (isOpen ? " open" : "") });
+      s.append(el("button", { class: "pstep-h", type: "button", "aria-expanded": String(isOpen), onclick: () => { planOpen = isOpen ? -1 : i; renderPlan(metrics()); } },
+        el("span", { class: "pstep-n", html: done[i] ? I_OK : String(i + 1) }),
+        el("span", { class: "pstep-t" }, el("b", { text: title }), sub ? el("small", { text: sub }) : null),
+        count ? el("span", { class: "pstep-c", text: count }) : null,
+        el("span", { class: "chev", "aria-hidden": "true" })));
+      if (isOpen) s.append(el("div", { class: "pstep-b" }, body()));
+      box.append(s);
+    };
+    // 1. today's problems
+    step(0, "Бүгінгі есептер", next ? fillT("Келесісі: {id} · {n}", { id: next.id, n: next.name }) : items.length ? "Барлығы шешілді" : "Тізім синхрондаудан кейін шығады", items.length ? dOk + "/" + items.length : "", () => {
+      if (!items.length) return [el("p", { class: "empty", text: "Бүгінгі тізім бұлттағы синхрондаудан кейін шығады. ↻ батырмасын басыңыз немесе 10 минут күтіңіз." }),
+        el("div", { class: "m-foot" }, el("button", { class: "btn ghost", type: "button", onclick: () => openBank(), text: "Есептер банкі" }))];
+      const ul = el("ul", { class: "plist" });
+      items.forEach(p => {
+        const ok = solved.has(p.id), bad = !ok && tried.has(p.id);
+        const where = "Div " + p.div + " · " + p.idx + " · " + roundShort(p.contest);
+        ul.append(probRow(p, { ok, bad, next: p === next, title: ok ? "Шешілді" : bad ? "Жіберілді, бірақ әлі қабылданбаған" : "Codeforces-те ашу",
+          sub: (ok ? "Шешілді · " : bad ? "Қате жауап · " : "") + where + (p.from ? " · " + fillT("{id} орнына", { id: p.from }) : ""),
+          hint: ok && withHelp(p.id), onHint: ok ? () => toggleHelp(p.id) : null, onEasier: ok ? null : () => makeEasier(p) }));
+      });
+      const foot = el("div", { class: "m-foot" });
+      if (next) foot.append(el("a", { class: "btn", href: probUrl(next.id), target: "_blank", rel: "noopener", text: fillT("Шешу: {id} ↗", { id: next.id }) }));
+      else if (upLeft.length) foot.append(el("button", { class: "btn", type: "button", onclick: () => openStep(1), text: "Upsolve-қа өту" }));
+      foot.append(el("button", { class: "linkbtn", type: "button", onclick: () => openBank(), text: "Есептер банкі" }));
+      return [ul, foot];
     });
-    box.append(ul);
-    const foot = el("div", { class: "m-foot" });
-    if (next) foot.append(el("a", { class: "btn", href: probUrl(next.id), target: "_blank", rel: "noopener", text: "Келесі есеп: " + next.id + " ↗" }));
-    else if (upsolveItems().some(p => !p.ok)) foot.append(el("button", { class: "btn", type: "button", onclick: () => scrollToCard("upsolveCard"), text: "Upsolve-қа өту" }));
-    foot.append(el("button", { class: "linkbtn", type: "button", onclick: () => openBank(), text: "Есептер банкі · Div 4 / 3 / 2" }));
-    box.append(foot);
+    // 2. upsolve
+    step(1, "Upsolve", upLeft.length || due.length ? fillT("{n} есеп күтіп тұр", { n: upLeft.length + due.length }) : upToday ? fillT("Бүгін {n} есеп жабылды", { n: upToday }) : "Бос: жарыс не виртуалдан кейін толады", upLeft.length + due.length ? String(upLeft.length + due.length) : "", () => {
+      const out = [];
+      if (!ups.length && !due.length) {
+        out.push(el("p", { class: "empty", text: "Жарысқа не виртуал раундқа қатысқан соң, сол раундтан шешпеген есептер осында өзі түседі." }),
+          el("div", { class: "m-foot" }, el("button", { class: "btn ghost", type: "button", onclick: () => { go("contests"); setTimeout(() => scrollToCard("virtualCard"), 150); }, text: "Виртуал раунд →" })));
+        return out;
+      }
+      if (ups.length) {
+        const ul = el("ul", { class: "plist" });
+        ups.forEach(p => {
+          const row = probRow(p, { ok: p.ok, bad: !p.ok && p.tried, title: "Codeforces-те ашу", hint: p.ok && withHelp(p.id), onHint: p.ok ? () => toggleHelp(p.id) : null, sub: (p.ok ? "Бүгін шешілді · " : p.tried ? "Жарыста өтпеген · " : "") + roundShort(p.contest) + (p.type === "V" ? " · виртуал" : "") });
+          row.append(el("button", { class: "btn sm ghost up-rv", type: "button", title: "Жаттықтырушымен талдау: идеяңызды жазасыз, ол қатені көрсетеді", onclick: () => openUpsolve(p), text: "Талдау" }));
+          ul.append(row);
+        });
+        out.push(ul);
+      }
+      if (due.length) {
+        out.push(el("h3", { class: "up-h", text: "Қайта шығаратын күн келді" }));
+        const ul2 = el("ul", { class: "plist" });
+        due.slice(0, 4).forEach(([pid, r]) => ul2.append(probRow({ id: pid, name: r.name || pid, rating: null }, { redo: true, title: "Codeforces-те ашу", sub: ((r.attempts || []).at(-1) || {}).remember || "Разборға қарамай қайта шығарыңыз" })));
+        out.push(ul2);
+      }
+      return out;
+    });
+    // 3. review + notes, ticked by hand
+    step(2, "Талдау және жадынама", "Шешпеген есептің идеясын жадынамаға не разборға жазыңыз", "", () =>
+      el("button", { class: "rv-btn", type: "button", "aria-pressed": String(done[2]), onclick: () => toggleRoutine(2) },
+        el("span", { class: "box", html: done[2] ? I_OK : "" }),
+        el("span", null, done[2] ? "Белгіленді" : "Жасадым деп белгілеу", el("small", { text: "Көмекші → Жадынама, не Жарыстар → разбор" }))));
   }
   // ---------- the bank: every problem of the past rounds of one division, newest round first ----------
   const BANK_DIVS = ["4", "3", "2"];
@@ -1137,14 +1225,15 @@ svg text { font-family: var(--f-mono); }
       else bankErr[d] = true;
     } catch (e) { bankErr[d] = true; }
     bankBusy[d] = false;
-    if (missionMode === "bank") renderMission(metrics());
+    renderBankCard();
     renderMilestones();
   }
   function openBank(d, idx) {
-    missionMode = "bank"; bankDiv = d || bankDiv || metrics().stage.slots[0][0]; bankIdx = idx || "all"; bankShow = 100; probFilter = "todo";
-    renderMission(metrics());
-    if ($("v-today").hidden) go("today");
+    bankDiv = d || bankDiv || metrics().stage.slots[0][0]; bankIdx = idx || "all"; bankShow = 100; probFilter = "todo";
+    if ($("v-practice").hidden) go("practice"); else renderBankCard();
+    setTimeout(() => scrollToCard("bankCard"), 120);
   }
+  function renderBankCard() { const box = $("bankCard"); if (!box || $("v-practice").hidden) return; box.textContent = ""; renderBank(box, metrics()); }
   function renderBank(box, m) {
     const d = bankDiv || "4", B = bank[d];
     if (!B || Date.now() - B.got > 12 * 3600e3) loadBank(d);
@@ -1155,19 +1244,19 @@ svg text { font-family: var(--f-mono); }
     const list = all.filter(p => bankIdx === "all" || p.idx[0] === bankIdx);
     const nOk = list.filter(p => solved.has(p.id)).length;
     box.append(cardHead("Есептер банкі", B ? fillT("Өткен Div {d} раундтары · {r} раунд · {n} есеп", { d, r: new Set(all.map(p => p.cid)).size, n: all.length }) : "Codeforces-тегі өткен Div 4 / Div 3 / Div 2 раундтарының есептері",
-      el("button", { class: "btn ghost sm", type: "button", onclick: () => { missionMode = "today"; renderMission(metrics()); }, text: "← Бүгінгі есептер" })));
+      null));
     const tools = el("div", { class: "bank-tools" });
     const dv = el("div", { class: "seg", role: "group", "aria-label": "Дивизион" });
-    BANK_DIVS.forEach(x => dv.append(el("button", { type: "button", "aria-pressed": String(x === d), onclick: () => { bankDiv = x; bankIdx = "all"; bankShow = 100; renderMission(metrics()); }, text: "Div " + x })));
+    BANK_DIVS.forEach(x => dv.append(el("button", { type: "button", "aria-pressed": String(x === d), onclick: () => { bankDiv = x; bankIdx = "all"; bankShow = 100; renderBankCard(); }, text: "Div " + x })));
     tools.append(dv);
     if (!B) { box.append(tools, el("p", { class: "empty", text: bankErr[d] && !bankBusy[d] ? "Есептер жүктелмеді. Кейінірек қайта ашыңыз." : "Жүктелуде…" })); return; }
     // letters, each with its own solved / total
     const cnt = k => { const xs = k === "all" ? all : all.filter(p => p.idx[0] === k); return xs.filter(p => solved.has(p.id)).length + "/" + xs.length; };
     const lt = el("div", { class: "seg", role: "group", "aria-label": "Әріп" });
-    ["all", ...letters].forEach(k => lt.append(el("button", { type: "button", "aria-pressed": String(bankIdx === k), title: fillT("Шешілді {n}", { n: cnt(k) }), onclick: () => { bankIdx = k; bankShow = 100; renderMission(metrics()); } }, k === "all" ? "Барлығы" : k, el("span", { class: "n", text: cnt(k) }))));
+    ["all", ...letters].forEach(k => lt.append(el("button", { type: "button", "aria-pressed": String(bankIdx === k), title: fillT("Шешілді {n}", { n: cnt(k) }), onclick: () => { bankIdx = k; bankShow = 100; renderBankCard(); } }, k === "all" ? "Барлығы" : k, el("span", { class: "n", text: cnt(k) }))));
     const counts = { todo: list.length - nOk, ok: nOk, all: list.length };
     const flt = el("div", { class: "seg", role: "group", "aria-label": "Сүзгі" });
-    [["todo", "Шешілмеген"], ["ok", "Шешілген"], ["all", "Барлығы"]].forEach(([k, l]) => flt.append(el("button", { type: "button", "aria-pressed": String(probFilter === k), onclick: () => { probFilter = k; bankShow = 100; renderMission(metrics()); } }, l, el("span", { class: "n", text: String(counts[k]) }))));
+    [["todo", "Шешілмеген"], ["ok", "Шешілген"], ["all", "Барлығы"]].forEach(([k, l]) => flt.append(el("button", { type: "button", "aria-pressed": String(probFilter === k), onclick: () => { probFilter = k; bankShow = 100; renderBankCard(); } }, l, el("span", { class: "n", text: String(counts[k]) }))));
     tools.append(lt, flt);
     box.append(tools);
     box.append(el("div", { class: "wk-sum", style: "margin-bottom:10px" }, el("span", null, "Шешілді ", el("b", { text: nOk + "/" + list.length })), el("div", { class: "bar" }, el("i", { style: "width:" + Math.round(100 * nOk / Math.max(1, list.length)) + "%;background:var(--ok)" }))));
@@ -1177,7 +1266,7 @@ svg text { font-family: var(--f-mono); }
       const ul = el("ul", { class: "plist" });
       shown.slice(0, bankShow).forEach(p => { const ok = solved.has(p.id), bad = !ok && tried.has(p.id); ul.append(probRow(p, { ok, bad, wk: true, today: picks.has(p.id), sub: (bad ? "Қате жауап · " : "") + roundShort(p.contest) + " · " + p.idx })); });
       box.append(ul);
-      if (shown.length > bankShow) box.append(el("div", { class: "more-row" }, el("button", { class: "btn ghost sm", type: "button", onclick: () => { bankShow += 200; renderMission(metrics()); }, text: fillT("Тағы көрсету · {n} қалды", { n: shown.length - bankShow }) })));
+      if (shown.length > bankShow) box.append(el("div", { class: "more-row" }, el("button", { class: "btn ghost sm", type: "button", onclick: () => { bankShow += 200; renderBankCard(); }, text: fillT("Тағы көрсету · {n} қалды", { n: shown.length - bankShow }) })));
     }
     box.append(el("p", { class: "wk-more" }, el("a", { href: "https://codeforces.com/contests", target: "_blank", rel: "noopener", text: "Codeforces жарыстары ↗" })));
   }
@@ -1231,20 +1320,6 @@ svg text { font-family: var(--f-mono); }
       hist.map(w => el("i", { class: "wh " + w.st, title: fillT("{n}-апта: {s} есеп · {c}", { n: w.n, s: w.s, c: w.c ? "жарыс бар" : "жарыссыз" }) })),
       el("span", { text: fillT("жабылды {a} · жартылай {b}", { a: hist.filter(w => w.st === "full").length, b: hist.filter(w => w.st === "half").length }) })));
     box.append(wk);
-    // the day's steps: the first two follow Codeforces, the third is ticked by hand
-    const items = dailyList(m), solved = solvedSet(), ups = upsolveItems();
-    const upLeft = ups.filter(p => !p.ok).length, upToday = ups.filter(p => p.ok).length, dOk = items.filter(p => solved.has(p.id)).length;
-    const STEPS = [
-      ["Бүгінгі есептер", fillT("{s}/{d} есеп шешілді", { s: m.s, d: m.daily }) + (items.length ? " · " + fillT("тізімнен {a}/{b}", { a: dOk, b: items.length }) : ""), m.s >= m.daily || (items.length > 0 && dOk >= items.length), () => scrollToCard("mission")],
-      ["Upsolve", upToday ? fillT("Бүгін {n} есеп жабылды", { n: upToday }) : upLeft ? fillT("{n} есеп күтіп тұр: біреуін шешіңіз", { n: upLeft }) : "Бос: жарыс не виртуалдан кейін толады", upToday > 0 || !upLeft, () => scrollToCard("upsolveCard")],
-      ["Талдау және жадынама", "Шешпеген есептің идеясын жадынамаға не разборға жазыңыз", !!m.r[2], () => toggleRoutine(2)]
-    ];
-    const rt = el("div", { class: "sec" });
-    rt.append(el("div", { class: "sec-h" }, el("h3", { text: "Бүгінгі қадамдар" }), el("span", { class: "num", text: STEPS.filter(x => x[2]).length + "/3" })));
-    const list = el("div", { class: "checks" });
-    STEPS.forEach(([t, d, on, act], i) => list.append(el("button", { class: "check" + (i < 2 ? " auto" : ""), type: "button", "aria-pressed": String(on), title: i < 2 ? "Codeforces бойынша өзі белгіленеді" : null, onclick: act },
-      el("span", { class: "box", html: on ? I_OK : "" }), el("span", null, el("span", { class: "t", text: t }), el("span", { class: "d", text: d })))));
-    rt.append(list); box.append(rt);
   }
 
   // ---------- coach / next contest / words ----------
@@ -1299,34 +1374,7 @@ svg text { font-family: var(--f-mono); }
       box.append(ul);
     }
   }
-  // ---------- upsolve: problems left in rounds the student took part in, plus mistakes due for a redo ----------
-  function renderUpsolve() {
-    const box = $("upsolveCard"); if (!box) return; box.textContent = "";
-    const ups = upsolveItems(), solved = solvedSet(), t = iso(today());
-    const left = ups.filter(p => !p.ok);
-    const due = Object.entries(reviews).filter(([pid, r]) => r && r.redoAt && r.redoAt <= t && !solved.has(pid) && !ups.some(u => u.id === pid));
-    box.append(cardHead("Upsolve", "Қатысқан жарыстарыңыздан (нақты не виртуал) шешпеген есептер. Шешсеңіз, тізімнен өзі түседі.", el("span", { class: "chip" + (left.length ? " warn" : ""), text: String(left.length + due.length) })));
-    if (!ups.length && !due.length) {
-      box.append(el("p", { class: "empty", text: "Әзірге бос. Жарысқа не виртуал раундқа қатысқан соң, сол раундтан шешпеген есептер осында өзі түседі." }));
-      box.append(el("div", { class: "m-foot" }, el("button", { class: "btn ghost", type: "button", onclick: () => { go("contests"); setTimeout(() => scrollToCard("virtualCard"), 120); }, text: "Виртуал раунд →" })));
-      return;
-    }
-    if (ups.length) {
-      const ul = el("ul", { class: "plist" });
-      ups.forEach(p => {
-        const row = probRow(p, { ok: p.ok, bad: !p.ok && p.tried, title: "Codeforces-те ашу", hint: p.ok && withHelp(p.id), onHint: p.ok ? () => toggleHelp(p.id) : null, sub: (p.ok ? "Бүгін шешілді · " : p.tried ? "Жарыста өтпеген · " : "") + roundShort(p.contest) + (p.type === "V" ? " · виртуал" : "") });
-        row.append(el("button", { class: "btn sm ghost up-rv", type: "button", title: "Жаттықтырушымен талдау: идеяңызды жазасыз, ол қатені көрсетеді", onclick: () => openUpsolve(p), text: "Талдау" }));
-        ul.append(row);
-      });
-      box.append(ul);
-    }
-    if (due.length) {
-      box.append(el("h3", { class: "up-h", text: "Қайта шығаратын күн келді" }));
-      const ul2 = el("ul", { class: "plist" });
-      due.slice(0, 4).forEach(([pid, r]) => ul2.append(probRow({ id: pid, name: r.name || pid, rating: null }, { redo: true, title: "Codeforces-те ашу", sub: ((r.attempts || []).at(-1) || {}).remember || "Разборға қарамай қайта шығарыңыз" })));
-      box.append(ul2);
-    }
-  }
+  // ---------- upsolve opens the round for a review ----------
   function openUpsolve(p) {
     go("contests"); $("contestSel").value = ""; $("reviewBox").textContent = "";
     openContest(p.cid, p.id);
@@ -2730,7 +2778,7 @@ svg text { font-family: var(--f-mono); }
   // ---------- render all ----------
   function renderAll() {
     const m = metrics();
-    renderHero(m); renderMission(m); renderNorm(m); renderUpsolve(); renderSprint(); renderSchedule(); renderCoachCard(); renderContestCard(); renderNextRank(m); renderMilestones();
+    renderHero(m); renderPlan(m); renderNorm(m); renderSprint(); renderBankCard(); renderSchedule(); renderCoachCard(); renderContestCard(); renderNextRank(m); renderMilestones();
     renderKpis(m); renderRatingChart(m); renderWeekChart(m); renderBadges(m); renderHeat(m); renderRatingRows();
     renderIcpc();
     renderRateGuide(); renderUpcoming(); renderMistakes(); renderSpeed(); renderVirtual();
@@ -2829,25 +2877,46 @@ svg text { font-family: var(--f-mono); }
   });
 
   // ---------- tabs ----------
-  const VIEWS = ["today", "schedule", "helper", "notes", "contests", "progress"];
+  const VIEWS = ["today", "progress", "contests", "helper", "schedule", "notes", "more", "practice"];
+  const TITLES = { today: "Бүгін", progress: "Прогресс", contests: "Жарыстар", helper: "Көмекші", schedule: "Кесте", notes: "Жадынама", more: "Тағы", practice: "Жаттығу" };
+  const narrow = () => window.matchMedia("(max-width: 979px)").matches;
   (async () => { try { if (window.claude && typeof window.claude.use === "function") sampleFn = await window.claude.use("sample"); } catch (e) { sampleFn = null; } })();
   // old links (#problems, #more, …) still land on the right place
-  const LEGACY = { overview: "today", problems: "today", plan: "schedule", calendar: "schedule", weeks: "progress", rating: "progress", log: "progress", more: "contests", icpc: "contests", words: "today", rules: "today", upsolve: "today" };
+  const LEGACY = { overview: "today", problems: "practice", bank: "practice", sprint: "practice", plan: "schedule", calendar: "schedule", weeks: "progress", rating: "progress", log: "progress", icpc: "contests", words: "today", rules: "today", upsolve: "today" };
   function show(v) {
     const raw = v;
     v = LEGACY[v] || v;
     if (!VIEWS.includes(v)) v = "today";
-    if (raw === "problems" && missionMode !== "bank") { missionMode = "bank"; bankDiv = bankDiv || metrics().stage.slots[0][0]; renderMission(metrics()); }
-    if (raw === "upsolve") setTimeout(() => scrollToCard("upsolveCard"), 60);
+    if (raw === "upsolve") { planOpen = 1; renderPlan(metrics()); setTimeout(() => scrollToCard("plan"), 60); }
     VIEWS.forEach(x => { $("v-" + x).hidden = x !== v; });
-    const tabV = v === "notes" ? "helper" : v === "progress" ? "today" : v;
+    // on a phone schedule, notes and practice live under "More"; the sidebar has its own items for schedule and notes
+    const tabV = v === "practice" || (narrow() && (v === "schedule" || v === "notes")) ? "more" : v;
     document.querySelectorAll("nav.tabs button").forEach(b => { const on = b.dataset.view === tabV; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
+    $("topTitle").textContent = TITLES[v] || "";
     if (v === "contests") initContestsTab();
     if (v === "today") renderHero(metrics());
+    if (v === "practice") renderBankCard();
+    if (v === "progress") applyPg();
   }
   function go(v) { if (location.hash !== "#" + v) location.hash = v; else show(v); window.scrollTo({ top: 0 }); }
   document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => go(b.dataset.view)));
   document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+  document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => go(b.dataset.back)));
+  $("moreBank").addEventListener("click", () => openBank());
+  $("moreVirtual").addEventListener("click", () => { go("contests"); setTimeout(() => scrollToCard("virtualCard"), 150); });
+  // progress: three parts instead of one long page
+  let pgTab = ["rank", "miles", "charts"].includes(lsGet("expert-pg")) ? lsGet("expert-pg") : "rank";
+  function applyPg() {
+    document.querySelectorAll("#pgSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.pg === pgTab)));
+    document.querySelectorAll("#v-progress [data-pg]:not(button)").forEach(c => { c.hidden = c.dataset.pg !== pgTab; });
+  }
+  document.querySelectorAll("#pgSeg button").forEach(b => b.addEventListener("click", () => { pgTab = b.dataset.pg; lsSet("expert-pg", pgTab); applyPg(); }));
+  applyPg();
+  // theme: automatic (as the system), light or dark; the web app's settings use the same key
+  const themeNow = () => lsGet("expert-theme") || "auto";
+  const applyTheme = () => { const v = themeNow(); if (v === "light" || v === "dark") document.documentElement.setAttribute("data-theme", v); else document.documentElement.removeAttribute("data-theme"); document.querySelectorAll("#themeSw button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === v))); };
+  document.querySelectorAll("#themeSw button").forEach(b => b.addEventListener("click", () => { if (b.dataset.t === "auto") { try { localStorage.removeItem("expert-theme"); } catch (e) {} } else lsSet("expert-theme", b.dataset.t); applyTheme(); }));
+  applyTheme();
   document.querySelector("nav.tabs").addEventListener("keydown", e => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     const bs = [...document.querySelectorAll("nav.tabs button")], i = bs.indexOf(document.activeElement);

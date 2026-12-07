@@ -409,9 +409,8 @@ CSS = """
 @media (max-width: 460px) { .top-in .brand > :not(svg) { display: none; } #saveText { display: none; } .top-in .tools { gap: 6px; } .top-in .icon-btn { width: 30px; height: 30px; } #langSw button { padding: 0 6px; } }
 """
 
-LOGOUT = """<button class="icon-btn" id="setBtn" type="button" title="Баптаулар"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="sr">Баптаулар</span></button>
-      <button class="icon-btn" id="logoutBtn" type="button" title="Шығу"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg><span class="sr">Шығу</span></button>
-      <div class="seg xs" id="langSw\""""
+LOGOUT = """<button class="li" id="setBtn" type="button"><span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="li-t"><b>Аккаунт және баптаулар</b><small>Codeforces, acmp, Telegram, Gemini</small></span><span class="li-ar" aria-hidden="true">›</span></button>
+        <button class="li danger" id="logoutBtn" type="button"><span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg></span><span class="li-t"><b>Шығу</b></span></button>"""
 
 
 def make(page):
@@ -448,7 +447,7 @@ def make(page):
     rep('rate_limited: "Claude лимиті: біраз күтіп, қайталаңыз."', 'rate_limited: "ИИ лимиті таусылды: біраз күтіп, қайталаңыз.", no_key: "Gemini кілті қосылмаған: жоғарғы жақтағы ⚙ Баптаулар → Gemini API кілті.", bad_key: "Gemini кілті жарамсыз: ⚙ Баптауларда жаңа кілт қойыңыз.", busy: "Gemini қазір бос емес: Google серверлері жүктелген. Бір минуттан кейін қайталаңыз.", not_owner: "Бұл аккаунтқа рұқсат жоқ.", upstream_error: "ИИ уақытша жауап бермеді, қайталаңыз.", bad_request: "ИИ сұрауды қабылдамады, қайталаңыз."')
     rep('"Бір жауап ≈ 2–5 мың токен (Claude лимитіңізден)."', '"Gemini арқылы, күніне 200 сұрауға дейін."')
     # header: sign-out button; styles; document skeleton
-    rep('<div class="seg xs" id="langSw"', LOGOUT)
+    rep('<!--@@ACCOUNT@@-->', LOGOUT)
     rep('  $("syncBtn").addEventListener("click", async () => {', '  $("logoutBtn").addEventListener("click", signOut); $("setBtn").addEventListener("click", showSettings);\n  $("syncBtn").addEventListener("click", async () => {')
     rep("</style>\n\n<header", CSS + "</style>\n\n<header")
     # boot: the cached profile's dates before the first paint
