@@ -580,6 +580,20 @@ function schedMsg(b: Block, ext: Ext, inMin: number) {
   return [`⏰ ${inMin} минуттан кейін: ${b.s}–${b.e} · ${SK[b.k] ?? SK.problems}`, b.n ? `📝 ${b.n}` : "", hint].filter(Boolean).join("\n");
 }
 
+// one message a day at the time the student picked (schedule.daily = "HH:MM"): today's progress and the next problem
+function dailyRemindMsg(ext: Ext, today: string) {
+  const solved = new Set(ext.cf?.solvedIds ?? []);
+  const items = ext.daily?.date === today ? ext.daily.items ?? [] : [];
+  const ok = items.filter((p) => solved.has(p.id)).length;
+  const next = items.find((p) => !solved.has(p.id));
+  const up = (ext.upsolve?.items ?? []).find((p) => !p.ok);
+  const head = items.length ? `🔔 Бүгін: ${ok}/${items.length} есеп шешілді` : "🔔 Күнделікті еске салу";
+  const body = next ? `Келесі есеп: ${probLine(next)}`
+    : up ? `Бүгінгі тізім бітті 👏 Енді upsolve: ${probLine(up)}`
+    : items.length ? "Бүгінгі тізім бітті 👏 Қаласаңыз, дашбордта спринт жасаңыз." : "Бүгінгі тізім: /today";
+  return `${head}\n${body}`;
+}
+
 async function runSync(force: boolean) {
   const cfg = await getConfig();
   const now = nowAlmaty();
@@ -615,7 +629,7 @@ async function runSync(force: boolean) {
     const daytime = now.hh >= 8 && now.hh < 22;
     const rating = ext.cf?.lastSync ? num(ext.cf.rating) : null;
     for (const x of c.list ?? []) {
-      if (!relevantContest(x.name)) continue;
+      if (!relevantContest(x.name) || x.dur > 6 * 3600) continue; // not multi-day marathons
       const dt = x.start - nowSec;
       const n = c.notified![String(x.id)] ?? {};
       if (dt > 0 && dt <= 75 * 60 && !n.hour) { msgs.push(contestHourMsg(x, rating)); n.hour = 1; n.announce = 1; }
@@ -636,6 +650,11 @@ async function runSync(force: boolean) {
         if (dt > 0 && dt <= 15) { msgs.push(schedMsg(b, ext, dt)); sent.push(b.id); }
       }
       xs.schedSent = { date: today, ids: sent };
+    }
+    const dt = sc && typeof sc.daily === "string" && /^\d\d:\d\d$/.test(sc.daily) ? sc.daily : null;
+    if (dt && cfg.chat_id && xs.dailySent !== today) {
+      const [h, mi] = dt.split(":").map(Number), at = h * 60 + mi, nowMin = now.hh * 60 + now.mm;
+      if (nowMin >= at && nowMin < at + 15) { msgs.push(dailyRemindMsg(ext, today)); xs.dailySent = today; }
     }
   } catch (e) { errors.push(String(e)); console.error(e); }
   if (!T().uid && (ext.commandsVersion ?? 0) < COMMANDS_VERSION && cfg.telegram_token) {
