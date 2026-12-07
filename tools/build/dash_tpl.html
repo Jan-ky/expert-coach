@@ -263,6 +263,48 @@ details.fold > .fold-b { padding: 0 20px 20px; }
 .pr-nm .today-tag { margin-left: 8px; vertical-align: 1px; }
 .pr-rt { font-family: var(--f-mono); font-size: .8125rem; font-weight: 600; }
 .pr-cnt { font-family: var(--f-mono); font-size: .75rem; color: var(--faint); min-width: 40px; text-align: right; }
+.pr-ez svg { width: 17px; height: 17px; }
+.pr-hint { flex: none; height: 24px; margin-right: 8px; padding: 0 8px; border: 0; border-radius: 6px; font-size: .6875rem; font-weight: 600; background: var(--ok-bg); color: var(--ok); }
+.pr-hint.on { background: var(--warn-bg); color: var(--warn); }
+.spr-clock { font-family: var(--f-mono); font-size: 1.5rem; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.spr-clock.over { color: var(--bad); font-size: 1rem; }
+.spr-hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: .8125rem; }
+.spr-hist li { display: grid; grid-template-columns: 76px 64px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.spr-hist b { font-family: var(--f-mono); }
+.wk-close { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; font-size: .8125rem; color: var(--muted); }
+.wk-hist { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 10px; font-size: .75rem; color: var(--faint); }
+.wk-hist .wh { width: 14px; height: 14px; border-radius: 4px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+.wk-hist .wh.full { background: var(--ok); box-shadow: none; }
+.wk-hist .wh.half { background: linear-gradient(90deg, var(--ok) 50%, var(--surface-2) 50%); }
+.miles { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }
+.mile { display: grid; gap: 2px; text-align: left; padding: 8px 10px; border: 0; border-radius: 10px; background: var(--surface-2); color: var(--ink); }
+.mile[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.mile .mk { font-size: .6875rem; color: var(--faint); }
+.mile b { font-size: .9375rem; }
+.mile .mp { font-family: var(--f-mono); font-size: .75rem; color: var(--muted); }
+.mile.done .mp { color: var(--ok); }
+.mbar { display: block; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; margin-top: 4px; }
+.mbar i { display: block; height: 100%; background: var(--accent); }
+.mile.done .mbar i { background: var(--ok); }
+.mile-sum { margin: 14px 0 10px; font-size: .875rem; color: var(--muted); }
+.mile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.mg { position: relative; display: grid; gap: 1px; padding: 7px 8px; border-radius: 8px; background: var(--surface-2); color: var(--ink); font-size: .75rem; }
+.mg:hover { text-decoration: none; box-shadow: inset 0 0 0 1px var(--line-2); }
+.mg b { font-family: var(--f-mono); font-size: .8125rem; }
+.mg span { color: var(--faint); font-family: var(--f-mono); }
+.mg.ok { background: var(--ok-bg); }
+.mg.ok b { color: var(--ok); }
+.mg.r::after { content: "★"; position: absolute; top: 5px; right: 7px; color: var(--warn); font-size: .75rem; }
+.mile-n { margin: 10px 0 0; font-size: .75rem; color: var(--faint); }
+.nr-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.nr-list li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: .875rem; }
+.nr-list .v { font-family: var(--f-mono); font-weight: 600; white-space: nowrap; }
+.nr-ic { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--line-2); color: var(--surface); }
+.nr-ic.ok { background: var(--ok); border-color: var(--ok); }
+.nr-ic svg { width: 12px; height: 12px; }
+.nr-next { margin: 12px 0 0; font-size: .8125rem; color: var(--faint); }
+.c-pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: .8125rem; color: var(--muted); }
+.c-virt { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); font-size: .8125rem; }
 .pr-help { flex: none; width: 34px; height: 34px; margin-right: 4px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--faint); }
 .pr-help:hover { color: var(--accent); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-2); }
 .pr-help svg { width: 17px; height: 17px; }
@@ -705,6 +747,7 @@ svg text { font-family: var(--f-mono); }
       <div class="col">
         <div class="card o1" id="mission"></div>
         <div class="card o3" id="upsolveCard"></div>
+        <div class="card o5" id="sprintCard"></div>
       </div>
       <div class="col">
         <div class="card o1" id="todaySched"></div>
@@ -712,7 +755,7 @@ svg text { font-family: var(--f-mono); }
         <div class="card o4" id="contestCard"></div>
       </div>
     </div>
-    <p class="inner-link"><button class="linkbtn" type="button" data-go="progress">Прогресс: рейтинг, графиктер, тарих →</button></p>
+    <p class="inner-link"><button class="linkbtn" type="button" data-go="progress">Прогресс: вехалар, келесі меже, графиктер →</button></p>
   </section>
 
   <!-- SCHEDULE -->
@@ -796,6 +839,8 @@ svg text { font-family: var(--f-mono); }
   <section class="view" id="v-progress" hidden>
     <p class="back-link"><button class="linkbtn" type="button" data-go="today">← Бүгін</button></p>
     <div class="kpis" id="kpis"></div>
+    <div class="card" id="rankCard"></div>
+    <div class="card" id="mileCard"></div>
     <div class="card">
       <div class="card-h"><div><h2>Рейтинг пен жоспар</h2><p class="sub">Тұтас сызық — нақты рейтинг, үзік сызық — жоспар.</p></div></div>
       <div class="chart-wrap"><svg id="ratingChart" viewBox="0 0 900 320" role="img" aria-label="Рейтинг графигі"></svg></div>
@@ -944,8 +989,10 @@ svg text { font-family: var(--f-mono); }
   const triedSet = () => new Set((ext && ext.cf && ext.cf.triedIds) || []);
   // today's problems: picked by the cloud coach (ext.daily), fixed for the day
   function dailyList(m) {
-    const d = ext && ext.daily;
-    return d && d.date === iso(m.t0) && Array.isArray(d.items) ? d.items : [];
+    const d = ext && ext.daily, t = iso(m.t0);
+    const L = d && d.date === t && Array.isArray(d.items) ? d.items : [];
+    const sw = practice.swap && practice.swap.date === t && practice.swap.map || {};
+    return L.map(p => sw[p.id] ? { ...sw[p.id], from: p.id } : p);
   }
   const upsolveItems = () => (ext && ext.upsolve && Array.isArray(ext.upsolve.items)) ? ext.upsolve.items : [];
   const roundShort = n => String(n || "").replace(/^Educational Codeforces Round\s*/i, "Edu ").replace(/^Codeforces Round\s*/i, "Round ").replace(/\s*\((?:Rated for )?Div\.\s*\d\)\s*$/i, "");
@@ -956,6 +1003,7 @@ svg text { font-family: var(--f-mono); }
   const svgI = (d, sw) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (sw || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>";
   const I_OK = svgI('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 3);
   const I_HELP = svgI('<path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.7 10.7c.7.6 1.2 1.4 1.2 2.3h5c0-.9.5-1.7 1.2-2.3A6 6 0 0 0 12 3z"/>', 1.9);
+  const I_DOWN = svgI('<path d="M12 5v13"/><path d="M6 12l6 6 6-6"/>', 2.2);
   const I_REDO = svgI('<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/>', 2.4);
   const fmtK = n => n >= 10000 ? Math.round(n / 1000) + "k" : n >= 1000 ? Math.round(n / 100) / 10 + "k" : String(n);
   const cardHead = (title, sub, right) => el("div", { class: "card-h" }, el("div", null, el("h2", { text: title }), sub ? el("p", { class: "sub", text: sub }) : null), right || null);
@@ -1018,8 +1066,10 @@ svg text { font-family: var(--f-mono); }
         el("small", null, el("i", { class: "pid-m", text: pidLabel(p.id) + " · " }), o.sub || "")),
       o.wk ? el("span", { class: "pr-cnt", title: "Шешкендер саны", text: "×" + fmtK(p.cnt || 0) }) : null,
       el("span", { class: "pr-rt r-" + rankOf(p.rating || 0)[1], text: p.rating ? String(p.rating) : "" }));
-    const help = o.ok ? el("span", { class: "pr-sp", "aria-hidden": "true" }) : el("button", { class: "pr-help", type: "button", title: "Көмекшіден сұрау", "aria-label": p.id + " есебі бойынша көмекшіден сұрау", html: I_HELP, onclick: () => openHelper(p.id, p.name) });
-    return el("li", { class: "pr" + (o.ok ? " ok" : o.bad ? " bad" : "") + (o.redo ? " redo" : "") + (o.next ? " next" : "") + (o.wk ? " wk" : "") }, a, help);
+    const help = o.ok ? (o.onHint ? el("button", { class: "pr-hint" + (o.hint ? " on" : ""), type: "button", title: o.hint ? "Көмекпен шешілді. «Өзім» деп белгілеу үшін басыңыз" : "Өзім шештім. «Көмекпен» деп белгілеу үшін басыңыз", onclick: o.onHint, text: o.hint ? "көмекпен" : "өзім" }) : el("span", { class: "pr-sp", "aria-hidden": "true" }))
+      : o.noHelp ? el("span", { class: "pr-sp", "aria-hidden": "true" }) : el("button", { class: "pr-help", type: "button", title: "Көмекшіден сұрау", "aria-label": p.id + " есебі бойынша көмекшіден сұрау", html: I_HELP, onclick: () => openHelper(p.id, p.name) });
+    const ez = o.onEasier ? el("button", { class: "pr-help pr-ez", type: "button", title: "Қиын — жеңілірек есеп беру", "aria-label": p.id + " орнына жеңілірек есеп", html: I_DOWN, onclick: o.onEasier }) : null;
+    return el("li", { class: "pr" + (o.ok ? " ok" : o.bad ? " bad" : "") + (o.redo ? " redo" : "") + (o.next ? " next" : "") + (o.wk ? " wk" : "") }, a, ez, help);
   }
   function renderMission(m) {
     const box = $("mission"); box.textContent = "";
@@ -1043,7 +1093,8 @@ svg text { font-family: var(--f-mono); }
       const ok = solved.has(p.id), bad = !ok && tried.has(p.id);
       const where = "Div " + p.div + " · " + p.idx + " · " + roundShort(p.contest);
       ul.append(probRow(p, { ok, bad, next: p === next, title: ok ? "Шешілді" : bad ? "Жіберілді, бірақ әлі қабылданбаған" : "Codeforces-те ашу",
-        sub: (ok ? "Шешілді · " : bad ? "Қате жауап · " : "") + where }));
+        sub: (ok ? "Шешілді · " : bad ? "Қате жауап · " : "") + where + (p.from ? " · " + fillT("{id} орнына", { id: p.from }) : ""),
+        hint: ok && withHelp(p.id), onHint: ok ? () => toggleHelp(p.id) : null, onEasier: ok ? null : () => makeEasier(p) }));
     });
     box.append(ul);
     const foot = el("div", { class: "m-foot" });
@@ -1070,6 +1121,7 @@ svg text { font-family: var(--f-mono); }
     } catch (e) { bankErr[d] = true; }
     bankBusy[d] = false;
     if (missionMode === "bank") renderMission(metrics());
+    renderMilestones();
   }
   function openBank(d, idx) {
     missionMode = "bank"; bankDiv = d || bankDiv || metrics().stage.slots[0][0]; bankIdx = idx || "all"; bankShow = 100; probFilter = "todo";
@@ -1152,7 +1204,16 @@ svg text { font-family: var(--f-mono); }
       const lvl = d.s === 0 ? null : d.s < Math.ceil(m.daily / 2) ? "l1" : d.s < m.daily ? "l2" : "l3";
       d7.append(el("div", { class: "day" + (d.today ? " today" : "") + (d.fut ? " fut" : ""), title: fmt(d.d) + ": " + d.s + " есеп, " + d.h + " сағ" }, el("b", { class: lvl, text: d.fut ? "" : String(d.s) }), el("span", { text: DN[i] })));
     });
-    wk.append(d7); box.append(wk);
+    wk.append(d7);
+    const cd = contestDays(), wi = weekInfo(m.c, m, cd);
+    wk.append(el("div", { class: "wk-close" },
+      el("span", { class: "chip " + (wi.c ? "ok" : ""), text: wi.c ? "Жарыс ✓" : "Жарыс әлі жоқ" }),
+      el("span", { text: wi.st === "full" ? "Апта жабылды: есептер де, жарыс та бар." : wi.st === "half" ? (wi.c ? fillT("Жартылай: жарыс бар, тағы {n} есеп керек.", { n: Math.max(0, m.goal - m.weekS) }) : "Жартылай: есептер бар, бір жарыс (нақты не виртуал) жетпейді.") : "Апта жабылуы үшін: аптаның есептері + бір жарыс (нақты не виртуал). Біреуі ғана болса — жартылай." })));
+    const hist = []; for (let n = Math.max(1, m.c - 8); n < m.c; n++) hist.push(weekInfo(n, m, cd));
+    if (hist.length) wk.append(el("div", { class: "wk-hist" }, el("span", { text: "Өткен апталар" }),
+      hist.map(w => el("i", { class: "wh " + w.st, title: fillT("{n}-апта: {s} есеп · {c}", { n: w.n, s: w.s, c: w.c ? "жарыс бар" : "жарыссыз" }) })),
+      el("span", { text: fillT("жабылды {a} · жартылай {b}", { a: hist.filter(w => w.st === "full").length, b: hist.filter(w => w.st === "half").length }) })));
+    box.append(wk);
     // the day's steps: the first two follow Codeforces, the third is ticked by hand
     const items = dailyList(m), solved = solvedSet(), ups = upsolveItems();
     const upLeft = ups.filter(p => !p.ok).length, upToday = ups.filter(p => p.ok).length, dOk = items.filter(p => solved.has(p.id)).length;
@@ -1197,14 +1258,24 @@ svg text { font-family: var(--f-mono); }
   }
   function renderContestCard() {
     const box = $("contestCard"); box.textContent = "";
-    const list = relevantContests(), c = list[0], p = c ? prediction(c.name) : null;
+    const list = relevantContests(), c = list[0], p = c ? prediction(c.name) : null, pk = practice.pick, nowS = Date.now() / 1000;
     box.append(cardHead("Келесі жарыс", "Астана уақыты", p ? el("span", { class: "chip " + (p.rated ? "ok" : "bad"), text: p.rated ? "rated" + (p.rm.bonus ? " · +" + p.rm.bonus : "") : "unrated" }) : null));
+    if (pk && pk.mode === "virtual" && pk.start + pk.dur < nowS) box.append(el("div", { class: "c-virt" },
+      el("span", { text: fillT("Виртуал жоспарда: {n}", { n: pk.name }) }),
+      el("a", { class: "btn sm", href: "https://codeforces.com/contest/" + pk.cid, target: "_blank", rel: "noopener", text: "Виртуал бастау ↗" }),
+      el("button", { class: "linkbtn", type: "button", onclick: () => { practice.pick = null; savePractice("pick"); renderContestCard(); }, text: "Жазылды" })));
     if (!c) { box.append(el("p", { class: "empty", text: "Жақын арада Div. 2–4 жарысы жоқ. Сенбі 17:00-де AtCoder Beginner Contest болады." })); return; }
     const tip = /Div\. 4/.test(c.name) ? "Сізге ең қолайлы деңгей: A–D есептерге тырысыңыз." : /Div\. 3/.test(c.name) ? "A, B, C есептеріне назар аударыңыз." : /Educational/.test(c.name) ? "A, B есептері сіздің деңгейіңізге сай." : "A және B есептеріне назар аударыңыз, қалғанын кейін upsolve.";
     box.append(el("div", { class: "cd", text: countdown(c.start) }), el("div", { class: "cn", text: c.name }), el("div", { class: "cm", text: fmtSec(c.start) + " · " + Math.round(c.dur / 360) / 10 + " сағ" }), el("p", { class: "tip", text: tip }));
     box.append(el("div", { class: "actions c-act" },
       el("a", { class: "btn sm", href: "https://codeforces.com/contestRegistration/" + c.id, target: "_blank", rel: "noopener", text: "Тіркелу ↗" }),
       el("a", { class: "btn sm ghost", href: "https://codeforces.com/contests/" + c.id, target: "_blank", rel: "noopener", text: "Жарыс беті" })));
+    const on = mode => !!(pk && pk.cid === c.id && pk.mode === mode);
+    const pb = (mode, label) => el("button", { class: "btn sm" + (on(mode) ? "" : " ghost"), type: "button", "aria-pressed": String(on(mode)), onclick: () => {
+      practice.pick = on(mode) ? null : { cid: c.id, mode, name: c.name, start: c.start, dur: c.dur }; savePractice("pick"); renderContestCard();
+      if (practice.pick) toast(mode === "live" ? "Жоспарға қойылды. Бот басталарға 1 сағат қалғанда ескертеді." : "Жарыс біткен соң осы жерде виртуал ұсынылады.");
+    }, text: label });
+    box.append(el("div", { class: "c-pick" }, el("span", { text: "Апта жарысы:" }), pb("live", "Жазамын"), pb("virtual", "Кейін виртуал")));
     if (list.length > 1) {
       const ul = el("ul", { class: "clist" });
       list.slice(1, 4).forEach(x => ul.append(el("li", null, el("a", { href: "https://codeforces.com/contests/" + x.id, target: "_blank", rel: "noopener", text: x.name }), el("span", { text: fmtSec(x.start) }))));
@@ -1226,7 +1297,7 @@ svg text { font-family: var(--f-mono); }
     if (ups.length) {
       const ul = el("ul", { class: "plist" });
       ups.forEach(p => {
-        const row = probRow(p, { ok: p.ok, bad: !p.ok && p.tried, title: "Codeforces-те ашу", sub: (p.ok ? "Бүгін шешілді · " : p.tried ? "Жарыста өтпеген · " : "") + roundShort(p.contest) + (p.type === "V" ? " · виртуал" : "") });
+        const row = probRow(p, { ok: p.ok, bad: !p.ok && p.tried, title: "Codeforces-те ашу", hint: p.ok && withHelp(p.id), onHint: p.ok ? () => toggleHelp(p.id) : null, sub: (p.ok ? "Бүгін шешілді · " : p.tried ? "Жарыста өтпеген · " : "") + roundShort(p.contest) + (p.type === "V" ? " · виртуал" : "") });
         row.append(el("button", { class: "btn sm ghost up-rv", type: "button", title: "Жаттықтырушымен талдау: идеяңызды жазасыз, ол қатені көрсетеді", onclick: () => openUpsolve(p), text: "Талдау" }));
         ul.append(row);
       });
@@ -1312,7 +1383,8 @@ svg text { font-family: var(--f-mono); }
       if (d.n === 1 || d.n % 5 === 0) s += '<text x="' + cx + '" y="' + (Ht - 8) + '" text-anchor="middle" font-size="10" fill="var(--faint)">' + d.n + "</text>";
     });
     svg.innerHTML = s;
-    $("weeksChip").textContent = past ? "Мақсат орындалды: " + hit + "/" + past + " апта" : "1-апта 16 қарашада басталады";
+    const bestW = Math.max(0, ...data.filter(d => !d.fut).map(d => d.s));
+    $("weeksChip").textContent = past ? "Мақсат орындалды: " + hit + "/" + past + " апта" + (bestW ? " · " + fillT("ең жақсы апта — {n} есеп", { n: bestW }) : "") : "1-апта 16 қарашада басталады";
   }
   function renderBadges(m) {
     const box = $("badges"); if (!box) return; box.textContent = "";
@@ -1521,11 +1593,12 @@ svg text { font-family: var(--f-mono); }
   async function loadReviews() {
     if (!cloud.mcp || !cloud.ok) return;
     try {
-      const r = await api.load(["reviews", "virtual", "helper", "notes", "schedule"]);
-      (r || []).forEach(x => { if (x.id === "schedule") { sched = schedFrom(x.data); lsSet("expert-schedule", JSON.stringify(sched)); renderSchedule(); } if (x.id === "reviews") reviews = x.data || {}; if (x.id === "virtual") virtualPick = x.data && x.data.pick || null; if (x.id === "helper") helper = x.data || {}; if (x.id === "notes") notes = x.data || {}; });
-      renderMistakes(); renderUpsolve(); renderVirtual(); renderHelperRecent(); renderNotes();
+      const r = await api.load(["reviews", "virtual", "helper", "notes", "schedule", "practice"]);
+      (r || []).forEach(x => { if (x.id === "practice") { practice = x.data || {}; lsSet("expert-practice", JSON.stringify(practice)); } if (x.id === "schedule") { sched = schedFrom(x.data); lsSet("expert-schedule", JSON.stringify(sched)); renderSchedule(); } if (x.id === "reviews") reviews = x.data || {}; if (x.id === "virtual") virtualPick = x.data && x.data.pick || null; if (x.id === "helper") helper = x.data || {}; if (x.id === "notes") notes = x.data || {}; });
+      renderMistakes(); renderUpsolve(); renderVirtual(); renderHelperRecent(); renderNotes(); renderMission(metrics()); renderSprint(); renderContestCard();
     } catch (e) {}
-    loadSubs().then(() => { renderSpeed(); if (activeContest) renderContestBox(activeContest); }).catch(() => renderSpeed());
+    const afterSubs = () => { renderSpeed(); const m = metrics(); renderNorm(m); renderSprint(); renderMilestones(); renderNextRank(m); };
+    loadSubs().then(() => { afterSubs(); if (activeContest) renderContestBox(activeContest); }).catch(afterSubs);
   }
   // ---------- contest speed ----------
   let virtualPick = null;
@@ -1547,17 +1620,18 @@ svg text { font-family: var(--f-mono); }
   const mins = sec => Math.max(1, Math.round(sec / 60)) + "'";
   function renderSpeed() {
     const box = $("speedCard"); if (!box) return; box.textContent = "";
-    box.append(cardHead("Жарыстағы жылдамдық", "Әр есепті жарыс басталғаннан неше минутта шешкеніңіз. Межесі: A ≤ 10 мин, B ≤ 25 мин."));
+    box.append(cardHead("Жарыстағы жылдамдық", "Әр есепті жарыс басталғаннан неше минутта шешкеніңіз. Межесі: A ≤ 10, B ≤ 25, C ≤ 45, D ≤ 70, E ≤ 95, F ≤ 120 мин. Есеп саны тең болса, орынды уақыт шешеді."));
     if (!subs) { box.append(el("p", { class: "empty", text: cloud.ok ? "Codeforces-тен жүктелуде…" : "Supabase-ке қосылғаннан кейін көрінеді." })); return; }
     const by = contestSpeed();
     const ids = Object.keys(by).sort((a, b) => by[b].at - by[a].at).slice(0, 8);
     if (!ids.length) { box.append(el("p", { class: "empty", text: "Әзірге жарыс не виртуал жоқ. Сейсенбі мен жұмада бот виртуал жарыс ұсынады." })); return; }
     const names = {}; state.ratings.forEach(r => { if (r.contestId) names[r.contestId] = r.name; });
-    let sA = 0, nA = 0, sB = 0, nB = 0;
-    ids.forEach(c => { const p = by[c].probs; if (p.A && p.A.ac !== undefined) { sA += p.A.ac; nA++; } if (p.B && p.B.ac !== undefined) { sB += p.B.ac; nB++; } });
-    const chips = el("div", { class: "speed-avg" });
-    if (nA) { const v = Math.round(sA / nA / 60); chips.append(el("span", { class: "chip " + (v <= 10 ? "ok" : v <= 20 ? "warn" : "bad"), text: "A орташа " + v + " мин · межесі 10" })); }
-    if (nB) { const v = Math.round(sB / nB / 60); chips.append(el("span", { class: "chip " + (v <= 25 ? "ok" : v <= 45 ? "warn" : "bad"), text: "B орташа " + v + " мин · межесі 25" })); }
+    const chips = el("div", { class: "speed-avg" }), avg = speedAvg(by, ids);
+    Object.keys(SPEED_LIM).forEach(l => {
+      const v = avg[l], lim = SPEED_LIM[l];
+      if (v === undefined) { if (l <= "D") chips.append(el("span", { class: "chip", text: fillT("{l}: әлі AC жоқ · межесі {m}", { l, m: lim }) })); return; }
+      chips.append(el("span", { class: "chip " + (v <= lim ? "ok" : v <= lim * 2 ? "warn" : "bad"), text: fillT("{l} орташа {v} мин · межесі {m}", { l, v, m: lim }) }));
+    });
     if (chips.childNodes.length) box.append(chips);
     const letters = ["A", "B", "C", "D", "E", "F"];
     const t = el("table", { class: "sp" });
@@ -1569,7 +1643,7 @@ svg text { font-family: var(--f-mono); }
         el("td", null, el("button", { class: "linkbtn", type: "button", onclick: () => { openContest(c); $("contestBox").scrollIntoView({ behavior: "smooth", block: "center" }); }, text: names[c] || "Жарыс " + c }), C.type === "VIRTUAL" ? el("span", { class: "chip", style: "margin-left:8px", text: "виртуал" }) : null),
         letters.map(l => {
           const p = C.probs[l]; if (!p) return el("td", { class: "muted", text: "·" });
-          const lim = l === "A" ? 600 : l === "B" ? 1500 : 1e9;
+          const lim = (SPEED_LIM[l] || 1e6) * 60;
           return el("td", null, p.ac !== undefined ? el("span", { class: p.ac <= lim ? "pos" : null, text: mins(p.ac) }) : el("span", { class: "neg", text: "✗" }), p.wa ? el("span", { class: "wa", text: "(" + p.wa + "✗)" }) : null);
         })));
     });
@@ -2430,10 +2504,209 @@ svg text { font-family: var(--f-mono); }
   }
   function renderSchedule() { renderWeekPlan(); renderCalendar(); renderTodaySched(); }
 
+  // =====================================================================
+  // Practice extras: an easier problem on request, "solved myself / with help", a timed sprint,
+  // the week closed by problems + a contest, milestones by letter and the next rank's leading signs
+  // =====================================================================
+  let practice = {};
+  try { const c = JSON.parse(lsGet("expert-practice") || "null"); if (c && typeof c === "object") practice = c; } catch (e) {}
+  async function savePractice(key) {
+    lsSet("expert-practice", JSON.stringify(practice));
+    if (window.__EXPERT_MOCK) return;
+    try { await api.docSet("practice", key, practice[key] === undefined ? null : practice[key]); } catch (e) { toast("Сақталмады, қайталап көріңіз"); }
+  }
+  // with help = asked the helper about it, unless marked by hand
+  const withHelp = pid => practice.hint && Object.prototype.hasOwnProperty.call(practice.hint, pid) ? !!practice.hint[pid] : !!(helper && helper[pid]);
+  function toggleHelp(pid) {
+    const v = !withHelp(pid); practice.hint = { ...(practice.hint || {}), [pid]: v }; savePractice("hint");
+    renderAll(); toast(v ? "Белгіленді: көмекпен шешілді" : "Белгіленді: өзім шештім");
+  }
+  // an easier problem: the letter before in the same division, then the same letter one division down
+  function easierOrder(p) {
+    const L = String(p.idx || "A")[0], d = String(p.div || "3"), out = [];
+    const prev = n => String.fromCharCode(L.charCodeAt(0) - n);
+    if (L > "A") out.push([d, prev(1)]);
+    if (d === "2") out.push(["3", L]); else if (d === "3") out.push(["4", L]);
+    if (L > "B") out.push([d, prev(2)]);
+    if (d === "2" && L > "A") out.push(["3", prev(1)]);
+    return out;
+  }
+  async function makeEasier(p) {
+    const order = easierOrder(p);
+    await Promise.all([...new Set(order.map(x => x[0]))].map(d => bank[d] ? null : loadBank(d)));
+    const solved = solvedSet(), tried = triedSet(), m = metrics(), used = new Set(dailyList(m).map(x => x.id));
+    let c = null;
+    for (const [dv, lt] of order) {
+      const B = bank[dv]; if (!B) continue;
+      c = B.list.find(x => x.idx === lt && !solved.has(x.id) && !tried.has(x.id) && !used.has(x.id) && (!p.rating || !x.rating || x.rating < p.rating));
+      if (c) { c = { ...c, div: dv }; break; }
+    }
+    if (!c) { toast(order.some(([d]) => !bank[d]) ? "Есептер банкі жүктелуде, сәлден соң қайта басыңыз" : "Жеңілірек есеп табылмады"); return; }
+    const t = iso(today()), map = practice.swap && practice.swap.date === t ? { ...practice.swap.map } : {};
+    map[p.from || p.id] = { id: c.id, name: c.name, rating: c.rating, div: c.div, idx: c.idx, contest: c.contest };
+    practice.swap = { date: t, map }; savePractice("swap"); renderAll();
+    toast(fillT("{a} орнына {b}", { a: p.id, b: c.id }));
+  }
+
+  // ---------- sprint: three new problems of one letter against the clock ----------
+  const SPRINT_MIN = 60, SPRINT_N = 3;
+  let sprintL = lsGet("expert-sprint-l") === "B" ? "B" : "A";
+  function sprintTimes(sp) { // problem → minutes from the sprint start to its first Accepted
+    const out = {}, t0 = sp.start / 1000;
+    (subs || []).forEach(x => {
+      if (x.verdict !== "OK" || !x.problem || x.creationTimeSeconds < t0) return;
+      const id = x.problem.contestId + x.problem.index, v = (x.creationTimeSeconds - t0) / 60;
+      if (out[id] === undefined || v < out[id]) out[id] = v;
+    });
+    return out;
+  }
+  async function startSprint() {
+    await Promise.all(["3", "2", "4"].map(d => bank[d] ? null : loadBank(d)));
+    const solved = solvedSet(), tried = triedSet();
+    const pool = ["3", "2", "4"].flatMap(d => (bank[d] ? bank[d].list : []).filter(x => x.idx === sprintL).slice(0, 80).map(x => ({ ...x, div: d })))
+      .filter(x => !solved.has(x.id) && !tried.has(x.id));
+    const pick = [];
+    while (pool.length && pick.length < SPRINT_N) pick.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    if (pick.length < SPRINT_N) { toast("Жаңа есептер жетпеді: банк жүктелген соң қайта басыңыз"); return; }
+    practice.sprint = { start: Date.now(), L: sprintL, items: pick.map(x => ({ id: x.id, name: x.name, rating: x.rating, div: x.div, idx: x.idx, contest: x.contest })) };
+    savePractice("sprint"); renderSprint(); toast("Спринт басталды: 60 минут");
+  }
+  async function finishSprint() {
+    const sp = practice.sprint; if (!sp) return;
+    try { await loadSubs(true); } catch (e) {}
+    const T = sprintTimes(sp);
+    const t = sp.items.map(x => T[x.id]).filter(v => v !== undefined && v <= SPRINT_MIN + 1).map(v => Math.max(1, Math.round(v))).sort((a, b) => a - b);
+    const rec = { d: iso(today()), L: sp.L, k: sp.items.length, n: t.length, t };
+    practice.sprints = [...(practice.sprints || []), rec].slice(-30); practice.sprint = null;
+    savePractice("sprint"); savePractice("sprints"); renderSprint();
+    toast(fillT("Спринт аяқталды: {n}/{k}", rec));
+  }
+  const sprintLeft = sp => Math.round((sp.start + SPRINT_MIN * 60000 - Date.now()) / 1000);
+  const clockText = sp => { const l = sprintLeft(sp); return l <= 0 ? "Уақыт бітті" : Math.floor(l / 60) + ":" + pad(l % 60); };
+  function renderSprint() {
+    const box = $("sprintCard"); if (!box) return; box.textContent = "";
+    const sp = practice.sprint, hist = (practice.sprints || []).slice().reverse();
+    if (!sp) {
+      const seg = el("div", { class: "seg", role: "group", "aria-label": "Әріп" }, ["A", "B"].map(L => el("button", { type: "button", "aria-pressed": String(sprintL === L), onclick: () => { sprintL = L; lsSet("expert-sprint-l", L); renderSprint(); }, text: L })));
+      box.append(cardHead("Спринт", fillT("{n} жаңа {l} есебі · {m} минут. Өзіңіз шешесіз, уақыт жарыстағыдай жүреді.", { n: SPRINT_N, l: sprintL, m: SPRINT_MIN }), seg));
+      box.append(el("div", { class: "m-foot" }, el("button", { class: "btn", type: "button", onclick: startSprint, text: "Спринтті бастау" })));
+      if (hist.length) {
+        const ul = el("ul", { class: "spr-hist" });
+        hist.slice(0, 5).forEach(r => ul.append(el("li", null, el("span", { class: "muted", text: fmt(parseISO(r.d)) }), el("b", { text: r.L + " · " + r.n + "/" + r.k }), el("span", { class: "muted", text: r.t.length ? r.t.map(v => v + "'").join(", ") : "—" }))));
+        box.append(el("div", { class: "sec" }, el("div", { class: "sec-h" }, el("h3", { text: "Соңғы спринттер" })), ul));
+      }
+      return;
+    }
+    const over = sprintLeft(sp) <= 0, T = sprintTimes(sp), tried = triedSet();
+    box.append(cardHead("Спринт жүріп жатыр", fillT("{l} есептері · {m} минут", { l: sp.L, m: SPRINT_MIN }), el("div", { class: "spr-clock" + (over ? " over" : ""), id: "sprintClock", text: clockText(sp) })));
+    const ul = el("ul", { class: "plist" });
+    sp.items.forEach(p => {
+      const v = T[p.id], ok = v !== undefined && v <= SPRINT_MIN + 1;
+      ul.append(probRow(p, { ok, bad: !ok && tried.has(p.id), noHelp: true, title: "Codeforces-те ашу", sub: (ok ? fillT("Шешілді · {m} мин · ", { m: Math.max(1, Math.round(v)) }) : "") + "Div " + p.div + " · " + roundShort(p.contest) }));
+    });
+    box.append(ul);
+    box.append(el("div", { class: "m-foot" },
+      el("button", { class: "btn" + (over ? "" : " ghost"), type: "button", onclick: finishSprint, text: over ? "Нәтижені сақтау" : "Аяқтау" }),
+      el("button", { class: "linkbtn", type: "button", onclick: async () => { try { await loadSubs(true); } catch (e) {} renderSprint(); }, text: "Посылкаларды тексеру" })));
+  }
+  setInterval(() => {
+    const c = $("sprintClock"), sp = practice.sprint; if (!c || !sp) return;
+    if (sprintLeft(sp) <= 0 && !c.classList.contains("over")) { renderSprint(); return; }
+    c.textContent = clockText(sp);
+  }, 1000);
+
+  // ---------- the week: closed with the week's problems and one contest (live or virtual) ----------
+  function contestDays() {
+    const days = new Set();
+    state.ratings.forEach(r => { if (r.date) days.add(r.date); });
+    ((ext && ext.cf && ext.cf.parts) || []).forEach(x => { if (x.at) days.add(iso(new Date(x.at * 1000))); });
+    (subs || []).forEach(x => { const t = x.author && x.author.participantType; if (t === "CONTESTANT" || t === "VIRTUAL") days.add(iso(new Date(x.creationTimeSeconds * 1000))); });
+    return days;
+  }
+  function weekInfo(n, m, cd) {
+    const a = weekStart(n); let s = 0, c = false;
+    for (let i = 0; i < 7; i++) { const k = iso(addDays(a, i)); s += solvedOf(state.log[k]); if (cd.has(k)) c = true; }
+    const okS = s >= m.goal;
+    return { n, s, c, st: okS && c ? "full" : okS || c ? "half" : "none" };
+  }
+
+  // ---------- milestones: one letter in the last rounds of a division ----------
+  const MILES = [
+    { d: "4", L: "A", n: 10 }, { d: "3", L: "A", n: 20 }, { d: "3", L: "B", n: 20 }, { d: "3", L: "C", n: 20 },
+    { d: "3", L: "D", n: 20 }, { d: "2", L: "B", n: 20 }, { d: "2", L: "C", n: 20 }
+  ];
+  let mileSel = null;
+  function inRoundSet() { // solved during the round itself (live or virtual), not after it
+    const out = new Set();
+    (subs || []).forEach(x => { const t = x.author && x.author.participantType; if (x.verdict === "OK" && x.problem && (t === "CONTESTANT" || t === "VIRTUAL" || t === "OUT_OF_COMPETITION")) out.add(x.problem.contestId + x.problem.index); });
+    ((ext && ext.cf && ext.cf.parts) || []).forEach(x => (x.ok || []).forEach(l => out.add(x.cid + l)));
+    return out;
+  }
+  function mileState(M, solved, inR) {
+    const B = bank[M.d]; if (!B) return null;
+    const byC = new Map(); B.list.forEach(x => { if (x.idx === M.L && !byC.has(x.cid)) byC.set(x.cid, x); });
+    const probs = [...byC.values()].sort((a, b) => b.cid - a.cid).slice(0, M.n);
+    const ok = probs.filter(x => solved.has(x.id)).length;
+    return { probs, ok, inr: probs.filter(x => inR.has(x.id)).length, done: probs.length >= M.n && ok >= M.n };
+  }
+  function renderMilestones() {
+    const box = $("mileCard"); if (!box) return; box.textContent = "";
+    ["4", "3", "2"].forEach(d => { if (!bank[d] && !bankErr[d]) loadBank(d); });
+    const solved = solvedSet(), inR = inRoundSet();
+    const st = MILES.map(M => ({ M, s: mileState(M, solved, inR) }));
+    const cur = st.findIndex(x => !x.s || !x.s.done), sel = mileSel !== null ? mileSel : Math.max(0, cur);
+    box.append(cardHead("Вехалар", "Бір әріптің соңғы раундтардағы есептері. Тізбекпен жүріңіз: Div 4 A → Div 3 A, B, C, D → Div 2 B, C.",
+      el("span", { class: "chip acc", text: fillT("жабылды {a}/{b}", { a: st.filter(x => x.s && x.s.done).length, b: MILES.length }) })));
+    const chain = el("div", { class: "miles" });
+    st.forEach(({ M, s }, i) => chain.append(el("button", { class: "mile" + (s && s.done ? " done" : ""), type: "button", "aria-pressed": String(i === sel), onclick: () => { mileSel = i; renderMilestones(); } },
+      el("span", { class: "mk", text: "Div " + M.d + (i === cur ? " · қазір" : "") }), el("b", { text: M.L + "×" + M.n }), el("span", { class: "mp", text: s ? s.ok + "/" + M.n : "…" }),
+      el("i", { class: "mbar" }, el("i", { style: "width:" + (s ? Math.round(100 * s.ok / M.n) : 0) + "%" })))));
+    box.append(chain);
+    const S = st[sel];
+    if (!S.s) { box.append(el("p", { class: "empty", text: bankErr[S.M.d] ? "Есептер жүктелмеді. Кейінірек қайта ашыңыз." : "Жүктелуде…" })); return; }
+    box.append(el("p", { class: "mile-sum", text: fillT("Div {d} · соңғы {n} раундтың {l} есептері: шешілді {ok}/{n}, оның ішінде жарыста не виртуалда — {r}.", { d: S.M.d, n: S.M.n, l: S.M.L, ok: S.s.ok, r: S.s.inr }) }));
+    const grid = el("div", { class: "mile-grid" });
+    S.s.probs.forEach(x => { const ok = solved.has(x.id), r = inR.has(x.id); grid.append(el("a", { class: "mg" + (ok ? " ok" : "") + (r ? " r" : ""), href: probUrl(x.id), target: "_blank", rel: "noopener", title: x.name + (x.rating ? " · " + x.rating : "") }, el("b", { text: x.id }), el("span", { text: x.rating ? String(x.rating) : "—" }))); });
+    box.append(grid);
+    box.append(el("p", { class: "mile-n", text: "Жасыл — шешілді, жұлдызша — жарыс не виртуал кезінде шешілді. Белгі Codeforces синхрондауынан кейін шығады (10 минутқа дейін)." }));
+  }
+
+  // ---------- the next rank: what shows before the rating does ----------
+  const SPEED_LIM = { A: 10, B: 25, C: 45, D: 70, E: 95, F: 120 };
+  function speedAvg(by, ids) {
+    const sum = {}, cnt = {};
+    ids.forEach(c => Object.entries(by[c].probs).forEach(([l, x]) => { if (x.ac === undefined) return; sum[l] = (sum[l] || 0) + x.ac; cnt[l] = (cnt[l] || 0) + 1; }));
+    const out = {}; Object.keys(sum).forEach(l => { out[l] = Math.round(sum[l] / cnt[l] / 60); }); return out;
+  }
+  const RANKS = [[1200, "Pupil", 800, 1100, 40], [1400, "Specialist", 1000, 1300, 50], [1600, "Expert", 1200, 1500, 60]];
+  function renderNextRank(m) {
+    const box = $("rankCard"); if (!box) return; box.textContent = "";
+    const r = m.rating || 0, nx = RANKS.find(x => r < x[0]) || RANKS[RANKS.length - 1], [goal, name, lo, hi, need] = nx;
+    const pt = m.line.find(x => x[1] >= goal), when = pt ? parseISO(pt[0]) : END;
+    box.append(cardHead(fillT("Келесі меже: {n} · {v}", { n: name, v: goal }), fillT("Жоспар бойынша {d} дейін. Рейтингтен бұрын көрінетін және тек өзіңізге байланысты көрсеткіштер.", { d: fmt(when) }),
+      el("span", { class: "chip", text: fillT("қазір {r}", { r: m.rating === null ? "—" : r }) })));
+    const d30 = iso(addDays(m.t0, -30)), rated = state.ratings.filter(x => x.date >= d30).length;
+    let self = null;
+    if (subs) { const seen = new Set(); subs.forEach(x => { if (x.verdict !== "OK" || !x.problem) return; const id = x.problem.contestId + x.problem.index, rt = x.problem.rating; if (rt && rt >= lo && rt <= hi && !withHelp(id)) seen.add(id); }); self = seen.size; }
+    let avg = null;
+    if (subs) { const by = contestSpeed(); avg = speedAvg(by, Object.keys(by).sort((a, b) => by[b].at - by[a].at).slice(0, 8)); }
+    const rows = [
+      ["Рейтингтік раунд, соңғы 30 күн", rated + "/4", rated >= 4],
+      [fillT("Өзім шешкен есептер, {a}–{b}", { a: lo, b: hi }), self === null ? "…" : self + "/" + need, self !== null && self >= need],
+      ["A орташа уақыты, соңғы 8 жарыс", !avg ? "…" : avg.A === undefined ? "—" : fillT("{v} / {m} мин", { v: avg.A, m: SPEED_LIM.A }), !!avg && avg.A !== undefined && avg.A <= SPEED_LIM.A],
+      ["B орташа уақыты, соңғы 8 жарыс", !avg ? "…" : avg.B === undefined ? "—" : fillT("{v} / {m} мин", { v: avg.B, m: SPEED_LIM.B }), !!avg && avg.B !== undefined && avg.B <= SPEED_LIM.B]
+    ];
+    const ul = el("ul", { class: "nr-list" });
+    rows.forEach(([t, v, ok]) => ul.append(el("li", null, el("span", { class: "nr-ic" + (ok ? " ok" : ""), html: ok ? I_OK : "" }), el("span", { text: t }), el("span", { class: "v", text: v }))));
+    box.append(ul);
+    const later = RANKS.filter(x => x[0] > goal).map(x => x[1] + " " + x[0]).join(" · ");
+    box.append(el("p", { class: "nr-next", text: (later ? fillT("Кейін: {l}. ", { l: later }) : "") + "«Өзім шешкен» — көмекшіден сұрамаған есептер; есеп жолындағы белгімен түзетуге болады." }));
+  }
+
   // ---------- render all ----------
   function renderAll() {
     const m = metrics();
-    renderHero(m); renderMission(m); renderNorm(m); renderUpsolve(); renderSchedule(); renderCoachCard(); renderContestCard();
+    renderHero(m); renderMission(m); renderNorm(m); renderUpsolve(); renderSprint(); renderSchedule(); renderCoachCard(); renderContestCard(); renderNextRank(m); renderMilestones();
     renderKpis(m); renderRatingChart(m); renderWeekChart(m); renderBadges(m); renderHeat(m); renderRatingRows();
     renderIcpc();
     renderRateGuide(); renderUpcoming(); renderMistakes(); renderSpeed(); renderVirtual();
