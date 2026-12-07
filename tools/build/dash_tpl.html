@@ -225,7 +225,8 @@ details.fold > .fold-b { padding: 0 20px 20px; }
 
 /* ---------- status strip: where I stand on the road to 1600 ---------- */
 .hero { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px 20px 16px; box-shadow: var(--shadow); }
-.hs-top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 28px; }
+.hs-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 24px; }
+.hs-main { display: grid; gap: 6px; min-width: 0; }
 .hs-r { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
 .hs-r .v { font-weight: 700; font-size: 2.25rem; line-height: 1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .hs-r .rk { font-weight: 600; font-size: .9375rem; }
@@ -233,7 +234,7 @@ details.fold > .fold-b { padding: 0 20px 20px; }
 .hs-goal { font-size: .875rem; color: var(--muted); }
 .hs-goal b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .hs-goal b.g { color: var(--expert); }
-.hs-facts { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.hs-facts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .hs-chip { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 99px; font-size: .8125rem; color: var(--muted); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); white-space: nowrap; }
 .hs-chip b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .hs-chip.behind { background: var(--warn-bg); color: var(--warn); box-shadow: none; }
@@ -250,8 +251,19 @@ details.fold > .fold-b { padding: 0 20px 20px; }
 .ladder .tk.g { color: var(--expert); font-weight: 600; }
 
 /* ---------- today ---------- */
-.today-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-.today-grid .col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+/* wide: the plan on the left, the contest and today's schedule on the right, both columns end on one line; the norm runs full width below */
+.today-grid { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "plan" "contest" "norm" "sched"; }
+#plan { grid-area: plan; } #contestCard { grid-area: contest; } #todaySched { grid-area: sched; } #norm { grid-area: norm; }
+@media (min-width: 1200px) {
+  .today-grid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto; grid-template-areas: "plan contest" "plan sched" "norm norm"; }
+}
+/* the norm card: today's meters on the left, the week on the right */
+@media (min-width: 720px) {
+  #norm { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); column-gap: 32px; align-items: start; }
+  #norm > .card-h { grid-column: 1 / -1; }
+  #norm > .sec { margin-top: 0; padding-top: 0; border-top: 0; }
+  #norm > .sec .sec-h { margin-top: -2px; }
+}
 /* plan of the day: three steps, the current one open */
 .plan { padding: 0; overflow: hidden; }
 .plan-h { display: flex; align-items: center; gap: 14px; padding: 18px 20px 14px; }
@@ -713,8 +725,7 @@ svg text { font-family: var(--f-mono); }
 @media (max-width: 979px) {
   main { padding-block: 4px calc(96px + env(safe-area-inset-bottom, 0px)); }
   .toast { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
-  .today-grid { grid-template-columns: 1fr; gap: 16px; }
-  .today-grid .col { gap: 16px; }
+  .today-grid { gap: 16px; }
   .grid2 { grid-template-columns: 1fr; }
   .phases { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
 }
@@ -727,7 +738,8 @@ svg text { font-family: var(--f-mono); }
   details.fold > .fold-b { padding: 0 16px 16px; }
   .hero { padding: 16px 16px 12px; }
   .hs-r .v { font-size: 2rem; }
-  .hs-facts { margin-left: 0; width: 100%; }
+  .hs-top { grid-template-columns: minmax(0, 1fr); }
+  .hs-facts { justify-content: flex-start; }
   .plan-h { padding: 16px 16px 12px; }
   .pstep-h { padding: 10px 16px; }
   .pstep-b { padding: 0 12px 14px; }
@@ -793,14 +805,10 @@ svg text { font-family: var(--f-mono); }
   <section class="view" id="v-today">
     <div class="hero" id="hero"></div>
     <div class="today-grid">
-      <div class="col">
-        <div class="card plan" id="plan"></div>
-      </div>
-      <div class="col">
-        <div class="card" id="contestCard"></div>
-        <div class="card" id="norm"></div>
-        <div class="card" id="todaySched"></div>
-      </div>
+      <div class="card plan" id="plan"></div>
+      <div class="card" id="contestCard"></div>
+      <div class="card" id="todaySched"></div>
+      <div class="card" id="norm"></div>
     </div>
   </section>
 
@@ -1092,11 +1100,11 @@ svg text { font-family: var(--f-mono); }
     const stTxt = m.cal < 1 ? "Ертең старт" : m.status === "behind" ? fillT("Жоспардан {n} төмен", { n: Math.abs(m.delta) }) : m.status === "ahead" ? fillT("Жоспардан {n} алда", { n: m.delta }) : "Жоспар бойынша";
     const chip = (cls, kids, title) => el("span", { class: "hs-chip" + (cls ? " " + cls : ""), title: title || null }, kids);
     h.append(el("div", { class: "hs-top" },
-      el("div", { class: "hs-r" },
+      el("div", { class: "hs-main" }, el("div", { class: "hs-r" },
         el("span", { class: "v r-" + rk[1], text: r === null ? "—" : String(r) }),
         el("span", { class: "rk r-" + rk[1], text: rk[0] }),
         handle ? el("span", { class: "h", text: handle }) : null),
-      el("div", { class: "hs-goal", html: fillT(esc("{g}-ге дейін {n} ұпай · {d} күн қалды"), { g: '<b class="g">1600</b>', n: "<b>" + Math.max(0, GOAL - (r || 0)) + "</b>", d: "<b>" + m.daysLeft + "</b>" }) }),
+      el("div", { class: "hs-goal", html: fillT(esc("{g}-ге дейін {n} ұпай · {d} күн қалды"), { g: '<b class="g">1600</b>', n: "<b>" + Math.max(0, GOAL - (r || 0)) + "</b>", d: "<b>" + m.daysLeft + "</b>" }) })),
       el("div", { class: "hs-facts" },
         chip(st, stTxt, fillT("Бүгінгі меже ≈ {t}", { t: m.target })),
         chip("", [el("span", { text: "Апта" }), el("b", { text: m.weekS + "/" + m.goal })]),
