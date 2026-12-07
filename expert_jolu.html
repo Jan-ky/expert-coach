@@ -1589,7 +1589,7 @@ svg text { font-family: var(--f-mono); }
   }
   function relevantContests() {
     const now = Date.now() / 1000;
-    return ((ext && ext.contests && ext.contests.list) || []).filter(c => c.start > now && !/Kotlin/i.test(c.name) && !/\(Div\. 1\)/.test(c.name));
+    return ((ext && ext.contests && ext.contests.list) || []).filter(c => c.start > now && (!c.dur || c.dur <= 6 * 3600) && !/Kotlin/i.test(c.name) && !/\(Div\. 1\)/.test(c.name));
   }
   const fmtSec = s => { const d = new Date(s * 1000 + 5 * 3600000); return d.getUTCDate() + " " + MONTHS[d.getUTCMonth()] + ", " + WD[d.getUTCDay()] + " " + pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()); };
   function countdown(s) {
