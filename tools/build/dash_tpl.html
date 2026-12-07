@@ -313,6 +313,15 @@ details.fold > .fold-b { padding: 0 20px 20px; }
 .m-foot .linkbtn { margin-left: auto; }
 .up-rv { flex: none; margin-right: 6px; }
 .inner-link { margin: 4px 0 0; text-align: center; }
+.go-card { display: flex; align-items: center; gap: 14px; width: 100%; margin: 4px 0 0; padding: 14px 18px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; transition: background-color .12s, border-color .12s; }
+.go-card:hover { background: var(--surface-2); border-color: var(--accent); }
+.go-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.go-ic { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
+.go-tx { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.go-tx b { font-size: .9375rem; font-weight: 600; }
+.go-tx small { font-size: .8125rem; color: var(--muted); }
+.go-ar { font-size: 1.25rem; color: var(--accent); transition: transform .12s; }
+.go-card:hover .go-ar { transform: translateX(3px); }
 /* schedule */
 .sk-problems { --sk: var(--accent); } .sk-contest { --sk: var(--bad); } .sk-virtual { --sk: var(--warn); } .sk-upsolve { --sk: var(--ok); }
 .sk-theory { --sk: var(--specialist); } .sk-team { --sk: var(--expert); } .sk-rest { --sk: var(--faint); }
@@ -759,7 +768,11 @@ svg text { font-family: var(--f-mono); }
         <div class="card o4" id="contestCard"></div>
       </div>
     </div>
-    <p class="inner-link"><button class="linkbtn" type="button" data-go="progress">Прогресс: вехалар, келесі меже, графиктер →</button></p>
+    <button class="go-card" type="button" data-go="progress">
+      <span class="go-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span>
+      <span class="go-tx"><b>Прогресс</b><small>Вехалар, келесі меже, графиктер</small></span>
+      <span class="go-ar" aria-hidden="true">→</span>
+    </button>
   </section>
 
   <!-- SCHEDULE -->
