@@ -85,6 +85,13 @@ async function forUsers(fn: () => Promise<any>, filter: (p: any) => boolean, t0:
 // the day's three steps: the first two are checked automatically from Codeforces, the third by the student
 const STEPS = ["Бүгінгі есептер", "Upsolve", "Талдау және жадынама"];
 const DAILY = 6, PER_WEEK = 36;
+// the student's own schedule (doc "schedule", edited on the dashboard): week["1".."7"] (Monday = 1) and dates["YYYY-MM-DD"]
+type Block = { id: string; s: string; e: string; k: string; n?: string };
+const SK: Record<string, string> = { problems: "📋 Есептер", contest: "🏁 Жарыс", virtual: "🎯 Виртуал раунд", upsolve: "🔁 Upsolve", theory: "📘 Теория", team: "👥 ICPC команда", rest: "🧘 Демалыс" };
+const blocksToday = (sc: any, now: { ms: number; dow: number }): Block[] =>
+  [...(sc?.week?.[String((now.dow + 6) % 7 + 1)] ?? []), ...(sc?.dates?.[ymd(now.ms)] ?? [])]
+    .filter((b: any) => b && /^\d\d:\d\d$/.test(String(b.s ?? ""))).sort((a: Block, b: Block) => a.s.localeCompare(b.s));
+const schedLine = (L: Block[]) => L.filter((b) => b.k !== "rest").map((b) => `${b.s}–${b.e} ${SK[b.k] ?? SK.problems}`).join(" · ");
 const KIND_KK: Record<Kind, string> = { morning: "таңғы", midday: "түскі", evening: "кешкі", weekly: "апталық" };
 const MOTIVATION = [
   "Expert — бір күндік ерлік емес, 287 күндік әдет. Бүгінгі 3 сағат — сол әдеттің бір кірпіші.",
@@ -351,7 +358,7 @@ function contestsDigest(ext: Ext | null, hours: number): string[] {
     .map((c) => `• ${c.name} — ${fmtStart(c.start)} (${fmtDur(c.dur)}) https://codeforces.com/contests/${c.id}`);
 }
 
-function morningMsg(m: M, now: Now, dash: string, ext: Ext | null = null): [string, string[]] {
+function morningMsg(m: M, now: Now, dash: string, ext: Ext | null = null, sched = ""): [string, string[]] {
   if (m.dayNo < 1) {
     const msg = `☀️ Қайырлы таң! Жоспар ${dateKk(START_())} күні басталады. Мақсат: ${dmy(END_())} дейін Codeforces Expert (1600).\nБүгін дайындал: компилятор, Codeforces (RU), ICPC N есебінің коды.\nДашборд: ${dash}`;
     return [msg, ["C++ ортасын тексеру", "Codeforces тілін RU ету", "ICPC N есебінің кодын табу"]];
@@ -369,6 +376,7 @@ function morningMsg(m: M, now: Now, dash: string, ext: Ext | null = null): [stri
     `☀️ Қайырлы таң! ${m.dayNo}-күн / ${totalDays()} · Expert-ке ${m.daysLeft} күн қалды.`,
     `Нәтиже: ${yLine}`,
     `${levelLine(m)} · аптада ${m.weekS}/${m.perWeek} есеп.`,
+    ...(sched ? [`🗓 Бүгінгі кесте: ${sched}`] : []),
     "",
     "Бүгінгі тапсырмалар:",
     ...tasks.map((t, i) => `${i + 1}) ${t}`),
@@ -496,7 +504,9 @@ async function runCron(kind: Kind, force: boolean) {
   const dash = cfg.dashboard_url ?? "";
   let message = "", tasks: string[] | undefined, picksToday: string[] = [];
   if (kind === "morning") {
-    [message, tasks] = morningMsg(m, now, dash, ext);
+    let sl = "";
+    try { sl = schedLine(blocksToday(await getDoc("schedule"), now)); } catch (_) { /* no schedule */ }
+    [message, tasks] = morningMsg(m, now, dash, ext, sl);
     picksToday = m.day.map((p) => p.id);
   }
   else if (kind === "midday") message = middayMsg(m, dash);
@@ -557,6 +567,19 @@ function ratingChangeMsg(ch: any, m: M | null) {
   return `📈 Рейтинг жаңарды: ${ch.old ?? "?"} → ${ch.rating} (${d >= 0 ? "+" : ""}${d})\n${ch.name}\nExpert-ке ${Math.max(0, GOAL - ch.rating)} қалды.${m ? ` Қазіргі межесі ≈ ${m.target}.` : ""}\nЖарыстағы шешпеген есептерді ертең upsolve жасаңыз — рейтингтің келесі өсуі сол жерде.`;
 }
 
+function schedMsg(b: Block, ext: Ext, inMin: number) {
+  const solved = new Set(ext.cf?.solvedIds ?? []);
+  const next = (ext.daily?.items ?? []).find((p) => !solved.has(p.id));
+  const up = (ext.upsolve?.items ?? []).find((p) => !p.ok);
+  const hint = b.k === "problems" ? (next ? `Келесі есеп: ${probLine(next)}` : "Бүгінгі тізім: /today")
+    : b.k === "upsolve" ? (up ? `Алдымен: ${probLine(up)}` : "Upsolve бос — бүгінгі есептерді жалғастырыңыз: /today")
+    : b.k === "virtual" ? (ext.virtual ? `${ext.virtual.name}\nhttps://codeforces.com/contest/${ext.virtual.cid}/virtual` : "Өткен Div 3 / Div 4 раундын виртуал түрде бастаңыз.")
+    : b.k === "team" ? "ICPC форматы: 5 сағат, бір компьютер, есептерді бөлісіп, нәтижені бірге талдаңыз."
+    : b.k === "theory" ? "Тақырыпты оқып, жадынамаға қысқа конспект жазыңыз."
+    : b.k === "contest" ? "Жарыс беті: /contests" : "";
+  return [`⏰ ${inMin} минуттан кейін: ${b.s}–${b.e} · ${SK[b.k] ?? SK.problems}`, b.n ? `📝 ${b.n}` : "", hint].filter(Boolean).join("\n");
+}
+
 async function runSync(force: boolean) {
   const cfg = await getConfig();
   const now = nowAlmaty();
@@ -598,6 +621,21 @@ async function runSync(force: boolean) {
       if (dt > 0 && dt <= 75 * 60 && !n.hour) { msgs.push(contestHourMsg(x, rating)); n.hour = 1; n.announce = 1; }
       else if (dt > 75 * 60 && dt <= 48 * 3600 && !n.announce && daytime) { msgs.push(contestAnnounceMsg(x)); n.announce = 1; }
       c.notified![String(x.id)] = n;
+    }
+  } catch (e) { errors.push(String(e)); console.error(e); }
+  // reminders from the student's schedule: one message 1–15 minutes before each block (this sync runs every 10 minutes)
+  try {
+    const sc = await getDoc("schedule");
+    const xs = ext as any, today = ymd(now.ms);
+    if (sc && sc.remind !== false && cfg.chat_id) {
+      const sent: string[] = xs.schedSent?.date === today ? xs.schedSent.ids ?? [] : [];
+      const nowMin = now.hh * 60 + now.mm;
+      for (const b of blocksToday(sc, now)) {
+        if (b.k === "rest" || sent.includes(b.id)) continue;
+        const [h, mi] = b.s.split(":").map(Number), dt = h * 60 + mi - nowMin;
+        if (dt > 0 && dt <= 15) { msgs.push(schedMsg(b, ext, dt)); sent.push(b.id); }
+      }
+      xs.schedSent = { date: today, ids: sent };
     }
   } catch (e) { errors.push(String(e)); console.error(e); }
   if (!T().uid && (ext.commandsVersion ?? 0) < COMMANDS_VERSION && cfg.telegram_token) {
@@ -938,7 +976,7 @@ Deno.serve(async (req) => {
       }
       if (kindRaw === "sync") {
         const owner = await runSync(force);
-        const users = await forUsers(() => runSync(false), (p) => !!p.cf_handle, t0);
+        const users = await forUsers(() => runSync(false), (p) => !!p.cf_handle || !!p.tg_chat_id, t0);
         return json({ owner, users });
       }
       const kind = kindRaw as Kind;

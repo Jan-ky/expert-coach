@@ -271,6 +271,48 @@ details.fold > .fold-b { padding: 0 20px 20px; }
 .m-foot .linkbtn { margin-left: auto; }
 .up-rv { flex: none; margin-right: 6px; }
 .inner-link { margin: 4px 0 0; text-align: center; }
+/* schedule */
+.sk-problems { --sk: var(--accent); } .sk-contest { --sk: var(--bad); } .sk-virtual { --sk: var(--warn); } .sk-upsolve { --sk: var(--ok); }
+.sk-theory { --sk: var(--specialist); } .sk-team { --sk: var(--expert); } .sk-rest { --sk: var(--faint); }
+.sb-tools { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: flex-end; }
+.sb-tools label { display: inline-flex; gap: 6px; align-items: center; font-size: .8125rem; color: var(--muted); }
+.wk-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.wk-day { display: grid; gap: 6px; align-content: start; padding: 10px 8px; border-radius: 12px; background: var(--surface-2); min-width: 0; }
+.wk-day.today { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.wk-dn { font-size: .75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+.sb { display: grid; gap: 1px; width: 100%; text-align: left; padding: 7px 8px 7px 10px; border: 0; border-left: 3px solid var(--sk); border-radius: 8px; background: var(--surface); font-size: .8125rem; color: var(--ink); min-width: 0; }
+button.sb:hover { background: var(--sunken); }
+.sb-t { font-family: var(--f-mono); font-size: .75rem; color: var(--muted); }
+.sb-k { font-weight: 600; overflow-wrap: anywhere; }
+.sb-n { font-size: .75rem; color: var(--muted); overflow-wrap: anywhere; }
+.sb.now { background: var(--accent-soft); }
+.sb.past { opacity: .55; }
+.sb-add { border: 1px dashed var(--line-2); border-radius: 8px; background: none; padding: 6px; font-size: .75rem; color: var(--muted); }
+.sb-add:hover { color: var(--accent); border-color: var(--accent); }
+.sb-form { display: grid; gap: 6px; padding: 8px; border-radius: 10px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-2); }
+.sb-form input, .sb-form select { height: 34px; width: 100%; min-width: 0; font-size: .8125rem; }
+.sb-times { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4px; align-items: center; }
+.sb-act { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sched-list { display: grid; gap: 6px; }
+.cal-nav { display: flex; gap: 10px; align-items: center; }
+.cal-nav b { min-width: 120px; text-align: center; font-weight: 600; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-head span { font-size: .6875rem; color: var(--faint); text-align: center; padding-bottom: 2px; }
+.cal-c { position: relative; display: grid; align-content: start; gap: 3px; min-height: 64px; padding: 6px; border: 0; border-radius: 10px; background: var(--surface-2); text-align: left; color: var(--ink); min-width: 0; }
+.cal-c.empty { background: none; }
+.cal-c.past { opacity: .7; }
+.cal-c.today { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.cal-c.sel { background: var(--accent-soft); }
+.cal-d { font-size: .8125rem; font-weight: 600; }
+.cal-dots { display: flex; flex-wrap: wrap; gap: 3px; }
+.cal-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--sk); }
+.cal-cf { position: absolute; top: 5px; right: 6px; font-size: .6875rem; }
+.cal-s { font-size: .6875rem; color: var(--ok); font-weight: 600; }
+.cal-day { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.cal-day h3 { margin: 0; }
+.cal-ev { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; font-size: .8125rem; }
+@media (max-width: 860px) { .wk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .wk-grid { grid-template-columns: 1fr; } .cal-c { min-height: 52px; padding: 4px; } .cal-cf { top: 3px; right: 3px; } .cal-nav b { min-width: 96px; } }
 .back-link { margin: 0 0 -4px; }
 .hp-top { gap: 10px; }
 .up-h { margin: 16px 0 6px; font-size: .8125rem; color: var(--muted); }
@@ -564,7 +606,7 @@ svg text { font-family: var(--f-mono); }
   :root { --gut: 16px; }
   header.top { position: static; background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 0; }
   .top-in { flex-wrap: nowrap; min-height: 56px; padding-top: 0; gap: 12px; }
-  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; margin: 0; height: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; overflow: visible;
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; margin: 0; height: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; overflow: visible;
     padding: 6px max(4px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
     background: color-mix(in srgb, var(--surface) 92%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); border-top: 1px solid var(--line); }
   nav.tabs button { flex-direction: column; justify-content: flex-start; gap: 3px; padding: 0; height: 50px; font-size: .6875rem; font-weight: 500; min-width: 0; }
@@ -630,6 +672,7 @@ svg text { font-family: var(--f-mono); }
     </a>
     <nav class="tabs" role="tablist" aria-label="Бөлімдер">
       <button role="tab" data-view="today" aria-selected="true"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span><span>Бүгін</span></button>
+      <button role="tab" data-view="schedule" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17"/><path d="M8 3v4M16 3v4"/></svg></span><span>Кесте</span></button>
       <button role="tab" data-view="helper" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.7 10.7c.7.6 1.2 1.4 1.2 2.3h5c0-.9.5-1.7 1.2-2.3A6 6 0 0 0 12 3z"/></svg></span><span>Көмекші</span></button>
       <button role="tab" data-view="contests" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 6h2.5a2 2 0 0 1-2 3.5"/><path d="M7 6H4.5a2 2 0 0 0 2 3.5"/></svg></span><span>Жарыстар</span></button>
     </nav>
@@ -653,11 +696,18 @@ svg text { font-family: var(--f-mono); }
         <div class="card o3" id="upsolveCard"></div>
       </div>
       <div class="col">
+        <div class="card o1" id="todaySched"></div>
         <div class="card o2" id="norm"></div>
         <div class="card o4" id="contestCard"></div>
       </div>
     </div>
     <p class="inner-link"><button class="linkbtn" type="button" data-go="progress">Прогресс: рейтинг, графиктер, тарих →</button></p>
+  </section>
+
+  <!-- SCHEDULE -->
+  <section class="view" id="v-schedule" hidden>
+    <div class="card" id="weekPlan"></div>
+    <div class="card" id="calCard"></div>
   </section>
 
   <!-- HELPER -->
@@ -1460,8 +1510,8 @@ svg text { font-family: var(--f-mono); }
   async function loadReviews() {
     if (!cloud.mcp || !cloud.ok) return;
     try {
-      const r = await api.load(["reviews", "virtual", "helper", "notes"]);
-      (r || []).forEach(x => { if (x.id === "reviews") reviews = x.data || {}; if (x.id === "virtual") virtualPick = x.data && x.data.pick || null; if (x.id === "helper") helper = x.data || {}; if (x.id === "notes") notes = x.data || {}; });
+      const r = await api.load(["reviews", "virtual", "helper", "notes", "schedule"]);
+      (r || []).forEach(x => { if (x.id === "schedule") { sched = schedFrom(x.data); lsSet("expert-schedule", JSON.stringify(sched)); renderSchedule(); } if (x.id === "reviews") reviews = x.data || {}; if (x.id === "virtual") virtualPick = x.data && x.data.pick || null; if (x.id === "helper") helper = x.data || {}; if (x.id === "notes") notes = x.data || {}; });
       renderMistakes(); renderUpsolve(); renderVirtual(); renderHelperRecent(); renderNotes();
     } catch (e) {}
     loadSubs().then(() => { renderSpeed(); if (activeContest) renderContestBox(activeContest); }).catch(() => renderSpeed());
@@ -2225,10 +2275,146 @@ svg text { font-family: var(--f-mono); }
   $("srchClear").addEventListener("click", () => { srch = []; saveSrch(); renderSearch(); $("srchQ").focus(); });
   setHpMode(hpMode); renderSearch();
 
+
+  // ---------- schedule: a weekly plan, blocks on given dates and a month calendar (the bot reminds before each block) ----------
+  const SK = { problems: ["Есептер", "📋"], contest: ["Жарыс", "🏁"], virtual: ["Виртуал раунд", "🎯"], upsolve: ["Upsolve", "🔁"], theory: ["Теория", "📘"], team: ["ICPC команда", "👥"], rest: ["Демалыс", "🧘"] };
+  const WDAYS = ["Дүйсенбі", "Сейсенбі", "Сәрсенбі", "Бейсенбі", "Жұма", "Сенбі", "Жексенбі"];
+  let sched = { week: {}, dates: {}, remind: true }, calMonth = null, calSel = null, schedEdit = null, presetArmed = false;
+  const schedFrom = o => ({ week: (o && o.week) || {}, dates: (o && o.dates) || {}, remind: !o || o.remind !== false });
+  try { const c = JSON.parse(lsGet("expert-schedule") || "null"); if (c) sched = schedFrom(c); } catch (e) {}
+  const wdKey = d => String((d.getDay() + 6) % 7 + 1); // Monday = 1 … Sunday = 7
+  const byTime = (a, b) => String(a.s).localeCompare(String(b.s));
+  const blkMin = b => { const [h1, m1] = String(b.s).split(":").map(Number), [h2, m2] = String(b.e).split(":").map(Number); return Math.max(0, h2 * 60 + m2 - h1 * 60 - m1); };
+  const newId = () => Math.random().toString(36).slice(2, 9);
+  const skOf = k => SK[k] || SK.problems;
+  function blocksOn(d) { return [...(sched.week[wdKey(d)] || []), ...(sched.dates[iso(d)] || []).map(b => ({ ...b, once: true }))].sort(byTime); }
+  async function saveSched(key) {
+    lsSet("expert-schedule", JSON.stringify(sched));
+    if (window.__EXPERT_MOCK) return;
+    try { await api.docSet("schedule", key, sched[key]); } catch (e) { toast("Кесте сақталмады, қайталап көріңіз"); }
+  }
+  // a ready week for ICPC training: problems on weekdays, two virtual rounds, a 5-hour team practice, upsolve
+  const B = (s, e, k, n) => ({ id: newId(), s, e, k, n });
+  const ICPC_PRESET = () => ({
+    1: [B("18:00", "20:00", "problems"), B("20:15", "21:00", "theory")],
+    2: [B("18:00", "20:15", "virtual", "Div 3 / Div 4")],
+    3: [B("18:00", "20:00", "problems"), B("20:15", "21:00", "upsolve")],
+    4: [B("18:00", "20:00", "problems"), B("20:15", "21:00", "theory")],
+    5: [B("18:00", "20:15", "virtual", "Div 3 / Div 4")],
+    6: [B("11:00", "16:00", "team", "5 сағат, ICPC форматы"), B("17:00", "18:40", "contest", "AtCoder ABC")],
+    7: [B("12:00", "14:00", "upsolve"), B("14:00", "23:00", "rest")]
+  });
+  function blockView(b, o) {
+    const k = skOf(b.k), cls = "sb sk-" + (SK[b.k] ? b.k : "problems") + (o && o.now ? " now" : "") + (o && o.past ? " past" : "");
+    const kids = [el("span", { class: "sb-t", text: b.s + "–" + b.e + (o && o.tag ? " · " + o.tag : "") }), el("span", { class: "sb-k", text: k[1] + " " + k[0] }), b.n ? el("span", { class: "sb-n", text: b.n }) : null];
+    return o && o.onclick ? el("button", { class: cls, type: "button", title: "Өзгерту", onclick: o.onclick }, kids) : el("div", { class: cls }, kids);
+  }
+  function blockForm(where, key, b) {
+    const list = () => where === "week" ? (sched.week[key] = sched.week[key] || []) : (sched.dates[key] = sched.dates[key] || []);
+    const st = el("input", { type: "time", value: b ? b.s : "18:00", "aria-label": "Басталуы" }), en = el("input", { type: "time", value: b ? b.e : "20:00", "aria-label": "Аяқталуы" });
+    const kd = el("select", { "aria-label": "Түрі" }, Object.entries(SK).map(([v, [l, ic]]) => el("option", { value: v, text: ic + " " + l })));
+    kd.value = b ? b.k : "problems";
+    const nt = el("input", { type: "text", maxlength: "80", placeholder: "Ескертпе (міндетті емес)", value: (b && b.n) || "" });
+    const done = () => { schedEdit = null; renderSchedule(); };
+    const save = el("button", { class: "btn sm", type: "button", text: "Сақтау", onclick: () => {
+      if (!st.value || !en.value || en.value <= st.value) { toast("Аяқталу уақыты басталудан кейін болуы керек"); return; }
+      const L = list(), item = { id: b ? b.id : newId(), s: st.value, e: en.value, k: kd.value };
+      if (nt.value.trim()) item.n = nt.value.trim();
+      const i = L.findIndex(x => x.id === item.id); if (i >= 0) L[i] = item; else L.push(item);
+      L.sort(byTime); saveSched(where); done();
+    } });
+    const del = b ? el("button", { class: "btn sm ghost", type: "button", text: "Өшіру", onclick: () => {
+      const L = list(), i = L.findIndex(x => x.id === b.id); if (i >= 0) L.splice(i, 1);
+      if (!L.length) { if (where === "week") delete sched.week[key]; else delete sched.dates[key]; }
+      saveSched(where); done();
+    } }) : null;
+    const f = el("div", { class: "sb-form" }, el("div", { class: "sb-times" }, st, el("span", { text: "–" }), en), kd, nt,
+      el("div", { class: "sb-act" }, save, del, el("button", { class: "linkbtn", type: "button", text: "Болдырмау", onclick: done })));
+    setTimeout(() => st.focus({ preventScroll: true }), 30);
+    return f;
+  }
+  const editing = (where, key, id) => schedEdit && schedEdit.where === where && schedEdit.key === key && schedEdit.id === id;
+  function renderWeekPlan() {
+    const box = $("weekPlan"); if (!box) return; box.textContent = "";
+    const total = Object.values(sched.week).reduce((a, L) => a + L.filter(b => b.k !== "rest").reduce((x, b) => x + blkMin(b), 0), 0);
+    const remind = el("input", { type: "checkbox" }); remind.checked = sched.remind;
+    remind.addEventListener("change", () => { sched.remind = remind.checked; saveSched("remind"); toast(sched.remind ? "Telegram еске салады" : "Еске салу өшірілді"); });
+    const hasWeek = Object.keys(sched.week).length > 0;
+    const preset = el("button", { class: "btn sm ghost", type: "button", text: presetArmed ? "Растау: бар кесте ауыстырылады" : "ICPC үлгісін қою", onclick: () => {
+      if (hasWeek && !presetArmed) { presetArmed = true; renderWeekPlan(); setTimeout(() => { if (presetArmed) { presetArmed = false; renderWeekPlan(); } }, 4000); return; }
+      presetArmed = false; sched.week = ICPC_PRESET(); saveSched("week"); renderSchedule(); toast("ICPC үлгісі қойылды. Уақыттарды өзіңізге қарай өзгертіңіз.");
+    } });
+    box.append(cardHead("Апталық кесте", hasWeek ? fillT("ICPC-ге дайындық · аптасына {h} сағат жаттығу", { h: Math.round(total / 6) / 10 }) : "Әр күнге жаттығу уақытын қойыңыз: есептер, виртуал раунд, upsolve, команда.",
+      el("div", { class: "sb-tools" }, el("label", { title: "Бот әр блок басталарға 10 минут қалғанда жазады" }, remind, "Telegram-да еске салу"), preset)));
+    const grid = el("div", { class: "wk-grid" }), tk = wdKey(today());
+    WDAYS.forEach((name, i) => {
+      const key = String(i + 1), L = (sched.week[key] || []).slice().sort(byTime);
+      const col = el("div", { class: "wk-day" + (key === tk ? " today" : "") }, el("div", { class: "wk-dn", text: name }));
+      L.forEach(b => col.append(editing("week", key, b.id) ? blockForm("week", key, b) : blockView(b, { onclick: () => { schedEdit = { where: "week", key, id: b.id }; renderSchedule(); } })));
+      col.append(editing("week", key, null) ? blockForm("week", key, null) : el("button", { class: "sb-add", type: "button", text: "+ Қосу", onclick: () => { schedEdit = { where: "week", key, id: null }; renderSchedule(); } }));
+      grid.append(col);
+    });
+    box.append(grid);
+  }
+  function renderCalendar() {
+    const box = $("calCard"); if (!box) return; box.textContent = "";
+    const t0 = today(); if (!calMonth) calMonth = new Date(t0.getFullYear(), t0.getMonth(), 1); if (!calSel) calSel = iso(t0);
+    const y = calMonth.getFullYear(), mo = calMonth.getMonth();
+    const nav = el("div", { class: "cal-nav" },
+      el("button", { class: "btn sm ghost", type: "button", "aria-label": "Алдыңғы ай", text: "‹", onclick: () => { calMonth = new Date(y, mo - 1, 1); renderCalendar(); } }),
+      el("b", { text: MON_FULL[mo] + " " + y }),
+      el("button", { class: "btn sm ghost", type: "button", "aria-label": "Келесі ай", text: "›", onclick: () => { calMonth = new Date(y, mo + 1, 1); renderCalendar(); } }));
+    box.append(cardHead("Күнтізбе", "Кесте, Codeforces жарыстары және шешілген есептер", nav));
+    const cf = {}; relevantContests().forEach(c => { const k = iso(new Date(c.start * 1000)); (cf[k] = cf[k] || []).push(c); });
+    const rated = {}; state.ratings.forEach(r => { (rated[r.date] = rated[r.date] || []).push(r); });
+    const head = el("div", { class: "cal-grid cal-head" }); DN.forEach(d => head.append(el("span", { text: d })));
+    const grid = el("div", { class: "cal-grid" });
+    const lead = (new Date(y, mo, 1).getDay() + 6) % 7, days = new Date(y, mo + 1, 0).getDate();
+    for (let i = 0; i < lead; i++) grid.append(el("span", { class: "cal-c empty" }));
+    for (let dd = 1; dd <= days; dd++) {
+      const d = new Date(y, mo, dd), k = iso(d), bl = blocksOn(d).filter(b => b.k !== "rest"), sv = solvedOf(state.log[k]);
+      grid.append(el("button", { class: "cal-c" + (k === iso(t0) ? " today" : "") + (k === calSel ? " sel" : "") + (d < t0 ? " past" : ""), type: "button", "aria-label": fmtY(d), onclick: () => { calSel = k; schedEdit = null; renderCalendar(); } },
+        el("span", { class: "cal-d", text: String(dd) }),
+        el("span", { class: "cal-dots" }, bl.slice(0, 5).map(b => el("i", { class: "sk-" + b.k, title: b.s + " " + skOf(b.k)[0] }))),
+        cf[k] || rated[k] ? el("span", { class: "cal-cf", title: "Codeforces жарысы", text: "🏁" }) : null,
+        sv ? el("span", { class: "cal-s", text: sv + " ✓" }) : null));
+    }
+    box.append(head, grid);
+    // the chosen day
+    const sd = parseISO(calSel), day = el("div", { class: "cal-day" });
+    day.append(el("h3", { text: fmtY(sd) + " · " + WDAYS[(sd.getDay() + 6) % 7] }));
+    const list = el("div", { class: "sched-list" });
+    blocksOn(sd).forEach(b => list.append(b.once
+      ? (editing("dates", calSel, b.id) ? blockForm("dates", calSel, b) : blockView(b, { tag: "осы күні", onclick: () => { schedEdit = { where: "dates", key: calSel, id: b.id }; renderCalendar(); } }))
+      : blockView(b, { tag: "апта сайын" })));
+    if (editing("dates", calSel, null)) list.append(blockForm("dates", calSel, null));
+    else list.append(el("button", { class: "sb-add", type: "button", text: "+ Осы күнге қосу (бір рет)", onclick: () => { schedEdit = { where: "dates", key: calSel, id: null }; renderCalendar(); } }));
+    day.append(list);
+    (cf[calSel] || []).forEach(c => day.append(el("div", { class: "cal-ev" }, el("span", { text: "🏁 " + fmtSec(c.start).replace(/^[^,]*,\s*/, "") }), el("a", { href: "https://codeforces.com/contests/" + c.id, target: "_blank", rel: "noopener", text: c.name + " ↗" }))));
+    (rated[calSel] || []).forEach(r => day.append(el("div", { class: "cal-ev" }, el("span", { text: "🏁 " + (r.name || "Жарыс") }), el("b", { text: String(r.rating) }))));
+    const sv = solvedOf(state.log[calSel]);
+    if (sv) day.append(el("div", { class: "cal-ev" }, el("span", { text: fillT("Шешілген есептер: {n}", { n: sv }) })));
+    box.append(day);
+  }
+  function renderTodaySched() {
+    const box = $("todaySched"); if (!box) return; box.textContent = "";
+    const t0 = today(), L = blocksOn(t0), now = new Date(), hm = pad(now.getHours()) + ":" + pad(now.getMinutes());
+    box.append(cardHead("Бүгінгі кесте", WDAYS[(t0.getDay() + 6) % 7], L.length ? el("button", { class: "linkbtn", type: "button", text: "Өзгерту →", onclick: () => go("schedule") }) : null));
+    if (!L.length) {
+      box.append(el("p", { class: "empty", text: "Бүгінге кесте жоқ. Аптаның әр күніне жаттығу уақытын қойыңыз — бот уақытында еске салады." }));
+      box.append(el("div", { class: "m-foot" }, el("button", { class: "btn ghost", type: "button", text: "Кесте құру →", onclick: () => go("schedule") })));
+      return;
+    }
+    const list = el("div", { class: "sched-list" });
+    L.forEach(b => list.append(blockView(b, { now: b.s <= hm && hm < b.e, past: b.e <= hm })));
+    box.append(list);
+  }
+  function renderSchedule() { renderWeekPlan(); renderCalendar(); renderTodaySched(); }
+
   // ---------- render all ----------
   function renderAll() {
     const m = metrics();
-    renderHero(m); renderMission(m); renderNorm(m); renderUpsolve(); renderCoachCard(); renderContestCard();
+    renderHero(m); renderMission(m); renderNorm(m); renderUpsolve(); renderSchedule(); renderCoachCard(); renderContestCard();
     renderKpis(m); renderRatingChart(m); renderWeekChart(m); renderBadges(m); renderHeat(m); renderRatingRows();
     renderIcpc();
     renderRateGuide(); renderUpcoming(); renderMistakes(); renderSpeed(); renderVirtual();
@@ -2327,10 +2513,10 @@ svg text { font-family: var(--f-mono); }
   });
 
   // ---------- tabs ----------
-  const VIEWS = ["today", "helper", "notes", "contests", "progress"];
+  const VIEWS = ["today", "schedule", "helper", "notes", "contests", "progress"];
   (async () => { try { if (window.claude && typeof window.claude.use === "function") sampleFn = await window.claude.use("sample"); } catch (e) { sampleFn = null; } })();
   // old links (#problems, #more, …) still land on the right place
-  const LEGACY = { overview: "today", problems: "today", plan: "today", weeks: "progress", rating: "progress", log: "progress", more: "contests", icpc: "contests", words: "today", rules: "today", upsolve: "today" };
+  const LEGACY = { overview: "today", problems: "today", plan: "schedule", calendar: "schedule", weeks: "progress", rating: "progress", log: "progress", more: "contests", icpc: "contests", words: "today", rules: "today", upsolve: "today" };
   function show(v) {
     const raw = v;
     v = LEGACY[v] || v;
