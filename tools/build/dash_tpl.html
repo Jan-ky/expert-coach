@@ -2314,13 +2314,13 @@ svg text { font-family: var(--f-mono); }
   });
   function blockView(b, o) {
     const k = skOf(b.k), cls = "sb sk-" + (SK[b.k] ? b.k : "problems") + (o && o.now ? " now" : "") + (o && o.past ? " past" : "");
-    const kids = [el("span", { class: "sb-t", text: b.s + "–" + b.e + (o && o.tag ? " · " + o.tag : "") }), el("span", { class: "sb-k", text: k[1] + " " + k[0] }), b.n ? el("span", { class: "sb-n", text: b.n }) : null];
+    const kids = [el("span", { class: "sb-t", text: b.s + "–" + b.e + (o && o.tag ? " · " + o.tag : "") }), el("span", { class: "sb-k", text: k[0] }), b.n ? el("span", { class: "sb-n", text: b.n }) : null];
     return o && o.onclick ? el("button", { class: cls, type: "button", title: "Өзгерту", onclick: o.onclick }, kids) : el("div", { class: cls }, kids);
   }
   function blockForm(where, key, b) {
     const list = () => where === "week" ? (sched.week[key] = sched.week[key] || []) : (sched.dates[key] = sched.dates[key] || []);
     const st = el("input", { type: "time", value: b ? b.s : "18:00", "aria-label": "Басталуы" }), en = el("input", { type: "time", value: b ? b.e : "20:00", "aria-label": "Аяқталуы" });
-    const kd = el("select", { "aria-label": "Түрі" }, Object.entries(SK).map(([v, [l, ic]]) => el("option", { value: v, text: ic + " " + l })));
+    const kd = el("select", { "aria-label": "Түрі" }, Object.entries(SK).map(([v, [l, ic]]) => el("option", { value: v, text: l })));
     kd.value = b ? b.k : "problems";
     const nt = el("input", { type: "text", class: "sb-note", maxlength: "80", placeholder: "Ескертпе (міндетті емес)", value: (b && b.n) || "" });
     const done = () => { schedEdit = null; renderSchedule(); };
