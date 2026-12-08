@@ -272,6 +272,52 @@ USERS = r"""
     document.body.append(box); translateStatic(box); refresh();
     setTimeout(() => cfI.focus(), 50);
   }
+  // ---------- the owner's "Users" screen: every account, its own path and progress (dash_admin_users, owner only) ----------
+  async function showAdmin() {
+    const card = el("div", { class: "login-card admin-card", role: "document" });
+    const box = el("div", { class: "login settings", role: "dialog", "aria-modal": "true", "aria-labelledby": "admT" }, card);
+    const close = () => { box.remove(); document.removeEventListener("keydown", onKey); };
+    const onKey = e => { if (e.key === "Escape") close(); };
+    document.addEventListener("keydown", onKey);
+    box.addEventListener("click", e => { if (e.target === box) close(); });
+    const list = el("div", { class: "au-list" }, el("p", { class: "set-st", text: "Жүктелуде…" }));
+    card.append(el("div", { class: "set-head" }, el("h2", { id: "admT", text: "Пайдаланушылар" }),
+      el("button", { class: "icon-btn", type: "button", title: "Жабу", "aria-label": "Жабу", onclick: close, html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' })), list);
+    document.body.append(box); translateStatic(box);
+    let rows;
+    try { rows = await rpc("dash_admin_users", {}); } catch (e) { list.textContent = ""; list.append(el("p", { class: "msg err", text: tr(/not_owner/.test(String((e && (e.detail || e.message)) || e)) ? "Бұл бөлім тек иесіне ашық." : "Жүктелмеді, қайталаңыз.") })); return; }
+    rows = Array.isArray(rows) ? rows : [];
+    const d = v => v ? dmyS(Date.parse(String(v).length <= 10 ? v + "T00:00:00Z" : v)) : "—";
+    const n = (v, f) => (v === null || v === undefined || v === "") ? (f || "—") : String(v);
+    list.textContent = "";
+    list.append(el("p", { class: "set-st", text: fillT(tr("Барлығы {n} · анкета толтырған {p} · Codeforces расталған {c} · Telegram {t}"), { n: rows.length, p: rows.filter(r => r.profile).length, c: rows.filter(r => r.cf_ok).length, t: rows.filter(r => r.tg).length }) }));
+    if (!rows.length) list.append(el("p", { class: "empty", text: tr("Әзірге сізден басқа ешкім тіркелмеген.") }));
+    rows.forEach(r => {
+      const chip = (ok, text) => el("span", { class: "au-chip" + (ok ? " ok" : ""), text });
+      const c = el("article", { class: "au" },
+        el("div", { class: "au-h" }, el("b", { text: r.email || "—" }),
+          el("small", { text: fillT(tr("тіркелді {a} · соңғы кіру {b}"), { a: d(r.registered), b: d(r.last_sign_in) }) })));
+      if (!r.profile) c.append(el("p", { class: "au-goal muted", text: tr(r.confirmed ? "Анкета әлі толтырылмаған" : "Пошта әлі расталмаған") }));
+      else {
+        const pl = planFor(r);
+        c.append(el("p", { class: "au-goal" },
+          el("b", { class: "r-" + (GOAL_CLS[pl.goal] || "expert"), text: pl.rank + " " + pl.goal }),
+          document.createTextNode(" · " + fillT(tr("{d} дейін · {h} сағ × {k} күн · күніне {n} есеп"), { d: dmyS(pl.end), h: pl.hours, k: pl.days, n: pl.daily })),
+          pl.realism !== "ok" ? el("span", { class: "au-warn", text: " · " + tr(pl.realism === "unreal" ? "мерзім тым қысқа" : "мерзім тығыз") }) : null));
+        c.append(el("div", { class: "au-stats" },
+          chip(false, fillT(tr("Рейтинг {a} → {b}"), { a: n(r.start_rating, "0"), b: n(r.rating) })),
+          chip(false, fillT(tr("Осы апта {n} есеп"), { n: n(r.week, "0") })),
+          chip(false, fillT(tr("Барлығы {n}"), { n: n(r.solved_total) })),
+          chip(false, fillT(tr("Соңғы белсенділік {d}"), { d: d(r.last_active) })),
+          chip(r.cf_ok, "Codeforces " + n(r.cf) + (r.cf_ok ? " ✓" : " · " + tr("расталмаған"))),
+          r.acmp ? chip(r.acmp_ok, "acmp " + r.acmp + (r.acmp_ok ? " ✓" : "")) : null,
+          chip(r.tg, "Telegram " + (r.tg ? "✓" : "—")),
+          chip(r.key, "Gemini " + (r.key ? "✓" : "—"))));
+      }
+      list.append(c);
+    });
+    setTimeout(() => card.querySelector(".icon-btn").focus(), 50);
+  }
   // ---------- account ownership (Codeforces / acmp): a compilation-error submission to a given problem ----------
   async function verifyCall(kind, action) {
     const { data } = await sb.auth.getSession();
@@ -443,6 +489,18 @@ CSS = """
 .linkbtn:hover { text-decoration: underline; }
 .msg.ok { color: var(--ok); }
 .pf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.admin-card { width: min(760px, 100%); }
+.au-list { display: grid; gap: 10px; }
+.au { display: grid; gap: 8px; padding: 14px 16px; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.au-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.au-h b { font-weight: 600; overflow-wrap: anywhere; }
+.au-h small { font-size: .75rem; color: var(--muted); }
+.au-goal { font-size: .875rem; }
+.au-goal b { font-weight: 600; }
+.au-warn { color: var(--warn); font-weight: 600; }
+.au-stats { display: flex; flex-wrap: wrap; gap: 6px; }
+.au-chip { display: inline-flex; align-items: center; height: 26px; padding: 0 9px; border-radius: 99px; font-size: .75rem; color: var(--muted); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); white-space: nowrap; }
+.au-chip.ok { color: var(--ok); background: var(--ok-bg); box-shadow: none; }
 .pf-plan { display: grid; gap: 4px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); font-size: .8125rem; color: var(--ink); }
 .pf-plan b { font-weight: 600; font-size: .875rem; }
 .pf-plan.tight { background: var(--warn-bg); }
@@ -452,7 +510,8 @@ CSS = """
 @media (max-width: 460px) { .top-in .brand > :not(svg) { display: none; } #saveText { display: none; } .top-in .tools { gap: 6px; } .top-in .icon-btn { width: 30px; height: 30px; } #langSw button { padding: 0 6px; } }
 """
 
-LOGOUT = """<button class="li" id="setBtn" type="button"><span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="li-t"><b>Аккаунт және баптаулар</b><small>Codeforces, acmp, Telegram, Gemini</small></span><span class="li-ar" aria-hidden="true">›</span></button>
+LOGOUT = """<button class="li" id="adminBtn" type="button" hidden><span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18.5 14.8c1.7.8 2.8 2.6 3 5.2"/></svg></span><span class="li-t"><b>Пайдаланушылар</b><small>Тіркелгендер: мақсаты, мерзімі, рейтингі, прогресі</small></span><span class="li-ar" aria-hidden="true">›</span></button>
+        <button class="li" id="setBtn" type="button"><span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="li-t"><b>Аккаунт және баптаулар</b><small>Codeforces, acmp, Telegram, Gemini</small></span><span class="li-ar" aria-hidden="true">›</span></button>
         <button class="li danger" id="logoutBtn" type="button"><span class="li-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg></span><span class="li-t"><b>Шығу</b></span></button>"""
 
 
@@ -474,6 +533,7 @@ def make(page):
     if (werr || !who || !who.user) { showLogin(); return true; }
     if (lsGet("expert-uid") !== who.user.id) { clearLocal(); lsSet("expert-uid", who.user.id); location.reload(); return true; }
     try { me = await api.me(); } catch (e) { cloudProblem((e && e.code) || "upstream_error", e && e.detail); return true; }
+    $("adminBtn").hidden = !me.owner;
     if (!me.owner && !me.profile) { setSaveState("local", "Профильді толтырыңыз"); showProfileForm(true); return true; }
     if (me.profile) { lsSet("expert-profile", JSON.stringify(me.profile)); const was = START.getTime(); applyProfile(me.profile); if (START.getTime() !== was) renderAll(); }
     if (!me.owner && me.profile && !me.profile.cf_handle) lsSet("expert-open-settings", "1");
@@ -491,7 +551,7 @@ def make(page):
     rep('"Бір жауап ≈ 2–5 мың токен (Claude лимитіңізден)."', '"Gemini арқылы, күніне 200 сұрауға дейін."')
     # header: sign-out button; styles; document skeleton
     rep('<!--@@ACCOUNT@@-->', LOGOUT)
-    rep('  $("syncBtn").addEventListener("click", async () => {', '  $("logoutBtn").addEventListener("click", signOut); $("setBtn").addEventListener("click", showSettings);\n  $("syncBtn").addEventListener("click", async () => {')
+    rep('  $("syncBtn").addEventListener("click", async () => {', '  $("logoutBtn").addEventListener("click", signOut); $("setBtn").addEventListener("click", showSettings); $("adminBtn").addEventListener("click", showAdmin);\n  $("syncBtn").addEventListener("click", async () => {')
     rep("</style>\n\n<header", CSS + "</style>\n\n<header")
     # boot: the cached profile's dates before the first paint
     rep("""  renderAll();
