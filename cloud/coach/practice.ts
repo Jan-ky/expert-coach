@@ -41,7 +41,7 @@ export type UpItem = { id: string; cid: number; idx: string; name: string; ratin
 export const weekKey = (dayMs: number) => Math.floor((dayMs - Date.UTC(2024, 0, 1)) / (7 * 86_400_000));
 
 // deno-lint-ignore no-explicit-any
-export async function syncPractice(sb: any, ext: Ext, rating: number | null, today: string, todayMs: number, seed: string) {
+export async function syncPractice(sb: any, ext: Ext, rating: number | null, today: string, todayMs: number, seed: string, count = 6) {
   const solved = new Set(ext.cf?.solvedIds ?? []);
   const parts = ext.cf?.parts ?? [];
   const partIds = new Set(parts.map((p) => p.cid));
@@ -60,7 +60,9 @@ export async function syncPractice(sb: any, ext: Ext, rating: number | null, tod
   // 1) today's problems: fixed for the day once chosen
   if (ext.daily?.date !== today || !ext.daily.items?.length) {
     const items: DailyItem[] = [], used = new Set<number>(), taken = new Set<string>();
-    for (const slot of st.slots) {
+    // the level's six letters, repeated or cut to the person's daily norm
+    const slots = Array.from({ length: count }, (_, i) => st.slots[i % st.slots.length]);
+    for (const slot of slots) {
       for (const s of [slot, FALLBACK[slot]].filter(Boolean)) {
         const pool = (await rowsOf(s)).filter((p) => !solved.has(p.id) && !partIds.has(p.cid) && !used.has(p.cid) && !taken.has(p.id));
         if (!pool.length) continue;

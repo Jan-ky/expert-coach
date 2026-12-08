@@ -116,6 +116,8 @@ rep('if (!Array.isArray(rows)) throw { code: "parse" };', 'if (!Array.isArray(ro
 # plan dates are variables: the web app sets a registered user's own start/end from their profile
 rep("  const START = new Date(2026, 10, 16);", "  let START = new Date(2026, 10, 16);")
 rep("  const END = new Date(2027, 7, 29);", "  let END = new Date(2027, 7, 29);")
+rep("  const GOAL = 1600;", "  let GOAL = 1600;")
+rep('const rankOf = r => r >= 1600 ? ["Expert", "expert"]', 'const rankOf = r => r >= 2100 ? ["Master", "master"] : r >= 1900 ? ["Candidate Master", "cm"] : r >= 1600 ? ["Expert", "expert"]')
 tpl = open(SP + "/dash_tpl.html", encoding="utf-8").read()
 assert tpl.count("/*@@CORE@@*/") == 1
 out = tpl.replace("/*@@CORE@@*/", core)

@@ -23,7 +23,7 @@
   --accent-hover: #2143bb;
   --accent-soft: #eaeeff;
   --accent-ink: #ffffff;
-  --newbie: #6f7888; --pupil: #16823a; --specialist: #03968c; --expert: #2c51d6;
+  --newbie: #6f7888; --pupil: #16823a; --specialist: #03968c; --expert: #2c51d6; --cm: #a000a0; --master: #d97706;
   --ok: #16823a; --ok-bg: #e5f3e9;
   --warn: #9a5c05; --warn-bg: #fcf0d9;
   --bad: #c3342a; --bad-bg: #fcebe9;
@@ -44,7 +44,7 @@
     --bg: #0a0d14; --surface: #11161f; --surface-2: #161c27; --raised: #262e3c; --sunken: #1b2230; --line: #212937; --line-2: #2f3848;
     --ink: #e8ecf3; --muted: #9ba4b6; --faint: #6c7589;
     --accent: #8199ff; --accent-hover: #9cafff; --accent-soft: #1a2349; --accent-ink: #0a0d14;
-    --newbie: #a3abb8; --pupil: #55c975; --specialist: #3dd3c6; --expert: #8199ff;
+    --newbie: #a3abb8; --pupil: #55c975; --specialist: #3dd3c6; --expert: #8199ff; --cm: #d77ad7; --master: #fbbf24;
     --ok: #55c975; --ok-bg: #12291a; --warn: #e3b25d; --warn-bg: #33270f; --bad: #f2786f; --bad-bg: #3a1916;
     --heat-0: #1a212d; --heat-1: #25336a; --heat-2: #384fa6; --heat-3: #5a74e2; --heat-4: #a0b3ff;
     --shadow: none; --pop: 0 12px 32px rgba(0, 0, 0, .55);
@@ -57,7 +57,7 @@
   --bg: #0a0d14; --surface: #11161f; --surface-2: #161c27; --raised: #262e3c; --sunken: #1b2230; --line: #212937; --line-2: #2f3848;
   --ink: #e8ecf3; --muted: #9ba4b6; --faint: #6c7589;
   --accent: #8199ff; --accent-hover: #9cafff; --accent-soft: #1a2349; --accent-ink: #0a0d14;
-  --newbie: #a3abb8; --pupil: #55c975; --specialist: #3dd3c6; --expert: #8199ff;
+  --newbie: #a3abb8; --pupil: #55c975; --specialist: #3dd3c6; --expert: #8199ff; --cm: #d77ad7; --master: #fbbf24;
   --ok: #55c975; --ok-bg: #12291a; --warn: #e3b25d; --warn-bg: #33270f; --bad: #f2786f; --bad-bg: #3a1916;
   --heat-0: #1a212d; --heat-1: #25336a; --heat-2: #384fa6; --heat-3: #5a74e2; --heat-4: #a0b3ff;
   --shadow: none; --pop: 0 12px 32px rgba(0, 0, 0, .55);
@@ -194,7 +194,7 @@ details > summary::-webkit-details-marker { display: none; }
 .disc > summary::after, .chev { content: ""; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); flex: none; transition: transform .15s; }
 .disc[open] > summary::after, details[open] > summary .chev { transform: translateY(1px) rotate(-135deg); }
 .empty { color: var(--muted); font-size: .875rem; }
-.r-newbie { color: var(--newbie); } .r-pupil { color: var(--pupil); } .r-specialist { color: var(--specialist); } .r-expert { color: var(--expert); }
+.r-newbie { color: var(--newbie); } .r-pupil { color: var(--pupil); } .r-specialist { color: var(--specialist); } .r-expert { color: var(--expert); } .r-cm { color: var(--cm); } .r-master { color: var(--master); }
 .pos { color: var(--ok); font-weight: 600; } .neg { color: var(--bad); font-weight: 600; }
 table { border-collapse: collapse; width: 100%; font-size: .875rem; }
 th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
@@ -1036,7 +1036,9 @@ svg text { font-family: var(--f-mono); }
     { n: 4, upTo: 1600, slots: ["2B", "3D", "4F", "3E", "2C", "2C"] },
     { n: 5, upTo: 1e9, slots: ["2C", "3E", "4G", "2C", "3F", "2D"] }
   ];
-  const DAILY = 6, PER_WEEK = 36;
+  let DAILY = 6, PER_WEEK = 36, HOURS = 3, GOAL_NAME = "Expert";
+  const GOAL_CLS = { 1200: "pupil", 1400: "specialist", 1600: "expert", 1900: "cm", 2100: "master" };
+  const goalCls = () => GOAL_CLS[GOAL] || "expert";
   const stageOf = r => STAGES.find(x => (r || 0) < x.upTo) || STAGES[STAGES.length - 1];
   // "Div 4 C–E · Div 3 B–C · Div 2 A"
   function stageLabel(slots) {
@@ -1104,21 +1106,22 @@ svg text { font-family: var(--f-mono); }
         el("span", { class: "v r-" + rk[1], text: r === null ? "—" : String(r) }),
         el("span", { class: "rk r-" + rk[1], text: rk[0] }),
         handle ? el("span", { class: "h", text: handle }) : null),
-      el("div", { class: "hs-goal", html: fillT(esc("{g}-ге дейін {n} ұпай · {d} күн қалды"), { g: '<b class="g">1600</b>', n: "<b>" + Math.max(0, GOAL - (r || 0)) + "</b>", d: "<b>" + m.daysLeft + "</b>" }) })),
+      el("div", { class: "hs-goal", html: fillT(esc("{g}-ге дейін {n} ұпай · {d} күн қалды"), { g: '<b class="g" style="color:var(--' + goalCls() + ')">' + GOAL + '</b>', n: "<b>" + Math.max(0, GOAL - (r || 0)) + "</b>", d: "<b>" + m.daysLeft + "</b>" }) })),
       el("div", { class: "hs-facts" },
         chip(st, stTxt, fillT("Бүгінгі меже ≈ {t}", { t: m.target })),
         chip("", [el("span", { text: "Апта" }), el("b", { text: m.weekS + "/" + m.goal })]),
         chip("", [el("span", { text: "Серия" }), el("b", { text: String(m.streak) })], fillT("ең ұзағы {n} күн", { n: m.best })),
         chip("", fillT("{n}-деңгей", { n: m.stage.n }), stageLabel(m.stage.slots)))));
     // the road 0 → 1700: rank bands lit up to my rating, today's target as a triangle
-    const lo = 0, hi = 1700, pos = v => clamp01((v - lo) / (hi - lo)) * 100;
-    const BANDS = [[lo, 1200, "newbie"], [1200, 1400, "pupil"], [1400, 1600, "specialist"], [1600, hi, "expert"]];
+    const lo = 0, hi = Math.max(1700, GOAL + 150), pos = v => clamp01((v - lo) / (hi - lo)) * 100;
+    const BANDS = [[lo, 1200, "newbie"], [1200, 1400, "pupil"], [1400, 1600, "specialist"], [1600, 1900, "expert"], [1900, 2100, "cm"], [2100, 1e9, "master"]]
+      .filter(b => b[0] < hi).map(([a, z, c]) => [a, Math.min(z, hi), c]);
     const bands = cls => { const b = el("div", { class: "bands" + (cls ? " " + cls : "") }); BANDS.forEach(([a, z, c]) => b.append(el("i", { class: "band", style: "width:" + (pos(z) - pos(a)) + "%;background:var(--" + c + ")" }))); return b; };
-    const lad = el("div", { class: "ladder", role: "img", "aria-label": fillT("Рейтинг: қазір {r}, мақсат 1600", { r: r ?? "—" }) });
+    const lad = el("div", { class: "ladder", role: "img", "aria-label": fillT("Рейтинг: қазір {r}, мақсат {g}", { r: r ?? "—", g: GOAL }) });
     const track = el("div", { class: "track" }, bands("dim"));
     if (r !== null) { const lit = bands(); lit.style.clipPath = "inset(0 " + (100 - pos(r)).toFixed(2) + "% 0 0)"; track.append(lit); }
     lad.append(track);
-    [1200, 1400, 1600].forEach(v => lad.append(el("span", { class: "tk" + (v === 1600 ? " g" : ""), style: "left:" + pos(v) + "%", text: String(v) })));
+    [1200, 1400, 1600, 1900, 2100].filter(v => v < hi).forEach(v => lad.append(el("span", { class: "tk" + (v === GOAL ? " g" : ""), style: "left:" + pos(v) + "%" + (v === GOAL ? ";color:var(--" + goalCls() + ")" : ""), text: String(v) })));
     lad.append(el("i", { class: "tg", style: "left:" + pos(m.target) + "%", title: fillT("Бүгінгі меже ≈ {t}", { t: m.target }) }));
     if (r !== null) lad.append(el("i", { class: "me", style: "left:" + pos(r) + "%", title: String(r) }));
     h.append(lad);
@@ -1295,7 +1298,7 @@ svg text { font-family: var(--f-mono); }
   function renderNorm(m) {
     const box = $("norm"); box.textContent = "";
     const pct = (v, mx) => Math.round(100 * clamp01(mx ? v / mx : 0)) + "%", col = ok => ok ? "var(--ok)" : "var(--accent)";
-    box.append(cardHead("Бүгінгі норма", "Есеп пен сағат өзі саналады", m.s >= m.daily && m.h >= 3 ? el("span", { class: "chip ok", text: "Орындалды" }) : null));
+    box.append(cardHead("Бүгінгі норма", "Есеп пен сағат өзі саналады", m.s >= m.daily && m.h >= HOURS ? el("span", { class: "chip ok", text: "Орындалды" }) : null));
     box.append(el("div", { class: "meters" },
       el("div", { class: "meter" },
         el("div", { class: "meter-h" }, el("span", { text: "Есептер" })),
@@ -1306,8 +1309,8 @@ svg text { font-family: var(--f-mono); }
         el("div", { class: "meter-h" }, el("span", { text: "Сағат" }), el("div", { class: "step" },
           el("button", { type: "button", title: "Жарты сағат азайту", "aria-label": "Жарты сағат азайту", onclick: () => setHours(m.h - 0.5), text: "−" }),
           el("button", { type: "button", title: "Жарты сағат қосу", "aria-label": "Жарты сағат қосу", onclick: () => setHours(m.h + 0.5), text: "+" }))),
-        el("div", { class: "meter-v", html: m.h + "<small>/3</small>" }),
-        el("div", { class: "bar" }, el("i", { style: "width:" + pct(m.h, 3) + ";background:" + col(m.h >= 3) })),
+        el("div", { class: "meter-v", html: m.h + "<small>/" + HOURS + "</small>" }),
+        el("div", { class: "bar" }, el("i", { style: "width:" + pct(m.h, HOURS) + ";background:" + col(m.h >= HOURS) })),
         m.auto ? el("div", { class: "meter-f", text: "Codeforces бойынша бағаланды" })
           : el("div", { class: "meter-f" }, "Өзіңіз жаздыңыз · ", el("button", { class: "linkbtn", type: "button", style: "font-size:inherit", onclick: () => setHours(null), text: "автоға қайтару" })))));
     const wk = el("div", { class: "sec" });
@@ -1413,14 +1416,15 @@ svg text { font-family: var(--f-mono); }
     const Wd = 900, Ht = 320, L = 46, R = 16, T = 14, B = 30;
     const x0 = new Date(START.getFullYear(), START.getMonth(), 1).getTime(), x1 = END.getTime();
     const X = t => L + (t - x0) / (x1 - x0) * (Wd - L - R);
-    const ymin = 0, ymax = 1800, Y = v => T + (1 - (v - ymin) / (ymax - ymin)) * (Ht - T - B);
+    const ymin = 0, ymax = Math.max(1800, GOAL + 200), Y = v => T + (1 - (v - ymin) / (ymax - ymin)) * (Ht - T - B);
     let s = "";
-    [[0, 1200, "newbie"], [1200, 1400, "pupil"], [1400, 1600, "specialist"], [1600, 1800, "expert"]].forEach(([a, b, c]) => {
+    [[0, 1200, "newbie"], [1200, 1400, "pupil"], [1400, 1600, "specialist"], [1600, 1900, "expert"], [1900, 2100, "cm"], [2100, 1e9, "master"]].filter(x => x[0] < ymax).map(([a, b, c]) => [a, Math.min(b, ymax), c]).forEach(([a, b, c]) => {
       s += '<rect x="' + L + '" y="' + Y(b) + '" width="' + (Wd - L - R) + '" height="' + (Y(a) - Y(b)) + '" fill="var(--' + c + ')" fill-opacity="0.07"/>';
     });
-    [0, 400, 800, 1200, 1400, 1600].forEach(v => { s += '<line x1="' + L + '" x2="' + (Wd - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--line)" stroke-width="1"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end" font-size="11" fill="var(--faint)">' + v + "</text>"; });
-    [["Pupil", 1200, "pupil"], ["Specialist", 1400, "specialist"], ["Expert", 1600, "expert"]].forEach(([n, v, c]) => { s += '<text x="' + (Wd - R - 6) + '" y="' + (Y(v) - 6) + '" text-anchor="end" font-size="11" font-weight="600" fill="var(--' + c + ')">' + n + "</text>"; });
-    for (let mo = 0; mo < 12; mo++) { const d = new Date(START.getFullYear(), START.getMonth() + mo, 1); if (d.getTime() > x1) break; s += '<text x="' + X(d.getTime()) + '" y="' + (Ht - 10) + '" text-anchor="middle" font-size="11" fill="var(--faint)">' + MONTHS[d.getMonth()] + "</text>"; }
+    [0, 400, 800, 1200, 1400, 1600, 1900, 2100].filter(v => v < ymax).forEach(v => { s += '<line x1="' + L + '" x2="' + (Wd - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--line)" stroke-width="1"/><text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end" font-size="11" fill="var(--faint)">' + v + "</text>"; });
+    [["Pupil", 1200, "pupil"], ["Specialist", 1400, "specialist"], ["Expert", 1600, "expert"], ["Candidate Master", 1900, "cm"], ["Master", 2100, "master"]].filter(x => x[1] <= Math.max(1600, GOAL)).forEach(([n, v, c]) => { s += '<text x="' + (Wd - R - 6) + '" y="' + (Y(v) - 6) + '" text-anchor="end" font-size="11" font-weight="600" fill="var(--' + c + ')">' + n + "</text>"; });
+    const moStep = (x1 - x0) > 400 * DAY ? 2 : 1;
+    for (let mo = 0; mo < 40; mo += moStep) { const d = new Date(START.getFullYear(), START.getMonth() + mo, 1); if (d.getTime() > x1) break; s += '<text x="' + X(d.getTime()) + '" y="' + (Ht - 10) + '" text-anchor="middle" font-size="11" fill="var(--faint)">' + MONTHS[d.getMonth()] + "</text>"; }
     const tx = X(m.t0.getTime());
     s += '<line x1="' + tx + '" x2="' + tx + '" y1="' + T + '" y2="' + (Ht - B) + '" stroke="var(--faint)" stroke-dasharray="2 4"/><text x="' + (tx + 5) + '" y="' + (T + 12) + '" font-size="11" fill="var(--faint)">' + esc("бүгін") + "</text>";
     const pl = m.line.map(([d, v]) => X(parseISO(d).getTime()).toFixed(1) + "," + Y(v).toFixed(1)).join(" ");
@@ -1900,7 +1904,7 @@ svg text { font-family: var(--f-mono); }
   document.querySelectorAll("#codeSw button").forEach(b => b.addEventListener("click", () => { setCodeLang(b.dataset.c); toast(tr(CODE_LANG === "c" ? "Көмекші енді C тілінде жазады" : "Көмекші енді C++ тілінде жазады")); }));
   setCodeLang(CODE_LANG);
   const AI_LANG = () => ({ ru: "ОРЫС тілінде (отвечай на русском языке)", en: "АҒЫЛШЫН тілінде (answer in English)" })[LANG] || "ҚАЗАҚ тілінде";
-  const studentLine = () => { const rm = ratingModel(); return "Оқушы туралы: Codeforces рейтингі " + rm.shown + " (" + ((ext && ext.cf && ext.cf.rank) || "newbie") + "), мақсаты — {d} дейін Expert (1600). ".replace("{d}", goalDmy()) + CODE().say + " Барлық жауапты тек " + AI_LANG() + " жаз, оқушының хабарламалары қай тілде болса да (алгоритм терминдерін жақшада ағылшынша беруге болады). Markdown тақырыптарын (#) қолданба, бөлімдерді нөмірле. Кодты ``` ішінде бер. Формулаларды LaTeX-сыз, $ белгісінсіз, кәдімгі мәтінмен жаз (мысалы: a mod b = 0, n ≤ 10^9, O(n log n))."; };
+  const studentLine = () => { const rm = ratingModel(); return "Оқушы туралы: Codeforces рейтингі " + rm.shown + " (" + ((ext && ext.cf && ext.cf.rank) || "newbie") + "), мақсаты — {d} дейін {g}. ".replace("{d}", goalDmy()).replace("{g}", GOAL_NAME + " (" + GOAL + ")") + CODE().say + " Барлық жауапты тек " + AI_LANG() + " жаз, оқушының хабарламалары қай тілде болса да (алгоритм терминдерін жақшада ағылшынша беруге болады). Markdown тақырыптарын (#) қолданба, бөлімдерді нөмірле. Кодты ``` ішінде бер. Формулаларды LaTeX-сыз, $ белгісінсіз, кәдімгі мәтінмен жаз (мысалы: a mod b = 0, n ≤ 10^9, O(n log n))."; };
   function editorialPrompt(pid, name, statement) {
     return [
       "Сен — тәжірибелі competitive programming жаттықтырушысысың. " + studentLine(),
@@ -2352,7 +2356,7 @@ svg text { font-family: var(--f-mono); }
     const rm = ratingModel(), m = metrics();
     return [
       "Сен — оқушының дашбордындағы іздеу көмекшісісің (competitive programming бойынша жеке көмекші).",
-      "Оқушы: Codeforces рейтингі " + rm.shown + ", мақсаты — {d} дейін Expert (1600). ".replace("{d}", goalDmy()) + CODE().say + " Бүгін " + iso(m.t0) + ". Ол тек өткен Codeforces Div 4 / Div 3 / Div 2 раундтарының есептерімен дайындалады: " + m.stage.n + "-деңгей (" + stageLabel(m.stage.slots) + "), күніне 6 есеп + жарыстан кейін upsolve.",
+      "Оқушы: Codeforces рейтингі " + rm.shown + ", мақсаты — {d} дейін {g}. ".replace("{d}", goalDmy()).replace("{g}", GOAL_NAME + " (" + GOAL + ")") + CODE().say + " Бүгін " + iso(m.t0) + ". Ол тек өткен Codeforces Div 4 / Div 3 / Div 2 раундтарының есептерімен дайындалады: " + m.stage.n + "-деңгей (" + stageLabel(m.stage.slots) + "), күніне " + DAILY + " есеп + жарыстан кейін upsolve.",
       "Ережелер:",
       "- Жауапты әрқашан " + AI_LANG() + " жаз (бұл дашбордтың тілі), сұрақ қай тілде қойылса да. Алгоритм терминдерін жақшада ағылшынша беруге болады.",
       "- Нақты және қысқа жаз (әдетте 80–250 сөз). Тізім керек болса — тізім бер.",

@@ -175,25 +175,29 @@ API = """
   async function signOut() { try { await sb.auth.signOut({ scope: "local" }); } catch (e) {} clearLocal(); location.reload(); }
 """ % (SB_URL, SB_KEY)
 
+import os as _os, re as _re
+_pt = open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "cloud", "coach", "plan.ts"), encoding="utf-8").read()
+PLAN_JS = _pt[_pt.index("// @@PLAN-START"):_pt.index("// @@PLAN-END")].replace(": any", "")
+PLAN_JS = "\n".join("  " + l for l in PLAN_JS.splitlines())
+
 USERS = r"""
   // ---------- registered users: own profile, own plan dates, settings (Gemini key, Telegram) ----------
   api.me = () => rpc("dash_me", {});
   let me = null;
   const ymdS = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  // same 41-week plan as the server: start date + 286 days, checkpoints lifted to the start rating
+  // the person's own plan: the same formula as the bot (cloud/coach/plan.ts)
+/*@@PLAN@@*/
+  const dmyS = ms => { const d = new Date(ms); return String(d.getUTCDate()).padStart(2, "0") + "." + String(d.getUTCMonth() + 1).padStart(2, "0") + "." + d.getUTCFullYear(); };
   function applyProfile(p) {
     if (!p || !p.start_date) return;
-    const [y, mo, d] = String(p.start_date).slice(0, 10).split("-").map(Number);
-    START = new Date(y, mo - 1, d); END = new Date(y, mo - 1, d + 286);
-    const r0 = Math.max(0, +p.start_rating || 0), base = [900, 1200, 1400, 1500], fr = [0.35, 0.6, 0.8, 0.9];
-    PLAN_LINE = [[ymdS(new Date(y, mo - 1, d - 1)), r0],
-      ...[7, 16, 25, 33].map((w, i) => [ymdS(new Date(y, mo - 1, d + w * 7 - 1)), Math.min(1600, Math.round(Math.max(base[i], r0 + (1600 - r0) * fr[i]) / 10) * 10)]),
-      [ymdS(END), 1600]];
+    const pl = planFor(p), a = new Date(pl.start), z = new Date(pl.end);
+    START = new Date(a.getUTCFullYear(), a.getUTCMonth(), a.getUTCDate()); END = new Date(z.getUTCFullYear(), z.getUTCMonth(), z.getUTCDate());
+    PLAN_LINE = pl.line; GOAL = pl.goal; GOAL_NAME = pl.rank; DAILY = pl.daily; PER_WEEK = pl.perWeek; HOURS = pl.hours;
   }
   function lsProfile() { try { return JSON.parse(localStorage.getItem("expert-profile") || "null"); } catch (e) { return null; } }
   // another account signed in on this device: drop the previous person's cached data
   function clearLocal() { try { Object.keys(localStorage).filter(k => k.startsWith("expert-") && k !== "expert-lang" && k !== "expert-code").forEach(k => localStorage.removeItem(k)); } catch (e) {} }
-  const errText = e => { const m = String((e && (e.detail || e.message)) || e || ""); return /bad_start_date/.test(m) ? "Басталу күні бүгіннен 120 күн бұрын немесе 60 күннен кейін болмауы керек." : /cf_handle|check constraint/.test(m) ? "Codeforces никін тексеріңіз (латын әріптері, сандар, _ . -)." : /bad_key/.test(m) ? "Кілт пішіні дұрыс емес: Google AI Studio-дан көшірілген толық кілтті қойыңыз." : "Сақталмады, қайталаңыз."; };
+  const errText = e => { const m = String((e && (e.detail || e.message)) || e || ""); return /goal_reached/.test(m) ? "Мақсат қазіргі рейтингтен жоғары болуы керек." : /bad_goal_date/.test(m) ? "Мерзім басталу күнінен кемінде 4 апта кейін және 3 жылдан аспауы керек." : /bad_hours|bad_days|bad_goal/.test(m) ? "Мақсатты, сағат пен күн санын тексеріңіз." : /bad_start_date/.test(m) ? "Басталу күні бүгіннен 120 күн бұрын немесе 60 күннен кейін болмауы керек." : /cf_handle|check constraint/.test(m) ? "Codeforces никін тексеріңіз (латын әріптері, сандар, _ . -)." : /bad_key/.test(m) ? "Кілт пішіні дұрыс емес: Google AI Studio-дан көшірілген толық кілтті қойыңыз." : "Сақталмады, қайталаңыз."; };
   function showProfileForm(first) {
     const p = (me && me.profile) || {};
     const f = (id, label, input, hint) => el("div", { class: "field" }, el("label", { for: id, text: label }), input, hint ? el("p", { class: "set-st", text: hint }) : null);
@@ -201,6 +205,32 @@ USERS = r"""
     const acI = el("input", { type: "text", id: "pfAcmp", autocomplete: "off", inputmode: "url", placeholder: "https://acmp.ru/index.asp?main=user&id=123456", value: p.acmp_claim || p.acmp_id || "" });
     const sdI = el("input", { id: "pfStart", type: "date", required: true, value: p.start_date ? String(p.start_date).slice(0, 10) : ymdS(new Date()) });
     const rI = el("input", { id: "pfRating", type: "number", min: "0", max: "4000", inputmode: "numeric", value: String(p.start_rating != null ? p.start_rating : 0) });
+    // the goal: a rank above the current rating; the deadline: estimated by the plan, or the person's own date
+    const gI = el("select", { id: "pfGoal" }, ...GOAL_RANKS.map(([v, n]) => el("option", { value: String(v), text: n + " · " + v })));
+    gI.value = String(p.goal_rating || 1600);
+    const dlI = el("select", { id: "pfDl" }, el("option", { value: "auto", text: "Өзі есептесін (ұсынылады)" }), el("option", { value: "date", text: "Өз күнімді таңдаймын" }));
+    dlI.value = p.goal_date ? "date" : "auto";
+    const gdI = el("input", { id: "pfGoalDate", type: "date", value: p.goal_date ? String(p.goal_date).slice(0, 10) : "" });
+    const hI = el("input", { id: "pfHours", type: "number", min: "0.5", max: "12", step: "0.5", inputmode: "decimal", value: String(p.hours_day != null ? +p.hours_day : 3) });
+    const dwI = el("select", { id: "pfDays" }, ...[1, 2, 3, 4, 5, 6, 7].map(n => el("option", { value: String(n), text: String(n) })));
+    dwI.value = String(p.days_week || 6);
+    const prev = el("div", { class: "pf-plan", "aria-live": "polite" });
+    const cur = () => ({ start_date: sdI.value || ymdS(new Date()), start_rating: Math.max(0, Math.min(4000, parseInt(rI.value, 10) || 0)), goal_rating: +gI.value,
+      goal_date: dlI.value === "date" && gdI.value ? gdI.value : null, hours_day: Math.max(0.5, Math.min(12, +hI.value || 3)), days_week: +dwI.value });
+    function refresh() {
+      const r = Math.max(0, parseInt(rI.value, 10) || 0);
+      [...gI.options].forEach(o => { o.disabled = +o.value <= r; });
+      if (+gI.value <= r) { const o = [...gI.options].find(x => !x.disabled); if (o) gI.value = o.value; }
+      gdI.hidden = dlI.value !== "date";
+      if (dlI.value === "date" && !gdI.value) gdI.value = ymdS(new Date(planFor({ ...cur(), goal_date: null }).end));
+      const pl = planFor(cur()), months = Math.max(1, Math.round((pl.end - pl.start) / 86400000 / 30.4));
+      prev.className = "pf-plan" + (pl.realism === "ok" ? "" : " " + pl.realism); prev.textContent = "";
+      prev.append(el("b", { text: fillT(tr("Сіздің жолыңыз: {r} → {rank} {g}, {d} дейін (≈ {m} ай)"), { r: pl.r0, rank: pl.rank, g: pl.goal, d: dmyS(pl.end), m: months }) }),
+        el("span", { text: fillT(tr("Күніне {n} есеп, аптасына {w} · {h} сағ × {k} күн"), { n: pl.daily, w: pl.perWeek, h: pl.hours, k: pl.days }) }));
+      if (pl.realism !== "ok") prev.append(el("span", { text: fillT(tr(pl.realism === "unreal" ? "Мерзім тым қысқа: бағалауымыз бойынша шамамен {d} дейін керек." : "Мерзім тығыз: бағалауымыз бойынша шамамен {d} дейін керек. Мүмкін, бірақ көп күш керек."), { d: dmyS(pl.estEnd) }) }),
+        el("button", { class: "linkbtn", type: "button", text: tr("Ұсынылған мерзімді алу"), onclick: () => { dlI.value = "auto"; refresh(); } }));
+    }
+    [rI, gI, dlI, gdI, hI, dwI, sdI].forEach(x => { x.addEventListener("input", refresh); x.addEventListener("change", refresh); });
     const lI = el("select", { id: "pfLang" }, el("option", { value: "kk", text: "Қазақша" }), el("option", { value: "ru", text: "Русский" }), el("option", { value: "en", text: "English" }));
     lI.value = p.lang || LANG;
     const msg = el("p", { class: "msg" });
@@ -208,7 +238,7 @@ USERS = r"""
     const form = el("form", { class: "login-card" },
       el("div", { class: "brand", html: document.querySelector(".brand").innerHTML }),
       el("h2", { text: first ? "Профиль" : "Профильді өзгерту" }),
-      el("p", { class: "sub", text: "Мақсат — Codeforces Expert (1600). Күн сайын рейтингіңізге сай өткен Div 4 / Div 3 / Div 2 раундтарынан 6 есеп беріледі. Есептер мен рейтинг Codeforces пен acmp-тан өзі алынады." }),
+      el("p", { class: "sub", text: "Мақсатыңызды, мерзіміңізді және уақытыңызды таңдаңыз: рейтинг межелері мен күнделікті есептер саны соған қарай құрылады. Есептер мен рейтинг Codeforces пен acmp-тан өзі алынады." }),
       first ? el("div", { class: "guide" },
         el("b", { text: "Тіркелгеннен кейін (2–3 минут):" }),
         el("ol", { class: "steps" },
@@ -218,8 +248,12 @@ USERS = r"""
           el("li", { text: "Қаласаңыз, сол жерде Gemini кілтін (Көмекші үшін) және Telegram-ды қосыңыз." }))) : null,
       f("pfCf", "Codeforces ник", cfI),
       f("pfAcmp", "acmp.ru профилі (міндетті емес)", acI, "Профиль сілтемесі немесе id саны"),
-      f("pfStart", "Жоспардың басталу күні", sdI),
       f("pfRating", "Қазіргі Codeforces рейтингі", rI, "Рейтинг жоқ болса, 0 қалдырыңыз"),
+      f("pfGoal", "Мақсат", gI),
+      el("div", { class: "field" }, el("label", { for: "pfDl", text: "Мерзім" }), dlI, gdI),
+      el("div", { class: "pf-row" }, f("pfHours", "Күніне неше сағат", hI), f("pfDays", "Аптасына неше күн", dwI)),
+      prev,
+      f("pfStart", "Жоспардың басталу күні", sdI),
       f("pfLang", "Тіл", lI), btn, msg);
     const box = el("div", { class: "login", role: "dialog", "aria-modal": "true" }, form);
     if (!first) form.append(el("button", { class: "btn ghost", type: "button", text: "Жабу", onclick: () => box.remove() }));
@@ -229,12 +263,13 @@ USERS = r"""
       if (acRaw && !ac) { msg.className = "msg err"; msg.textContent = tr("acmp профилінің сілтемесін немесе id санын жазыңыз."); return; }
       btn.disabled = true; msg.className = "msg"; msg.textContent = tr("Сақталуда…");
       try {
-        me = await rpc("dash_profile_save", { p: { cf_handle: cfI.value.trim(), acmp_id: ac, start_date: sdI.value, start_rating: Math.max(0, Math.min(4000, parseInt(rI.value, 10) || 0)), lang: lI.value } });
+        const c = cur();
+        me = await rpc("dash_profile_save", { p: { cf_handle: cfI.value.trim(), acmp_id: ac, start_date: sdI.value, start_rating: c.start_rating, goal_rating: c.goal_rating, goal_date: c.goal_date, hours_day: c.hours_day, days_week: c.days_week, lang: lI.value } });
         try { localStorage.setItem("expert-profile", JSON.stringify(me.profile)); localStorage.setItem("expert-lang", lI.value); if (first) localStorage.setItem("expert-open-settings", "1"); } catch (x) {}
         location.reload();
       } catch (x) { btn.disabled = false; msg.className = "msg err"; msg.textContent = tr(errText(x)); }
     });
-    document.body.append(box); translateStatic(box);
+    document.body.append(box); translateStatic(box); refresh();
     setTimeout(() => cfI.focus(), 50);
   }
   // ---------- account ownership (Codeforces / acmp): a compilation-error submission to a given problem ----------
@@ -368,7 +403,8 @@ USERS = r"""
       el("p", { class: "set-st set-note", text: "Құпиясөз қойсаңыз, кез келген құрылғыда, телефондағы қосымшада да пошта мен құпиясөз арқылы кіресіз." }), pForm, pMsg);
     // profile
     const prof = me.profile ? el("section", { class: "set-sec" }, el("h3", { text: "Профиль" }),
-      el("p", { class: "set-st", text: "Codeforces: " + (me.profile.cf_claim || "") + (me.profile.acmp_claim ? " · acmp " + me.profile.acmp_claim : "") + " · " + String(me.profile.start_date).slice(0, 10) }),
+      el("p", { class: "set-st", text: "Codeforces: " + (me.profile.cf_claim || "") + (me.profile.acmp_claim ? " · acmp " + me.profile.acmp_claim : "") }),
+      (() => { const pl = planFor(me.profile); return el("p", { class: "set-st", text: fillT(tr("Мақсат: {rank} {g}, {d} дейін · күніне {n} есеп, {h} сағ"), { rank: pl.rank, g: pl.goal, d: dmyS(pl.end), n: pl.daily, h: pl.hours }) }); })(),
       el("div", { class: "set-row" }, el("button", { class: "btn sm ghost", type: "button", text: "Профильді өзгерту", onclick: () => { close(); showProfileForm(false); } }))) : null;
     card.append(...[el("div", { class: "set-head" }, el("h2", { id: "setT", text: "Баптаулар" }), el("button", { class: "icon-btn", type: "button", title: "Жабу", onclick: close, html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>' })),
       themeSection(), me.profile && !me.owner ? accountsSection() : null, gem, tgS, pwS, prof].filter(Boolean));
@@ -406,6 +442,13 @@ CSS = """
 .linkbtn { border: 0; background: none; padding: 4px 0; color: var(--accent); font: inherit; font-size: .8125rem; font-weight: 600; cursor: pointer; }
 .linkbtn:hover { text-decoration: underline; }
 .msg.ok { color: var(--ok); }
+.pf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pf-plan { display: grid; gap: 4px; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); font-size: .8125rem; color: var(--ink); }
+.pf-plan b { font-weight: 600; font-size: .875rem; }
+.pf-plan.tight { background: var(--warn-bg); }
+.pf-plan.unreal { background: var(--warn-bg); box-shadow: inset 0 0 0 1.5px var(--warn); }
+.pf-plan .linkbtn { justify-self: start; }
+#pfGoalDate { margin-top: 8px; }
 @media (max-width: 460px) { .top-in .brand > :not(svg) { display: none; } #saveText { display: none; } .top-in .tools { gap: 6px; } .top-in .icon-btn { width: 30px; height: 30px; } #langSw button { padding: 0 6px; } }
 """
 
@@ -421,7 +464,7 @@ def make(page):
     # data layer + AI + sign-in instead of the claude.ai connector
     a = page.index("  /*@@API-START@@*/"); b = page.index("  /*@@API-END@@*/")
     page = page[:a] + API + page[b:]
-    rep("  // ---------- sign-in: email + password", USERS + "  // ---------- sign-in: email + password")
+    rep("  // ---------- sign-in: email + password", USERS.replace("/*@@PLAN@@*/", PLAN_JS) + "  // ---------- sign-in: email + password")
     rep("""    let mcp = null;
     try { mcp = window.claude && typeof window.claude.use === "function" ? await window.claude.use("mcp") : null; } catch (e) { mcp = null; }
     if (!mcp) { cloudProblem("no_mcp"); return false; }
