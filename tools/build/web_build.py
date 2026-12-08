@@ -403,7 +403,14 @@ USERS = r"""
         checkBtn.addEventListener("click", async () => {
           checkBtn.disabled = true; msg.className = "msg"; msg.textContent = tr("Тексерілуде… (acmp-та 20 секундқа дейін)");
           try { await verifyCall(kind, "check"); me = await api.me(); toast(tr("Аккаунт расталды")); showSettings(); setTimeout(() => location.reload(), 20000); }
-          catch (e) { checkBtn.disabled = false; msg.className = "msg err"; msg.textContent = tr(VERIFY_ERR[e.code] || "Қате шықты, қайталаңыз."); }
+          catch (e) {
+            checkBtn.disabled = false; msg.className = "msg err";
+            // say exactly what counts: this account, this problem, after this time
+            const t = new Date((ch.at - 60) * 1000), hm = String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0");
+            msg.textContent = e.code === "not_found"
+              ? fillT(tr("Табылмады: {acc} аккаунтынан {task} есебіне {t}-ден кейінгі жіберілім керек. Басқа аккаунттан не басқа есепке жіберілгені есептелмейді."), { acc: name + " " + claim, task: (kind === "cf" ? "Codeforces " : "acmp №") + ch.problem, t: hm })
+              : tr(VERIFY_ERR[e.code] || "Қате шықты, қайталаңыз.");
+          }
         });
         box.append(el("ol", { class: "steps" },
           el("li", null, el("span", { text: tr("Есепті ашыңыз:") + " " }), el("a", { href: url, target: "_blank", rel: "noopener", text: (kind === "cf" ? "Codeforces " : "acmp №") + ch.problem })),

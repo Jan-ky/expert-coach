@@ -4670,5 +4670,9 @@
 "Рейтингіңіз {r}: бұл қосымшадағы ең жоғары мақсаттан (Master 2100) асып кеткен.": [
 "Ваш рейтинг {r}: он выше самой высокой цели в приложении (Master 2100).",
 "Your rating is {r}: above the highest goal in the app (Master 2100)."
+],
+"Табылмады: {acc} аккаунтынан {task} есебіне {t}-ден кейінгі жіберілім керек. Басқа аккаунттан не басқа есепке жіберілгені есептелмейді.": [
+"Не найдено: нужна посылка с аккаунта {acc} на задачу {task} после {t}. Посылки с другого аккаунта или на другую задачу не засчитываются.",
+"Not found: we need a submission from the {acc} account to problem {task} after {t}. Submissions from another account or to another problem don't count."
 ]
 }
