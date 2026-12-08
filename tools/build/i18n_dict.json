@@ -4618,5 +4618,57 @@
 "Әзірге сізден басқа ешкім тіркелмеген.": [
 "Пока никто, кроме вас, не зарегистрировался.",
 "Nobody but you has registered yet."
+],
+"Codeforces жауап бермеді: рейтингті өзіңіз жазыңыз.": [
+"Codeforces не ответил: введите рейтинг сами.",
+"Codeforces didn't respond: enter your rating yourself."
+],
+"Codeforces никіңізді жазыңыз: рейтингіңізді өзіміз табамыз. Содан кейін мақсат пен уақытты таңдайсыз.": [
+"Введите ник на Codeforces: рейтинг мы найдём сами. Потом выберете цель и время.",
+"Enter your Codeforces handle: we'll find your rating ourselves. Then pick your goal and time."
+],
+"Codeforces-тен іздеудемін…": [
+"Ищу на Codeforces…",
+"Looking it up on Codeforces…"
+],
+"acmp-ты өшіру": [
+"Убрать acmp",
+"Remove acmp"
+],
+"acmp.ru (міндетті емес): қоссаңыз, acmp-та шешкен есептеріңіз де күнделікті нормаға кіреді.": [
+"acmp.ru (необязательно): если добавите, решённые на acmp задачи тоже пойдут в дневную норму.",
+"acmp.ru (optional): add it and problems you solve on acmp count toward your daily norm too."
+],
+"acmp.ru профилі": [
+"Профиль acmp.ru",
+"acmp.ru profile"
+],
+"Алдымен профильді толтырыңыз.": [
+"Сначала заполните профиль.",
+"Fill in your profile first."
+],
+"Мақсатыңызды, мерзіміңізді және уақытыңызды өзгертіңіз: рейтинг межелері мен күнделікті есептер саны соған қарай құрылады.": [
+"Измените цель, срок и время: по ним строятся вехи рейтинга и число задач в день.",
+"Change your goal, deadline and time: the rating milestones and daily problems follow them."
+],
+"Табылды: {h} · {rank} · рейтинг {r}": [
+"Найден: {h} · {rank} · рейтинг {r}",
+"Found: {h} · {rank} · rating {r}"
+],
+"Табылды: {h} · рейтинг әлі жоқ, 0-ден бастаймыз": [
+"Найден: {h} · рейтинга пока нет, начнём с 0",
+"Found: {h} · no rating yet, we'll start from 0"
+],
+"Қаласаңыз, сол жерде acmp.ru профилін, Gemini кілтін (Көмекші үшін) және Telegram-ды қосыңыз.": [
+"По желанию там же добавьте профиль acmp.ru, ключ Gemini (для Помощника) и подключите Telegram.",
+"Optionally add your acmp.ru profile, a Gemini key (for the Helper) and Telegram there too."
+],
+"⚙ Баптаулар өзі ашылады: Codeforces тұсындағы «Растау» батырмасын басыңыз.": [
+"Откроются ⚙ Настройки: нажмите «Подтвердить» у Codeforces.",
+"⚙ Settings will open: press “Verify” next to Codeforces."
+],
+"Рейтингіңіз {r}: бұл қосымшадағы ең жоғары мақсаттан (Master 2100) асып кеткен.": [
+"Ваш рейтинг {r}: он выше самой высокой цели в приложении (Master 2100).",
+"Your rating is {r}: above the highest goal in the app (Master 2100)."
 ]
 }

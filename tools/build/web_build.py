@@ -197,14 +197,16 @@ USERS = r"""
   function lsProfile() { try { return JSON.parse(localStorage.getItem("expert-profile") || "null"); } catch (e) { return null; } }
   // another account signed in on this device: drop the previous person's cached data
   function clearLocal() { try { Object.keys(localStorage).filter(k => k.startsWith("expert-") && k !== "expert-lang" && k !== "expert-code").forEach(k => localStorage.removeItem(k)); } catch (e) {} }
-  const errText = e => { const m = String((e && (e.detail || e.message)) || e || ""); return /goal_reached/.test(m) ? "Мақсат қазіргі рейтингтен жоғары болуы керек." : /bad_goal_date/.test(m) ? "Мерзім басталу күнінен кемінде 4 апта кейін және 3 жылдан аспауы керек." : /bad_hours|bad_days|bad_goal/.test(m) ? "Мақсатты, сағат пен күн санын тексеріңіз." : /bad_start_date/.test(m) ? "Басталу күні бүгіннен 120 күн бұрын немесе 60 күннен кейін болмауы керек." : /cf_handle|check constraint/.test(m) ? "Codeforces никін тексеріңіз (латын әріптері, сандар, _ . -)." : /bad_key/.test(m) ? "Кілт пішіні дұрыс емес: Google AI Studio-дан көшірілген толық кілтті қойыңыз." : "Сақталмады, қайталаңыз."; };
+  const errText = e => { const m = String((e && (e.detail || e.message)) || e || ""); return /goal_reached/.test(m) ? "Мақсат қазіргі рейтингтен жоғары болуы керек." : /bad_goal_date/.test(m) ? "Мерзім басталу күнінен кемінде 4 апта кейін және 3 жылдан аспауы керек." : /bad_hours|bad_days|bad_goal/.test(m) ? "Мақсатты, сағат пен күн санын тексеріңіз." : /bad_start_date/.test(m) ? "Басталу күні бүгіннен 120 күн бұрын немесе 60 күннен кейін болмауы керек." : /cf_handle|check constraint/.test(m) ? "Codeforces никін тексеріңіз (латын әріптері, сандар, _ . -)." : /bad_key/.test(m) ? "Кілт пішіні дұрыс емес: Google AI Studio-дан көшірілген толық кілтті қойыңыз." : /bad_acmp/.test(m) ? "acmp профилінің сілтемесін немесе id санын жазыңыз." : /no_profile/.test(m) ? "Алдымен профильді толтырыңыз." : "Сақталмады, қайталаңыз."; };
   function showProfileForm(first) {
     const p = (me && me.profile) || {};
     const f = (id, label, input, hint) => el("div", { class: "field" }, el("label", { for: id, text: label }), input, hint ? el("p", { class: "set-st", text: hint }) : null);
     const cfI = el("input", { type: "text", id: "pfCf", required: true, autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "tourist", value: p.cf_claim || p.cf_handle || "" });
-    const acI = el("input", { type: "text", id: "pfAcmp", autocomplete: "off", inputmode: "url", placeholder: "https://acmp.ru/index.asp?main=user&id=123456", value: p.acmp_claim || p.acmp_id || "" });
-    const sdI = el("input", { id: "pfStart", type: "date", required: true, value: p.start_date ? String(p.start_date).slice(0, 10) : ymdS(new Date()) });
+    const cfSt = el("p", { class: "set-st cf-st", "aria-live": "polite" });
     const rI = el("input", { id: "pfRating", type: "number", min: "0", max: "4000", inputmode: "numeric", value: String(p.start_rating != null ? p.start_rating : 0) });
+    // the plan starts today; an edit keeps its start date unless the handle changes
+    const oldCf = String(p.cf_claim || p.cf_handle || "").toLowerCase();
+    let sd = p.start_date ? String(p.start_date).slice(0, 10) : ymdS(new Date());
     // the goal: a rank above the current rating; the deadline: estimated by the plan, or the person's own date
     const gI = el("select", { id: "pfGoal" }, ...GOAL_RANKS.map(([v, n]) => el("option", { value: String(v), text: n + " · " + v })));
     gI.value = String(p.goal_rating || 1600);
@@ -215,12 +217,15 @@ USERS = r"""
     const dwI = el("select", { id: "pfDays" }, ...[1, 2, 3, 4, 5, 6, 7].map(n => el("option", { value: String(n), text: String(n) })));
     dwI.value = String(p.days_week || 6);
     const prev = el("div", { class: "pf-plan", "aria-live": "polite" });
-    const cur = () => ({ start_date: sdI.value || ymdS(new Date()), start_rating: Math.max(0, Math.min(4000, parseInt(rI.value, 10) || 0)), goal_rating: +gI.value,
+    const cur = () => ({ start_date: sd, start_rating: Math.max(0, Math.min(4000, parseInt(rI.value, 10) || 0)), goal_rating: +gI.value,
       goal_date: dlI.value === "date" && gdI.value ? gdI.value : null, hours_day: Math.max(0.5, Math.min(12, +hI.value || 3)), days_week: +dwI.value });
     function refresh() {
       const r = Math.max(0, parseInt(rI.value, 10) || 0);
       [...gI.options].forEach(o => { o.disabled = +o.value <= r; });
       if (+gI.value <= r) { const o = [...gI.options].find(x => !x.disabled); if (o) gI.value = o.value; }
+      const top = r >= GOAL_RANKS[GOAL_RANKS.length - 1][0];
+      if (typeof btn !== "undefined") btn.disabled = top;
+      if (top) { prev.className = "pf-plan unreal"; prev.textContent = ""; prev.append(el("b", { text: fillT(tr("Рейтингіңіз {r}: бұл қосымшадағы ең жоғары мақсаттан (Master 2100) асып кеткен."), { r }) })); return; }
       gdI.hidden = dlI.value !== "date";
       if (dlI.value === "date" && !gdI.value) gdI.value = ymdS(new Date(planFor({ ...cur(), goal_date: null }).end));
       const pl = planFor(cur()), months = Math.max(1, Math.round((pl.end - pl.start) / 86400000 / 30.4));
@@ -230,46 +235,81 @@ USERS = r"""
       if (pl.realism !== "ok") prev.append(el("span", { text: fillT(tr(pl.realism === "unreal" ? "Мерзім тым қысқа: бағалауымыз бойынша шамамен {d} дейін керек." : "Мерзім тығыз: бағалауымыз бойынша шамамен {d} дейін керек. Мүмкін, бірақ көп күш керек."), { d: dmyS(pl.estEnd) }) }),
         el("button", { class: "linkbtn", type: "button", text: tr("Ұсынылған мерзімді алу"), onclick: () => { dlI.value = "auto"; refresh(); } }));
     }
-    [rI, gI, dlI, gdI, hI, dwI, sdI].forEach(x => { x.addEventListener("input", refresh); x.addEventListener("change", refresh); });
-    const lI = el("select", { id: "pfLang" }, el("option", { value: "kk", text: "Қазақша" }), el("option", { value: "ru", text: "Русский" }), el("option", { value: "en", text: "English" }));
-    lI.value = p.lang || LANG;
+    [rI, gI, dlI, gdI, hI, dwI].forEach(x => { x.addEventListener("input", refresh); x.addEventListener("change", refresh); });
+    // Codeforces: the handle (or a profile link) → its rating, straight from the Codeforces API
+    const rF = f("pfRating", "Қазіргі Codeforces рейтингі", rI, "Рейтинг жоқ болса, 0 қалдырыңыз");
+    rF.hidden = true;
+    const handleOf = v => { v = String(v || "").trim(); const m = v.match(/codeforces\.com\/profile\/([^\/?#\s]+)/i); return (m ? m[1] : v).replace(/^@/, ""); };
+    const cap = x => String(x || "").replace(/(^|\s)\S/g, c => c.toUpperCase());
+    const cfState = (cls, text) => { cfSt.className = "set-st cf-st" + (cls ? " " + cls : ""); cfSt.textContent = text; };
+    let cfOk = !first && !!oldCf, seq = 0, tmr = 0, busy = null;
+    const more = el("div", { class: "pf-more" });
+    async function lookup(again) {
+      const h = handleOf(cfI.value), my = ++seq;
+      if (!h) { cfOk = false; cfState("", ""); more.hidden = true; return; }
+      if (!/^[A-Za-z0-9_.\-]{2,24}$/.test(h)) { cfOk = false; cfState("err", tr("Codeforces никін тексеріңіз (латын әріптері, сандар, _ . -).")); more.hidden = true; return; }
+      if (!first && h.toLowerCase() === oldCf) { cfOk = true; cfI.value = h; rI.value = String(p.start_rating != null ? p.start_rating : 0); sd = String(p.start_date).slice(0, 10); rF.hidden = true; cfState("", ""); more.hidden = false; refresh(); return; }
+      cfState("", tr("Codeforces-тен іздеудемін…"));
+      let j = null;
+      try {
+        const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
+        const r = await fetch("https://codeforces.com/api/user.info?lang=en&handles=" + encodeURIComponent(h), { signal: ctl.signal });
+        clearTimeout(t); j = await r.json().catch(() => null);
+      } catch (e) {}
+      if (my !== seq) return;
+      if (j && j.status === "FAILED" && /limit/i.test(j.comment || "") && !again) { await new Promise(r => setTimeout(r, 2100)); if (my === seq) return lookup(true); return; }
+      if (j && j.status === "OK" && j.result && j.result[0]) {
+        const u = j.result[0]; cfOk = true; cfI.value = u.handle; rI.value = String(u.rating || 0); rF.hidden = true;
+        if (!first) sd = ymdS(new Date());
+        cfState("ok", u.rating ? fillT(tr("Табылды: {h} · {rank} · рейтинг {r}"), { h: u.handle, rank: cap(u.rank), r: u.rating }) : fillT(tr("Табылды: {h} · рейтинг әлі жоқ, 0-ден бастаймыз"), { h: u.handle }));
+      } else if (j && j.status === "FAILED" && /not found/i.test(j.comment || "")) {
+        cfOk = false; cfState("err", tr("Codeforces-те мұндай ник жоқ. Профильдегі никті тексеріңіз.")); more.hidden = true; return;
+      } else {
+        // Codeforces is down or blocked: let the person type the rating
+        cfOk = true; rF.hidden = false; if (!first) sd = ymdS(new Date());
+        cfState("warn", tr("Codeforces жауап бермеді: рейтингті өзіңіз жазыңыз."));
+      }
+      more.hidden = false; refresh();
+    }
+    const run = () => { clearTimeout(tmr); busy = lookup(); return busy; };
+    cfI.addEventListener("input", () => { clearTimeout(tmr); cfOk = false; tmr = setTimeout(run, 700); });
+    cfI.addEventListener("change", run);
     const msg = el("p", { class: "msg" });
     const btn = el("button", { class: "btn", type: "submit", text: first ? "Бастау" : "Сақтау" });
     const form = el("form", { class: "login-card" },
       el("div", { class: "brand", html: document.querySelector(".brand").innerHTML }),
       el("h2", { text: first ? "Профиль" : "Профильді өзгерту" }),
-      el("p", { class: "sub", text: "Мақсатыңызды, мерзіміңізді және уақытыңызды таңдаңыз: рейтинг межелері мен күнделікті есептер саны соған қарай құрылады. Есептер мен рейтинг Codeforces пен acmp-тан өзі алынады." }),
+      el("p", { class: "sub", text: first ? "Codeforces никіңізді жазыңыз: рейтингіңізді өзіміз табамыз. Содан кейін мақсат пен уақытты таңдайсыз." : "Мақсатыңызды, мерзіміңізді және уақытыңызды өзгертіңіз: рейтинг межелері мен күнделікті есептер саны соған қарай құрылады." }),
       first ? el("div", { class: "guide" },
         el("b", { text: "Тіркелгеннен кейін (2–3 минут):" }),
         el("ol", { class: "steps" },
-          el("li", { text: "⚙ Баптаулар өзі ашылады: Codeforces (және acmp) тұсындағы «Растау» батырмасын басыңыз." }),
+          el("li", { text: "⚙ Баптаулар өзі ашылады: Codeforces тұсындағы «Растау» батырмасын басыңыз." }),
           el("li", { text: "Сайт бір оңай есеп береді. Сол есепке өз аккаунтыңыздан кез келген шешім жіберіңіз: дұрыс болсын, қате болсын — бәрібір." }),
           el("li", { text: "«Тексеру» басыңыз. Аккаунт расталған соң есептер мен рейтинг өзі жүктеледі." }),
-          el("li", { text: "Қаласаңыз, сол жерде Gemini кілтін (Көмекші үшін) және Telegram-ды қосыңыз." }))) : null,
-      f("pfCf", "Codeforces ник", cfI),
-      f("pfAcmp", "acmp.ru профилі (міндетті емес)", acI, "Профиль сілтемесі немесе id саны"),
-      f("pfRating", "Қазіргі Codeforces рейтингі", rI, "Рейтинг жоқ болса, 0 қалдырыңыз"),
-      f("pfGoal", "Мақсат", gI),
+          el("li", { text: "Қаласаңыз, сол жерде acmp.ru профилін, Gemini кілтін (Көмекші үшін) және Telegram-ды қосыңыз." }))) : null,
+      el("div", { class: "field" }, el("label", { for: "pfCf", text: "Codeforces ник" }), cfI, cfSt),
+      rF, more, btn, msg);
+    more.append(f("pfGoal", "Мақсат", gI),
       el("div", { class: "field" }, el("label", { for: "pfDl", text: "Мерзім" }), dlI, gdI),
       el("div", { class: "pf-row" }, f("pfHours", "Күніне неше сағат", hI), f("pfDays", "Аптасына неше күн", dwI)),
-      prev,
-      f("pfStart", "Жоспардың басталу күні", sdI),
-      f("pfLang", "Тіл", lI), btn, msg);
+      prev);
+    more.hidden = !cfOk;
     const box = el("div", { class: "login", role: "dialog", "aria-modal": "true" }, form);
     if (!first) form.append(el("button", { class: "btn ghost", type: "button", text: "Жабу", onclick: () => box.remove() }));
     form.addEventListener("submit", async e => {
       e.preventDefault();
-      const acRaw = acI.value.trim(), ac = acRaw ? ((acRaw.match(/id=(\d+)/) || acRaw.match(/^\s*(\d{1,9})\s*$/) || [])[1] || "") : "";
-      if (acRaw && !ac) { msg.className = "msg err"; msg.textContent = tr("acmp профилінің сілтемесін немесе id санын жазыңыз."); return; }
+      if (!cfOk) { btn.disabled = true; await run(); btn.disabled = false; }
+      if (!cfOk) { msg.className = "msg err"; msg.textContent = cfSt.textContent || tr("Codeforces никін тексеріңіз (латын әріптері, сандар, _ . -)."); cfI.focus(); return; }
       btn.disabled = true; msg.className = "msg"; msg.textContent = tr("Сақталуда…");
       try {
         const c = cur();
-        me = await rpc("dash_profile_save", { p: { cf_handle: cfI.value.trim(), acmp_id: ac, start_date: sdI.value, start_rating: c.start_rating, goal_rating: c.goal_rating, goal_date: c.goal_date, hours_day: c.hours_day, days_week: c.days_week, lang: lI.value } });
-        try { localStorage.setItem("expert-profile", JSON.stringify(me.profile)); localStorage.setItem("expert-lang", lI.value); if (first) localStorage.setItem("expert-open-settings", "1"); } catch (x) {}
+        me = await rpc("dash_profile_save", { p: { cf_handle: handleOf(cfI.value), acmp_id: p.acmp_claim || p.acmp_id || "", start_date: sd, start_rating: c.start_rating, goal_rating: c.goal_rating, goal_date: c.goal_date, hours_day: c.hours_day, days_week: c.days_week, lang: LANG } });
+        try { localStorage.setItem("expert-profile", JSON.stringify(me.profile)); if (first) localStorage.setItem("expert-open-settings", "1"); } catch (x) {}
         location.reload();
       } catch (x) { btn.disabled = false; msg.className = "msg err"; msg.textContent = tr(errText(x)); }
     });
     document.body.append(box); translateStatic(box); refresh();
+    if (cfI.value && first) run();
     setTimeout(() => cfI.focus(), 50);
   }
   // ---------- the owner's "Users" screen: every account, its own path and progress (dash_admin_users, owner only) ----------
@@ -376,7 +416,27 @@ USERS = r"""
       box.append(msg);
       return box;
     };
-    sec.append(...[row("cf"), row("acmp")].filter(Boolean));
+    const acmpMsg = el("p", { class: "msg" });
+    const acmpSave = async v => {
+      acmpMsg.className = "msg"; acmpMsg.textContent = tr("Сақталуда…");
+      try { me = await rpc("dash_acmp_set", { a: v }); showSettings(); }
+      catch (e) { acmpMsg.className = "msg err"; acmpMsg.textContent = tr(errText(e)); }
+    };
+    let acmpBox;
+    if (!p.acmp_claim) {
+      const acI = el("input", { type: "text", id: "setAcmp", autocomplete: "off", inputmode: "url", placeholder: "https://acmp.ru/index.asp?main=user&id=123456", "aria-label": "acmp.ru профилі" });
+      const fm = el("form", { class: "set-row" }, acI, el("button", { class: "btn", type: "submit", text: "Қосу" }));
+      fm.addEventListener("submit", e => {
+        e.preventDefault();
+        const raw = acI.value.trim(), ac = (raw.match(/id=(\d+)/) || raw.match(/^\s*(\d{1,9})\s*$/) || [])[1];
+        if (!ac) { acmpMsg.className = "msg err"; acmpMsg.textContent = tr("acmp профилінің сілтемесін немесе id санын жазыңыз."); return; }
+        acmpSave(ac);
+      });
+      acmpBox = el("div", { class: "acc" }, el("p", { class: "set-st set-note", text: tr("acmp.ru (міндетті емес): қоссаңыз, acmp-та шешкен есептеріңіз де күнделікті нормаға кіреді.") }), fm, acmpMsg);
+    } else {
+      acmpBox = el("div", { class: "set-row" }, el("button", { class: "btn sm ghost", type: "button", text: "acmp-ты өшіру", onclick: () => acmpSave(null) }), acmpMsg);
+    }
+    sec.append(...[row("cf"), row("acmp"), acmpBox].filter(Boolean));
     return sec;
   }
   function themeSection() {
@@ -489,6 +549,13 @@ CSS = """
 .linkbtn:hover { text-decoration: underline; }
 .msg.ok { color: var(--ok); }
 .pf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pf-more { display: grid; gap: 14px; }
+.pf-more[hidden] { display: none; }
+.cf-st { margin-top: 6px; }
+.cf-st:empty { display: none; }
+.cf-st.ok { color: var(--ok); font-weight: 600; }
+.cf-st.err { color: var(--bad); }
+.cf-st.warn { color: var(--warn); }
 .admin-card { width: min(760px, 100%); }
 .au-list { display: grid; gap: 10px; }
 .au { display: grid; gap: 8px; padding: 14px 16px; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
